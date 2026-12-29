@@ -3,34 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1120" />
-  <title>DelayCam v5.1 – Zeitversetzte Kamera</title>
-  <!-- PeerJS 1.5.4 für WebRTC Signaling -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <meta name="theme-color" content="#0b1220" />
+  <title>DelayCam v5.2</title>
+  <!-- PeerJS 1.5.4 nicht-blockierend laden -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
     /* =========================================================
-       DESIGN-TOKENS (Dunkles Slate/Navy-Glassmorphism)
+       DESIGN-TOKENS (Dunkles Navy/Slate & Cyan)
        ========================================================= */
     :root {
-      --bg-app: #0b1120;
-      --bg-surface: #0f172a;
-      --bg-card: #131c31;
-      --bg-card-hover: #1b2742;
+      --bg-app: #0b1220;
+      --bg-surface: #111c2e;
+      --bg-card: #162238;
+      --bg-card-hover: #1e2d4a;
       --border: rgba(148, 163, 184, 0.18);
       --border-strong: rgba(148, 163, 184, 0.34);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --accent: #06b6d4;
-      --accent-2: #22d3ee;
-      --accent-dark: #062129;
-      --emerald: #10b981;
-      --emerald-dark: #022c22;
+      --cyan: #22d3ee;
+      --cyan-dark: #062129;
+      --emerald: #22c55e;
+      --emerald-dark: #052e16;
       --amber: #f59e0b;
       --danger: #ef4444;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -44,7 +43,7 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: radial-gradient(circle at top right, #162440 0%, var(--bg-app) 58%);
+      background: radial-gradient(circle at top right, #172744 0%, var(--bg-app) 58%);
       color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.45;
@@ -63,12 +62,35 @@
       touch-action: manipulation;
     }
 
+    /* Strikte Sichtbarkeits-Disziplin: Versteckte Overlays blockieren NIEMALS Klicks */
     .hidden {
       display: none !important;
+      pointer-events: none !important;
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v5.0)
+       NOTFALL-FEHLERBANNER (window.onerror / unhandledrejection)
+       ========================================================= */
+    #jsErrorBanner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 99999;
+      background: #7f1d1d;
+      color: #fef2f2;
+      border-bottom: 2px solid var(--danger);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* =========================================================
+       KOPFZEILE & VERSIONS-BADGE (v5.2)
        ========================================================= */
     .app-header {
       display: flex;
@@ -76,7 +98,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(17, 28, 46, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -98,8 +120,8 @@
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: var(--accent-dark);
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: var(--cyan-dark);
       display: grid;
       place-items: center;
       font-weight: 900;
@@ -108,7 +130,6 @@
       box-shadow: 0 4px 12px rgba(34, 211, 238, 0.3);
     }
 
-    /* Immer sichtbares, leuchtend cyanfarbenes Versions-Badge */
     .version-badge {
       display: inline-flex;
       align-items: center;
@@ -119,9 +140,9 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       color: #042f2e;
-      background: linear-gradient(135deg, #67e8f9, #22d3ee);
+      background: linear-gradient(135deg, #67e8f9, var(--cyan));
       border: 1.5px solid #a5f3fc;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.42);
       line-height: 1.15;
       flex-shrink: 0;
     }
@@ -157,9 +178,9 @@
     }
 
     .pill.ok {
-      color: #a7f3d0;
-      border-color: rgba(16, 185, 129, 0.48);
-      background: rgba(16, 185, 129, 0.15);
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.48);
+      background: rgba(34, 197, 94, 0.15);
     }
     .pill.ok .dot { background: var(--emerald); }
 
@@ -185,7 +206,7 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 300;
+      z-index: 9500;
       width: min(92vw, 540px);
       display: flex;
       flex-direction: column;
@@ -197,7 +218,7 @@
       pointer-events: auto;
       background: var(--bg-card);
       border: 1px solid var(--border-strong);
-      border-left: 4px solid var(--accent-2);
+      border-left: 4px solid var(--cyan);
       color: var(--text-main);
       padding: 12px 14px;
       border-radius: var(--radius-md);
@@ -237,7 +258,7 @@
     }
 
     .panel {
-      background: rgba(19, 28, 49, 0.88);
+      background: rgba(22, 34, 56, 0.9);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -266,44 +287,44 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      border-color: var(--accent-2);
-      color: var(--accent-dark);
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      border-color: var(--cyan);
+      color: var(--cyan-dark);
     }
     .btn-primary:hover { filter: brightness(1.08); }
 
     .btn-active {
-      background: var(--accent-2);
-      border-color: var(--accent);
-      color: var(--accent-dark);
+      background: var(--cyan);
+      border-color: #06b6d4;
+      color: var(--cyan-dark);
     }
 
     .btn-emerald {
-      background: linear-gradient(135deg, #10b981, #059669);
-      border-color: #34d399;
+      background: linear-gradient(135deg, var(--emerald), #16a34a);
+      border-color: #4ade80;
       color: var(--emerald-dark);
     }
     .btn-emerald:hover { filter: brightness(1.08); }
 
     .btn-seek {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.48);
       color: #fde68a;
     }
-    .btn-seek:hover { background: rgba(245, 158, 11, 0.25); }
+    .btn-seek:hover { background: rgba(245, 158, 11, 0.26); }
 
     .btn-warn {
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.2);
       border-color: rgba(245, 158, 11, 0.55);
       color: #fde68a;
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
+      background: rgba(239, 68, 68, 0.2);
       border-color: rgba(239, 68, 68, 0.55);
       color: #fecaca;
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.32); }
 
     .btn-sm {
       min-height: 38px;
@@ -324,7 +345,7 @@
       outline: none;
       width: 100%;
     }
-    .select-input:focus { border-color: var(--accent-2); }
+    .select-input:focus { border-color: var(--cyan); }
 
     .field-group {
       display: flex;
@@ -385,14 +406,14 @@
       gap: 12px;
       padding: 22px;
       border-radius: var(--radius-lg);
-      background: rgba(19, 28, 49, 0.9);
+      background: rgba(22, 34, 56, 0.92);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .mode-card:hover, .mode-card:focus-visible {
-      border-color: var(--accent-2);
+      border-color: var(--cyan);
       background: var(--bg-card-hover);
       transform: translateY(-2px);
       outline: none;
@@ -407,8 +428,8 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
-      background: rgba(6, 182, 212, 0.16);
-      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.16);
+      color: var(--cyan);
     }
 
     .mode-card h2 {
@@ -426,7 +447,7 @@
 
     .mode-cta {
       font-weight: 700;
-      color: var(--accent-2);
+      color: var(--cyan);
       font-size: 0.94rem;
     }
 
@@ -439,8 +460,8 @@
       flex-wrap: wrap;
       padding: 16px 20px;
       border-radius: var(--radius-lg);
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.35);
     }
 
     .home-footer-version {
@@ -448,7 +469,7 @@
       margin-top: 20px;
       padding: 10px 14px;
       border-radius: var(--radius-md);
-      background: rgba(19, 28, 49, 0.7);
+      background: rgba(22, 34, 56, 0.72);
       border: 1px solid var(--border);
       font-size: 0.86rem;
       color: var(--text-muted);
@@ -501,7 +522,7 @@
       padding: 16px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-app);
-      border: 2px dashed var(--accent-2);
+      border: 2px dashed var(--cyan);
       margin-bottom: 14px;
     }
 
@@ -526,7 +547,7 @@
       font-size: clamp(2.4rem, 8vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 0.18em;
-      color: var(--accent-2);
+      color: var(--cyan);
       font-variant-numeric: tabular-nums;
     }
 
@@ -582,7 +603,7 @@
       outline: none;
     }
 
-    .code-input:focus { border-color: var(--accent-2); }
+    .code-input:focus { border-color: var(--cyan); }
 
     /* =========================================================
        SIGNAL-FEHLER-BANNER & VERSIONS-HINWEIS
@@ -622,7 +643,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(17, 28, 46, 0.94);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 12px;
@@ -640,12 +661,20 @@
       border: 1px solid var(--border);
     }
 
+    .player-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
     /* =========================================================
-       ECHTER VOLLBILDMODUS (NATIV + CSS PSEUDO-FULLSCREEN FALLBACK)
+       ECHTER VOLLBILDMODUS (NATIV + CSS .fs-fallback)
        ========================================================= */
     .player-video-wrap:fullscreen,
     .player-video-wrap:-webkit-full-screen,
-    .player-video-wrap.pseudo-fullscreen {
+    .player-video-wrap.fs-fallback {
       position: fixed !important;
       inset: 0 !important;
       width: 100vw !important;
@@ -657,90 +686,75 @@
       border-radius: 0 !important;
       padding: 0 !important;
       margin: 0 !important;
-      z-index: 9999 !important;
+      z-index: 9000 !important;
     }
 
-    .player-video-wrap video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      background: #000;
-    }
-
-    /* Nur im Vollbildmodus sichtbare Elemente */
-    .fs-only {
-      display: none !important;
-    }
-
-    .player-video-wrap:fullscreen .fs-only,
-    .player-video-wrap:-webkit-full-screen .fs-only,
-    .player-video-wrap.pseudo-fullscreen .fs-only {
-      display: inline-flex !important;
-    }
-
-    .player-video-wrap:fullscreen .fs-hud-bar,
-    .player-video-wrap:-webkit-full-screen .fs-hud-bar,
-    .player-video-wrap.pseudo-fullscreen .fs-hud-bar {
-      display: flex !important;
-    }
-
-    /* Minimalistische schwebende Vollbild-Steuerleiste (unten) */
-    .fs-hud-bar {
+    /* Vollbild-HUD-Wrapper: standardmäßig versteckt, im Vollbild pointer-events: none */
+    .fs-hud-wrapper {
       display: none;
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       z-index: 30;
-      padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
-      background: rgba(15, 23, 42, 0.72);
+      pointer-events: none;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: opacity 0.2s ease;
+    }
+
+    .player-video-wrap:fullscreen .fs-hud-wrapper,
+    .player-video-wrap:-webkit-full-screen .fs-hud-wrapper,
+    .player-video-wrap.fs-fallback .fs-hud-wrapper {
+      display: flex;
+    }
+
+    .player-video-wrap.fs-hud-hidden .fs-hud-wrapper,
+    .player-video-wrap.fs-hud-hidden .video-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .fs-top-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px 0;
+      pointer-events: none;
+    }
+
+    .fs-top-exit {
+      pointer-events: auto;
+      background: rgba(11, 18, 32, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+    }
+
+    .fs-hud-bar {
+      pointer-events: auto;
+      width: 100%;
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: rgba(11, 18, 32, 0.74);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-top: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .fs-hud-bar .btn {
       min-height: 46px;
       padding: 8px 13px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    .fs-top-exit {
-      pointer-events: auto;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      color: #f8fafc;
-      backdrop-filter: blur(6px);
-    }
-
-    /* HUD im Vollbild per Fingertipp auf Video ein-/ausblenden */
-    .player-video-wrap.fs-hud-hidden .fs-hud-bar,
-    .player-video-wrap.fs-hud-hidden .video-hud {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(10px);
-    }
-
-    .player-video-wrap .video-hud {
-      transition: opacity 0.22s ease, transform 0.22s ease;
-    }
-
-    /* Toast-Container im Vollbild oberhalb der HUD-Leiste platzieren */
-    .player-video-wrap #toast-container {
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-    }
-
-    /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix: 2x2px, opacity 0.01) */
+    /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix) */
     #liveSink.sink-hidden {
       position: fixed;
       bottom: 0;
@@ -775,10 +789,11 @@
       gap: 8px;
       flex-wrap: wrap;
       z-index: 20;
+      transition: opacity 0.2s ease;
     }
 
     .hud-tag {
-      background: rgba(11, 17, 32, 0.86);
+      background: rgba(11, 18, 32, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 5px 10px;
@@ -790,20 +805,20 @@
     }
 
     .hud-tag.accent {
-      border-color: var(--accent-2);
-      color: var(--accent-2);
+      border-color: var(--cyan);
+      color: var(--cyan);
     }
 
     .hud-tag.live-badge {
       border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.9);
+      background: rgba(239, 68, 68, 0.92);
       color: #fff;
     }
 
     .stage-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 17, 32, 0.9);
+      background: rgba(11, 18, 32, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -811,7 +826,7 @@
       gap: 12px;
       padding: 20px;
       text-align: center;
-      z-index: 14;
+      z-index: 16;
     }
 
     .unmute-float-btn {
@@ -819,7 +834,7 @@
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 22;
+      z-index: 25;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
 
@@ -835,7 +850,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      background: linear-gradient(90deg, var(--cyan), #06b6d4);
       transition: width 0.25s linear;
     }
 
@@ -862,7 +877,7 @@
     }
 
     .timeline-meta strong {
-      color: var(--accent-2);
+      color: var(--cyan);
       font-size: 0.92rem;
     }
 
@@ -883,8 +898,8 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--accent-2);
-      border: 3px solid var(--accent-dark);
+      background: var(--cyan);
+      border: 3px solid var(--cyan-dark);
       cursor: pointer;
     }
 
@@ -945,7 +960,7 @@
       font-weight: 700;
     }
 
-    /* Diagnose-Kacheln (5 Kacheln) */
+    /* Diagnose-Kacheln */
     .diag-bar {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -1025,7 +1040,7 @@
       inset: 0;
       background: rgba(5, 10, 20, 0.88);
       backdrop-filter: blur(6px);
-      z-index: 150;
+      z-index: 9200;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1081,14 +1096,14 @@
     }
 
     .clip-card:hover {
-      border-color: var(--accent-2);
+      border-color: var(--cyan);
       background: var(--bg-card-hover);
       transform: translateY(-1px);
     }
 
     .clip-card.selected {
       border-color: var(--emerald);
-      background: rgba(16, 185, 129, 0.12);
+      background: rgba(34, 197, 94, 0.12);
     }
 
     .clip-card-top {
@@ -1111,9 +1126,9 @@
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.5);
       flex-shrink: 0;
     }
 
@@ -1153,7 +1168,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(11, 17, 32, 0.45);
+      background: rgba(11, 18, 32, 0.45);
       z-index: 16;
       cursor: pointer;
     }
@@ -1162,8 +1177,8 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: var(--accent-dark);
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: var(--cyan-dark);
       display: grid;
       place-items: center;
       font-size: 1.9rem;
@@ -1182,7 +1197,7 @@
 
     .rename-input {
       background: var(--bg-surface);
-      border: 1px solid var(--accent-2);
+      border: 1px solid var(--cyan);
       border-radius: var(--radius-sm);
       padding: 6px 10px;
       font-size: 0.95rem;
@@ -1195,23 +1210,29 @@
 </head>
 <body>
 
+  <!-- Notfall-Fehlerbanner (zeigt Laufzeitfehler auf Android Chrome sofort an) -->
+  <div id="jsErrorBanner" class="hidden" role="alert">
+    <span id="jsErrorBannerText">Ein unerwarteter Fehler ist aufgetreten.</span>
+    <button id="btn-close-js-error" class="btn btn-sm" type="button" style="min-height: 32px;">✕</button>
+  </div>
+
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT VERSIONS-BADGE v5.1)
+       KOPFZEILE (IMMER SICHTBAR MIT VERSIONS-BADGE v5.2)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v5.1</span>
+      <span class="version-badge">v5.2</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden">
         <span class="dot"></span>
-        <span id="mode-pill-text">Bildschirm aktiv</span>
+        <span id="mode-pill-text">Bereit</span>
       </span>
       <span id="connection-pill" class="pill hidden">
         <span class="dot"></span>
-        <span id="connection-text">Bereit</span>
+        <span id="connection-text">Getrennt</span>
       </span>
       <button id="btn-header-clips" class="btn btn-sm" type="button">📁 Clips ( <span id="header-clips-count">0</span> )</button>
       <button id="btn-home" class="btn btn-sm hidden" type="button">← Startseite</button>
@@ -1231,9 +1252,9 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Zeitversetzte Video- &amp; Audio-Analyse</h1>
-        <span class="version-badge">v5.1</span>
+        <span class="version-badge">v5.2</span>
       </div>
-      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Live-Vorschau, echtem Vollbild, Zeitlupe und fehlerfreiem Clip-Speicher auf dem Tablet.</p>
+      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Live-Vorschau, echtem Vollbild, Zeitlupe und Clip-Speicher auf dem Tablet.</p>
     </section>
 
     <div id="https-warning" class="https-warning hidden">
@@ -1251,14 +1272,14 @@
       <button id="card-receiver" class="mode-card" type="button">
         <span class="mode-badge">📺 Tablet / Empfänger</span>
         <h2>Als Bildschirm starten (Tablet)</h2>
-        <p>Verbindet sich per Raumcode mit dem Handy, puffert Bild &amp; Ton stabil und bietet Pause, Stop, Zeitlupe und nativen Clip-Speicher.</p>
+        <p>Verbindet sich per Raumcode mit dem Handy, puffert Bild &amp; Ton stabil und bietet Pause, Stop, Live-Vorschau, Vollbild, Zeitlupe und Clip-Speicher.</p>
         <span class="mode-cta">Monitor-Modus öffnen →</span>
       </button>
 
       <button id="card-local" class="mode-card" type="button">
         <span class="mode-badge">🧪 Einzelgerät</span>
         <h2>Lokal testen (1 Gerät)</h2>
-        <p>Teste Kamera, Auflösung, FPS, Zeitversatz, Stop-Button, Zeitlupe und Clip-Speicher direkt auf diesem Gerät – ohne Netzwerk.</p>
+        <p>Teste Kamera, Auflösung, FPS, Zeitversatz, Stop-Button, Vollbild, Zeitlupe und Clip-Speicher direkt auf diesem Gerät – ohne Netzwerk.</p>
         <span class="mode-cta">Lokal-Test starten →</span>
       </button>
     </section>
@@ -1274,9 +1295,9 @@
     </section>
 
     <div class="home-footer-version">
-      <span><strong>Version v5.1</strong></span>
-      <span class="version-badge">v5.1</span>
-      <span>· Live-Vorschau mit Auto-Stop &amp; Vollbild-HUD · Optimiert für Android Chrome</span>
+      <span><strong>Version v5.2</strong></span>
+      <span class="version-badge">v5.2</span>
+      <span>· Anti-Freeze Fix · Live-Vorschau mit Auto-Stop · Vollbild-HUD</span>
     </div>
   </main>
 
@@ -1300,7 +1321,7 @@
           <div class="room-code-label">Raumcode fürs Tablet</div>
           <div class="room-code-row">
             <div id="sender-room-code" class="room-code-value">----</div>
-            <button id="btn-copy-code" class="btn btn-sm" type="button" title="Code kopieren">📋 Kopieren</button>
+            <button id="btn-copy-code" class="btn btn-sm" type="button">📋 Kopieren</button>
           </div>
           <div class="sender-stats">
             <span id="sender-signal-pill" class="pill warn">
@@ -1317,7 +1338,6 @@
           </div>
         </div>
 
-        <!-- Erweiterte Auflösung & FPS Auswahl -->
         <div class="settings-grid-2">
           <div class="field-group">
             <label class="field-label" for="sender-res-select">Auflösung</label>
@@ -1336,7 +1356,6 @@
               <option value="15">15 fps</option>
               <option value="24">24 fps</option>
               <option value="30" selected>30 fps (Standard)</option>
-              <option value="48">48 fps</option>
               <option value="50">50 fps</option>
               <option value="60">60 fps (Sport)</option>
               <option value="90">90 fps</option>
@@ -1353,7 +1372,7 @@
         </div>
 
         <p style="margin: 12px 0 0; font-size: 0.82rem; color: var(--text-muted);">
-          Tipp: Achte darauf, dass Handy und Tablet beide <strong>v5.1</strong> anzeigen. Änderungen an Kamera, Auflösung, FPS oder Ton werden live übertragen.
+          Tipp: Achte darauf, dass Handy und Tablet beide <strong>v5.2</strong> anzeigen. Änderungen an Kamera, Auflösung, FPS oder Ton werden live übertragen.
         </p>
       </div>
     </div>
@@ -1383,7 +1402,6 @@
         </button>
       </div>
 
-      <!-- Zeitversatz-Vorauswahl -->
       <div style="margin: 14px 0 10px;">
         <div class="field-label" style="margin-bottom: 8px;">Zeitversatz-Vorauswahl</div>
         <div class="control-group" style="justify-content: center;">
@@ -1409,7 +1427,7 @@
         <video id="local-mini-preview" class="mini-preview" autoplay playsinline muted></video>
         <div>
           <strong style="font-size: 0.92rem;">Lokal-Test aktiv</strong>
-          <div id="local-actual-badge" style="font-size: 0.8rem; color: var(--accent-2);">Aktiv: —</div>
+          <div id="local-actual-badge" style="font-size: 0.8rem; color: var(--cyan);">Aktiv: —</div>
         </div>
       </div>
       <div class="control-group">
@@ -1425,7 +1443,6 @@
           <option value="15">15 fps</option>
           <option value="24">24 fps</option>
           <option value="30" selected>30 fps</option>
-          <option value="48">48 fps</option>
           <option value="50">50 fps</option>
           <option value="60">60 fps</option>
           <option value="90">90 fps</option>
@@ -1437,19 +1454,17 @@
       </div>
     </div>
 
-    <!-- Haupt-Player -->
     <div id="player-shell" class="player-shell">
-      <!-- Hinweisbanner bei Versionsunterschied -->
       <div id="version-mismatch-banner" class="version-mismatch-banner hidden">
         <span id="version-mismatch-text">Hinweis: Handy hat eine andere Version – bitte Seite auf beiden Geräten neu laden.</span>
       </div>
 
-      <!-- Fehlerbanner mit direktem Reconnect-Button -->
       <div id="signal-error-banner" class="signal-error-banner hidden">
         <span id="signal-error-banner-text">Verbindungsfehler</span>
-        <button id="btn-banner-reconnect" class="btn btn-sm btn-warn" type="button">↻ Neu verbinden</button>
+        <button id="btn-banner-reconnect" class="btn btn-sm btn-warn" type="button">↻ Erneut verbinden</button>
       </div>
 
+      <!-- Video-Bühne (wird bei ⛶ Vollbild in den Vollbildmodus versetzt) -->
       <div id="player-video-wrap" class="player-video-wrap">
         <video id="delayVideo" playsinline webkit-playsinline></video>
         <video id="liveSink" class="sink-hidden" autoplay playsinline webkit-playsinline muted></video>
@@ -1460,10 +1475,7 @@
             <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
             <span id="hud-live-badge" class="hud-tag live-badge hidden">🔴 LIVE-VORSCHAU · Puffer gestoppt</span>
           </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span id="hud-speed" class="hud-tag">1x</span>
-            <button id="btn-fs-exit" class="btn btn-sm fs-only fs-top-exit" type="button">✕ Vollbild beenden</button>
-          </div>
+          <span id="hud-speed" class="hud-tag">1x</span>
         </div>
 
         <!-- Puffer-Overlay -->
@@ -1482,7 +1494,7 @@
         <div id="stopped-overlay" class="stage-overlay hidden">
           <div style="font-size: 1.25rem; font-weight: 800;">⏹ Pufferung gestoppt</div>
           <p style="margin: 0; color: var(--text-muted); max-width: 440px; font-size: 0.9rem;">
-            Verbindung bleibt aktiv. Das laufende Clip-Segment wurde sauber gesichert – du kannst es noch speichern oder die Pufferung neu starten.
+            Verbindung bleibt aktiv. Bereits aufgenommene Clip-Segmente bleiben zum Speichern erhalten.
           </p>
           <button id="btn-overlay-resume" class="btn btn-emerald" type="button" style="min-width: 220px; font-size: 1rem;">
             ▶ Puffer wieder starten
@@ -1494,14 +1506,20 @@
           ▶ Tippen für Wiedergabe / Ton
         </button>
 
-        <!-- Minimalistische Vollbild-HUD-Leiste (nur im Vollbild sichtbar) -->
-        <div id="fsHudBar" class="fs-hud-bar">
-          <button id="fs-btn-play-pause" class="btn btn-primary" type="button">⏸ Pause</button>
-          <button id="fs-btn-stop-buffer" class="btn btn-danger" type="button">⏹ Stop</button>
-          <button id="fs-btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
-          <button id="fs-btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
-          <button id="fs-btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
-          <button id="fs-btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
+        <!-- Minimalistisches Vollbild-HUD (NUR im Vollbild sichtbar) -->
+        <div id="fsHudWrapper" class="fs-hud-wrapper">
+          <div class="fs-top-row">
+            <span id="fs-status-pill" class="hud-tag accent">v5.2</span>
+            <button id="btn-fs-exit" class="btn btn-sm fs-top-exit" type="button">✕ Vollbild beenden</button>
+          </div>
+          <div id="fsHudBar" class="fs-hud-bar">
+            <button id="fs-btn-play-pause" class="btn btn-primary" type="button">⏸ Pause</button>
+            <button id="fs-btn-stop-buffer" class="btn btn-danger" type="button">⏹ Stop</button>
+            <button id="fs-btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
+            <button id="fs-btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
+            <button id="fs-btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
+            <button id="fs-btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
+          </div>
         </div>
       </div>
 
@@ -1517,7 +1535,6 @@
 
       <!-- Analyse-Steuerung -->
       <div class="control-rows">
-        <!-- Zeile 1: Pause, Stop/Starten, Sprünge & Auf Zeitversatz -->
         <div class="control-row">
           <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 108px;">⏸ Pause</button>
           <button id="btn-stop-buffer" class="btn btn-danger" type="button" style="min-width: 108px;">⏹ Stop</button>
@@ -1527,13 +1544,11 @@
           <button id="btn-sync-delay" class="btn" type="button">↺ Auf Zeitversatz (-10s)</button>
         </div>
 
-        <!-- Zeile 2: Clip speichern & Clips -->
         <div class="control-row">
           <button id="btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern (0.0s)</button>
           <button id="btn-player-clips" class="btn" type="button">📁 Clips ( <span id="player-clips-count">0</span> )</button>
         </div>
 
-        <!-- Zeile 3: Tempo -->
         <div class="control-row">
           <div class="control-group">
             <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-right: 4px;">Tempo:</span>
@@ -1544,7 +1559,6 @@
           </div>
         </div>
 
-        <!-- Zeile 4: Werkzeuge -->
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
             <div class="volume-wrap">
@@ -1561,7 +1575,7 @@
         <!-- Karte: Zeitversatz einstellen -->
         <div class="setting-card">
           <div class="setting-card-header">
-            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent-2);">10 Sek.</strong></span>
+            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--cyan);">10 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
               <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
@@ -1571,7 +1585,7 @@
               <button class="btn btn-sm delay-preset" data-delay="60" type="button">60s</button>
             </div>
           </div>
-          <input id="delay-slider" type="range" min="1" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
+          <input id="delay-slider" type="range" min="3" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
         </div>
 
         <!-- Karte: Clip-Speicher (Puffer davor) -->
@@ -1579,23 +1593,21 @@
           <div class="setting-card-header">
             <span>Clip-Speicher (Puffer davor): <strong id="clip-dur-label" style="color: var(--emerald);">15 Sek.</strong></span>
             <div class="control-group">
-              <button class="btn btn-sm clip-preset" data-clip="5" type="button">5s</button>
               <button class="btn btn-sm clip-preset" data-clip="10" type="button">10s</button>
               <button class="btn btn-sm clip-preset btn-active" data-clip="15" type="button">15s</button>
-              <button class="btn btn-sm clip-preset" data-clip="20" type="button">20s</button>
               <button class="btn btn-sm clip-preset" data-clip="30" type="button">30s</button>
               <button class="btn btn-sm clip-preset" data-clip="60" type="button">60s</button>
               <button class="btn btn-sm clip-preset" data-clip="120" type="button">120s</button>
             </div>
           </div>
-          <input id="clip-dur-slider" type="range" min="5" max="120" step="1" value="15" aria-label="Clip-Länge in Sekunden" />
+          <input id="clip-dur-slider" type="range" min="3" max="120" step="1" value="15" aria-label="Clip-Länge in Sekunden" />
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
-            <span>Nimmt fortlaufend native 4s-WebM-Segmente auf – 100 % fehlerfrei abspielbar.</span>
+            <span>Nimmt fortlaufend native 4s-WebM-Segmente auf – zuverlässig abspielbar.</span>
             <strong id="clip-ready-label" style="color: var(--emerald);">Im Clip-Puffer: 0.0 / 15 Sek. (0 Segmente)</strong>
           </div>
         </div>
 
-        <!-- Diagnose-Kacheln (5 Kacheln) -->
+        <!-- Diagnose-Kacheln -->
         <div class="diag-bar">
           <div class="diag-item">
             <span class="diag-label">SIGNAL</span>
@@ -1630,7 +1642,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v5.1</span>
+          <span class="version-badge">v5.2</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1669,7 +1681,7 @@
 
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
-            <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 122px;">▶ Abspielen</button>
+            <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 122px;">▶ Play</button>
             <button id="cp-btn-m3" class="btn btn-seek btn-sm" type="button">⏪ -3s</button>
             <button id="cp-btn-fprev" class="btn btn-sm" type="button">⏮ -1 Frame</button>
             <button id="cp-btn-fnext" class="btn btn-sm" type="button">+1 Frame ⏭</button>
@@ -1687,27 +1699,69 @@
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
             <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
-            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button">📥 Download (.webm)</button>
+            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button">⬇ Download (.webm)</button>
           </div>
-          <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑 Löschen</button>
+          <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
         </div>
       </div>
 
-      <!-- Liste aller gespeicherten Clips -->
       <div id="modal-clips-list" class="clips-list"></div>
     </div>
   </div>
 
   <script>
-    (() => {
+    /* =========================================================
+       GLOBALER NOTFALL-FEHLERFÄNGER (VOR ALLEM ANDEREN)
+       ========================================================= */
+    (function setupErrorGuards() {
+      function showFatalError(msg) {
+        try {
+          const banner = document.getElementById('jsErrorBanner');
+          const txt = document.getElementById('jsErrorBannerText');
+          if (banner && txt) {
+            txt.textContent = 'Fehler in DelayCam v5.2: ' + msg;
+            banner.classList.remove('hidden');
+          }
+        } catch (_) {}
+      }
+
+      window.onerror = function (message, source, lineno) {
+        showFatalError(String(message) + (lineno ? ' (Zeile ' + lineno + ')' : ''));
+        return false;
+      };
+
+      window.onunhandledrejection = function (event) {
+        const reason = event && event.reason ? (event.reason.message || String(event.reason)) : 'Unbekannter Promise-Fehler';
+        showFatalError(reason);
+      };
+    })();
+
+    /* =========================================================
+       HAUPTANWENDUNG (DelayCam v5.2)
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
       'use strict';
 
-      /* =========================================================
-         KONSTANTEN & KONFIGURATION (DelayCam v5.1)
-         ========================================================= */
-      const APP_VERSION = 'v5.1';
+      // Sicherer DOM-Helfer: verhindert Abstürze bei fehlenden Elementen
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function bind(id, evt, fn) {
+        const el = $(id);
+        if (el) {
+          el.addEventListener(evt, fn);
+        }
+      }
+
+      bind('btn-close-js-error', 'click', () => {
+        const b = $('jsErrorBanner');
+        if (b) b.classList.add('hidden');
+      });
+
+      const APP_VERSION = 'v5.2';
       const CLIP_FORMAT_V5 = 'native-segments-v5';
-      const CLIP_SEGMENT_MS = 4000; // 4-Sekunden native, eigenständige WebM-Segmente
+      const CLIP_SEGMENT_MS = 4000;
       const MIN_SEG_BYTES = 1500;
       const MIN_SEG_SEC = 0.25;
 
@@ -1733,7 +1787,6 @@
         '2160p': { w: 3840, h: 2160 }
       };
 
-      // VP8 bevorzugt für maximale Android-Tablet-Stabilität
       const MIME_WITH_AUDIO = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp9,opus',
@@ -1751,10 +1804,10 @@
       const DB_STORE = 'clips';
 
       /* =========================================================
-         GLOBALER ANWENDUNGSZUSTAND
+         ZUSTAND
          ========================================================= */
       const state = {
-        mode: 'home', // 'home' | 'sender' | 'receiver' | 'local'
+        mode: 'home',
         facingMode: 'environment',
         resolutionKey: '720p',
         requestedFps: 30,
@@ -1765,7 +1818,6 @@
         mirrored: false,
         localStream: null,
 
-        // PeerJS & Signaling
         peer: null,
         ownPeerId: null,
         roomCode: null,
@@ -1775,13 +1827,11 @@
         connectTimeoutTimer: null,
         fallbackReqTimer: null,
         fallbackCallTimer: null,
-        senderViewers: new Map(), // peerId -> { conn, call }
+        senderViewers: new Map(),
         remoteMeta: { width: 1280, height: 720, fps: 30, audio: true, version: APP_VERSION },
 
-        // Wake Lock
         wakeLock: null,
 
-        // Android-Chrome-Brücke & Stop-Status
         remoteStream: null,
         isBufferingStopped: false,
         isPseudoFullscreen: false,
@@ -1800,7 +1850,6 @@
         bridgeModeLabel: 'Canvas+Audio',
         livePreviewVisible: false,
 
-        // Delay-Engine (MediaRecorder + MediaSource)
         delaySeconds: 10,
         clipDurationSec: 15,
         mediaRecorder: null,
@@ -1816,21 +1865,19 @@
         uiInterval: null,
         objectUrl: null,
 
-        // DEDIZIERTER NATIVER CLIP-SEGMENT-RECORDER (v5.0 - kein EBML-Slicing!)
         clipRecorder: null,
         clipSegmentTimer: null,
         clipSegStartTime: 0,
         clipSegChunks: [],
-        clipSegments: [], // [{ buffer: ArrayBuffer, duration: number, size: number }]
+        clipSegments: [],
         clipRestartAfterStop: true,
         clipFinalizeResolver: null,
         isSavingClip: false,
 
-        // IndexedDB & Dual-Engine Clip-Player
         db: null,
         clipsList: [],
         activeClip: null,
-        cpEngine: 'native', // 'native' | 'mse' | 'playlist'
+        cpEngine: 'native',
         cpObjectUrl: null,
         cpMediaSource: null,
         cpPlaylistUrls: [],
@@ -1838,198 +1885,59 @@
         cpPlaylistDurations: [],
         cpPlaylistTotalDur: 0,
         cpPlaylistIndex: 0,
-        cpPlaylistPlaying: false,
         cpDeleteArmed: false,
         cpIsExporting: false
       };
 
       /* =========================================================
-         DOM-REFERENZEN
-         ========================================================= */
-      const els = {
-        btnHome: document.getElementById('btn-home'),
-        btnHeaderClips: document.getElementById('btn-header-clips'),
-        headerClipsCount: document.getElementById('header-clips-count'),
-        homeClipsCount: document.getElementById('home-clips-count'),
-        homeClipsBtnCount: document.getElementById('home-clips-btn-count'),
-        playerClipsCount: document.getElementById('player-clips-count'),
-        modalClipsCount: document.getElementById('modal-clips-count'),
-        btnHomeOpenClips: document.getElementById('btn-home-open-clips'),
-        modePill: document.getElementById('mode-pill'),
-        modePillText: document.getElementById('mode-pill-text'),
-        connPill: document.getElementById('connection-pill'),
-        connText: document.getElementById('connection-text'),
-        toastContainer: document.getElementById('toast-container'),
-        httpsWarning: document.getElementById('https-warning'),
-        bridgeCanvas: document.getElementById('bridgeCanvas'),
-
-        viewHome: document.getElementById('view-home'),
-        viewSender: document.getElementById('view-sender'),
-        viewReceiverConnect: document.getElementById('view-receiver-connect'),
-        viewPlayer: document.getElementById('view-player'),
-
-        cardSender: document.getElementById('card-sender'),
-        cardReceiver: document.getElementById('card-receiver'),
-        cardLocal: document.getElementById('card-local'),
-
-        // Sender
-        senderPreview: document.getElementById('sender-preview'),
-        senderActualBadge: document.getElementById('sender-actual-badge'),
-        senderRoomCode: document.getElementById('sender-room-code'),
-        btnCopyCode: document.getElementById('btn-copy-code'),
-        senderSignalPill: document.getElementById('sender-signal-pill'),
-        senderSignalText: document.getElementById('sender-signal-text'),
-        senderViewersPill: document.getElementById('sender-viewers-pill'),
-        senderViewersText: document.getElementById('sender-viewers-text'),
-        btnSenderReconnect: document.getElementById('btn-sender-reconnect'),
-        senderResSelect: document.getElementById('sender-res-select'),
-        senderFpsSelect: document.getElementById('sender-fps-select'),
-        btnSenderFlip: document.getElementById('btn-sender-flip'),
-        btnSenderMute: document.getElementById('btn-sender-mute'),
-        btnSenderMirror: document.getElementById('btn-sender-mirror'),
-        btnSenderNewCode: document.getElementById('btn-sender-newcode'),
-
-        // Receiver Connect
-        inputRoomCode: document.getElementById('input-room-code'),
-        btnConnectRoom: document.getElementById('btn-connect-room'),
-        receiverConnectStatus: document.getElementById('receiver-connect-status'),
-
-        // Local Test
-        localCamBar: document.getElementById('local-cam-bar'),
-        localMiniPreview: document.getElementById('local-mini-preview'),
-        localActualBadge: document.getElementById('local-actual-badge'),
-        localResSelect: document.getElementById('local-res-select'),
-        localFpsSelect: document.getElementById('local-fps-select'),
-        btnLocalFlip: document.getElementById('btn-local-flip'),
-        btnLocalMuteMic: document.getElementById('btn-local-mute-mic'),
-        btnLocalMirror: document.getElementById('btn-local-mirror'),
-
-        // Player
-        playerShell: document.getElementById('player-shell'),
-        versionMismatchBanner: document.getElementById('version-mismatch-banner'),
-        versionMismatchText: document.getElementById('version-mismatch-text'),
-        signalErrorBanner: document.getElementById('signal-error-banner'),
-        signalErrorBannerText: document.getElementById('signal-error-banner-text'),
-        btnBannerReconnect: document.getElementById('btn-banner-reconnect'),
-        playerVideoWrap: document.getElementById('player-video-wrap'),
-        delayVideo: document.getElementById('delayVideo'),
-        liveSink: document.getElementById('liveSink'),
-        hudOffset: document.getElementById('hud-offset'),
-        hudLiveBadge: document.getElementById('hud-live-badge'),
-        hudSpeed: document.getElementById('hud-speed'),
-        btnFsExit: document.getElementById('btn-fs-exit'),
-        fsHudBar: document.getElementById('fsHudBar'),
-        fsBtnPlayPause: document.getElementById('fs-btn-play-pause'),
-        fsBtnStopBuffer: document.getElementById('fs-btn-stop-buffer'),
-        fsBtnJumpM10: document.getElementById('fs-btn-jump-m10'),
-        fsBtnJumpM3: document.getElementById('fs-btn-jump-m3'),
-        fsBtnJumpP3: document.getElementById('fs-btn-jump-p3'),
-        fsBtnSaveClip: document.getElementById('fs-btn-save-clip'),
-        bufferOverlay: document.getElementById('buffer-overlay'),
-        bufferTitle: document.getElementById('buffer-title'),
-        bufferSubtitle: document.getElementById('buffer-subtitle'),
-        bufferProgressFill: document.getElementById('buffer-progress-fill'),
-        stoppedOverlay: document.getElementById('stopped-overlay'),
-        btnOverlayResume: document.getElementById('btn-overlay-resume'),
-        btnUnmuteFloat: document.getElementById('btn-unmute-float'),
-
-        timelineStart: document.getElementById('timeline-start'),
-        timelineOffset: document.getElementById('timeline-offset'),
-        timelineStatus: document.getElementById('timeline-status'),
-        timelineSlider: document.getElementById('timeline-slider'),
-
-        btnPlayPause: document.getElementById('btn-play-pause'),
-        btnStopBuffer: document.getElementById('btn-stop-buffer'),
-        btnJumpM10: document.getElementById('btn-jump-m10'),
-        btnJumpM3: document.getElementById('btn-jump-m3'),
-        btnJumpP3: document.getElementById('btn-jump-p3'),
-        btnSyncDelay: document.getElementById('btn-sync-delay'),
-        btnSaveClip: document.getElementById('btn-save-clip'),
-        btnPlayerClips: document.getElementById('btn-player-clips'),
-        btnPlayerMute: document.getElementById('btn-player-mute'),
-        volumeSlider: document.getElementById('volume-slider'),
-        btnToggleLive: document.getElementById('btn-toggle-live'),
-        btnRequestAgain: document.getElementById('btn-request-again'),
-        btnFullscreen: document.getElementById('btn-fullscreen'),
-        btnDisconnectPlayer: document.getElementById('btn-disconnect-player'),
-
-        delayValueLabel: document.getElementById('delay-value-label'),
-        delaySlider: document.getElementById('delay-slider'),
-        clipDurLabel: document.getElementById('clip-dur-label'),
-        clipDurSlider: document.getElementById('clip-dur-slider'),
-        clipReadyLabel: document.getElementById('clip-ready-label'),
-
-        // Diagnose
-        diagSignal: document.getElementById('diag-signal'),
-        diagIce: document.getElementById('diag-ice'),
-        diagInput: document.getElementById('diag-input'),
-        diagBuffer: document.getElementById('diag-buffer'),
-        diagVideo: document.getElementById('diag-video'),
-
-        // Clips Modal & Dual-Engine Player
-        modalClips: document.getElementById('modal-clips'),
-        btnCloseClipsModal: document.getElementById('btn-close-clips-modal'),
-        modalClipsList: document.getElementById('modal-clips-list'),
-        clipPlayerPanel: document.getElementById('clip-player-panel'),
-        cpTitle: document.getElementById('cp-title'),
-        cpRenameInput: document.getElementById('cp-rename-input'),
-        cpBtnRename: document.getElementById('cp-btn-rename'),
-        cpMetaBadge: document.getElementById('cp-meta-badge'),
-        cpEngineBadge: document.getElementById('cp-engine-badge'),
-        cpErrorBox: document.getElementById('cp-error-box'),
-        clipVideo: document.getElementById('clipVideo'),
-        cpHudTime: document.getElementById('cp-hud-time'),
-        cpHudSpeed: document.getElementById('cp-hud-speed'),
-        cpPlayOverlay: document.getElementById('cp-play-overlay'),
-        cpUnmuteFloat: document.getElementById('cp-unmute-float'),
-        cpSlider: document.getElementById('cp-slider'),
-        cpBtnPlay: document.getElementById('cp-btn-play'),
-        cpBtnM3: document.getElementById('cp-btn-m3'),
-        cpBtnFprev: document.getElementById('cp-btn-fprev'),
-        cpBtnFnext: document.getElementById('cp-btn-fnext'),
-        cpBtnP3: document.getElementById('cp-btn-p3'),
-        cpBtnMute: document.getElementById('cp-btn-mute'),
-        cpBtnDownload: document.getElementById('cp-btn-download'),
-        cpBtnDelete: document.getElementById('cp-btn-delete')
-      };
-
-      /* =========================================================
-         HILFSFUNKTIONEN: TOASTS, STATUS, FEHLERTEXTE, KOPIEREN
+         HILFSFUNKTIONEN
          ========================================================= */
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
 
       function showToast(message, type = 'info', duration = 4000) {
+        const container = $('toast-container');
+        if (!container) return;
         const el = document.createElement('div');
         el.className = `toast ${type}`;
         el.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" aria-label="Schließen">&times;</button>`;
         const remove = () => { if (el.parentNode) el.parentNode.removeChild(el); };
-        el.querySelector('.toast-close').addEventListener('click', remove);
-        els.toastContainer.appendChild(el);
+        const closeBtn = el.querySelector('.toast-close');
+        if (closeBtn) closeBtn.addEventListener('click', remove);
+        container.appendChild(el);
         if (duration > 0) setTimeout(remove, duration);
       }
 
       function setModePill(text, level = 'ok') {
-        els.modePill.classList.remove('hidden', 'ok', 'warn', 'err');
-        if (level) els.modePill.classList.add(level);
-        els.modePillText.textContent = text;
+        const pill = $('mode-pill');
+        const txt = $('mode-pill-text');
+        if (!pill || !txt) return;
+        pill.classList.remove('hidden', 'ok', 'warn', 'err');
+        if (level) pill.classList.add(level);
+        txt.textContent = text;
       }
 
       function setConnectionPill(text, level = '') {
-        els.connPill.classList.remove('hidden', 'ok', 'warn', 'err');
-        if (level) els.connPill.classList.add(level);
-        els.connText.textContent = text;
+        const pill = $('connection-pill');
+        const txt = $('connection-text');
+        if (!pill || !txt) return;
+        pill.classList.remove('hidden', 'ok', 'warn', 'err');
+        if (level) pill.classList.add(level);
+        txt.textContent = text;
       }
 
       function setSenderSignalPill(text, level = 'warn') {
-        els.senderSignalPill.classList.remove('ok', 'warn', 'err');
-        if (level) els.senderSignalPill.classList.add(level);
-        els.senderSignalText.textContent = text;
+        const pill = $('sender-signal-pill');
+        const txt = $('sender-signal-text');
+        if (!pill || !txt) return;
+        pill.classList.remove('ok', 'warn', 'err');
+        if (level) pill.classList.add(level);
+        txt.textContent = text;
       }
 
-      function setDiag(field, text, level = '') {
-        const el = els[field];
+      function setDiag(id, text, level = '') {
+        const el = $(id);
         if (!el) return;
         el.classList.remove('ok', 'warn', 'err');
         if (level) el.classList.add(level);
@@ -2038,13 +1946,16 @@
 
       function showSignalErrorBanner(text) {
         state.hasSignalError = true;
-        els.signalErrorBannerText.textContent = text;
-        els.signalErrorBanner.classList.remove('hidden');
+        const txt = $('signal-error-banner-text');
+        const banner = $('signal-error-banner');
+        if (txt) txt.textContent = text;
+        if (banner) banner.classList.remove('hidden');
       }
 
       function hideSignalErrorBanner() {
         state.hasSignalError = false;
-        els.signalErrorBanner.classList.add('hidden');
+        const banner = $('signal-error-banner');
+        if (banner) banner.classList.add('hidden');
       }
 
       function translatePeerError(err, code = '') {
@@ -2056,7 +1967,7 @@
           return 'Signaling-Netzwerk getrennt';
         }
         if (type === 'server-error') {
-          return 'PeerJS-Server nicht erreichbar';
+          return 'PeerJS-Server nicht erreichbar (Internetverbindung prüfen)';
         }
         if (type === 'unavailable-id') {
           return 'Code belegt – erzeuge neuen Code...';
@@ -2084,9 +1995,9 @@
       function computeTargetBitrate(width, height, fps) {
         const pixels = width * height;
         const fpsScale = Math.max(0.6, fps / 30);
-        if (pixels >= 1920 * 1080) return Math.round(5_500_000 * Math.min(1.5, fpsScale));
-        if (pixels >= 1280 * 720)  return Math.round(3_200_000 * Math.min(1.5, fpsScale));
-        return Math.round(1_800_000 * Math.min(1.4, fpsScale));
+        if (pixels >= 1920 * 1080) return Math.round(5500000 * Math.min(1.5, fpsScale));
+        if (pixels >= 1280 * 720) return Math.round(3200000 * Math.min(1.5, fpsScale));
+        return Math.round(1800000 * Math.min(1.4, fpsScale));
       }
 
       function formatBytes(bytes) {
@@ -2104,21 +2015,25 @@
       }
 
       function showView(viewName) {
-        els.viewHome.classList.add('hidden');
-        els.viewSender.classList.add('hidden');
-        els.viewReceiverConnect.classList.add('hidden');
-        els.viewPlayer.classList.add('hidden');
+        ['view-home', 'view-sender', 'view-receiver-connect', 'view-player'].forEach(id => {
+          const el = $(id);
+          if (el) el.classList.add('hidden');
+        });
+
+        const btnHome = $('btn-home');
+        const connPill = $('connection-pill');
+        const modePill = $('mode-pill');
 
         if (viewName === 'home') {
-          els.viewHome.classList.remove('hidden');
-          els.btnHome.classList.add('hidden');
-          els.connPill.classList.add('hidden');
-          els.modePill.classList.add('hidden');
+          if ($('view-home')) $('view-home').classList.remove('hidden');
+          if (btnHome) btnHome.classList.add('hidden');
+          if (connPill) connPill.classList.add('hidden');
+          if (modePill) modePill.classList.add('hidden');
         } else {
-          els.btnHome.classList.remove('hidden');
-          if (viewName === 'sender') els.viewSender.classList.remove('hidden');
-          if (viewName === 'receiver-connect') els.viewReceiverConnect.classList.remove('hidden');
-          if (viewName === 'player') els.viewPlayer.classList.remove('hidden');
+          if (btnHome) btnHome.classList.remove('hidden');
+          if (viewName === 'sender' && $('view-sender')) $('view-sender').classList.remove('hidden');
+          if (viewName === 'receiver-connect' && $('view-receiver-connect')) $('view-receiver-connect').classList.remove('hidden');
+          if (viewName === 'player' && $('view-player')) $('view-player').classList.remove('hidden');
         }
       }
 
@@ -2135,19 +2050,17 @@
           }
         } catch (_) {}
         try {
-          els.liveSink.muted = true;
-          els.liveSink.play().catch(() => {});
+          const sink = $('liveSink');
+          if (sink) {
+            sink.muted = true;
+            sink.play().catch(() => {});
+          }
         } catch (_) {}
       }
 
-      /* =========================================================
-         KRITISCHER FIX GEGEN 180x320: FESTE CANVAS-ZIELAUFLÖSUNG
-         ========================================================= */
       function computeCanvasTargetSize(sinkW, sinkH) {
         const isPortrait = sinkH > sinkW;
         const aspect = sinkW > 0 && sinkH > 0 ? sinkW / sinkH : (isPortrait ? 9 / 16 : 16 / 9);
-
-        // Basis-Zielgröße aus Sender-Metadaten (mindestens 720p, gedeckelt auf max. 1920px längste Seite)
         const metaLong = Math.max(state.remoteMeta.width || 1280, state.remoteMeta.height || 720);
         const sinkLong = Math.max(sinkW || 0, sinkH || 0);
         let desiredLong = Math.max(1280, metaLong, sinkLong);
@@ -2161,20 +2074,21 @@
           targetW = desiredLong;
           targetH = Math.round(targetW / aspect);
         }
-
-        // Immer gerade Pixelzahlen (wichtig für VP8/VP9 Encoder)
         targetW = Math.max(2, Math.floor(targetW / 2) * 2);
         targetH = Math.max(2, Math.floor(targetH / 2) * 2);
         return { width: targetW, height: targetH, isPortrait };
       }
 
       /* =========================================================
-         PROMISE-ABGESICHERTE PEERJS-INITIALISIERUNG
+         PEERJS PROMISE-WRAPPER
          ========================================================= */
       function createAndOpenPeer(requestedId = null, timeoutMs = 10000) {
         return new Promise((resolve, reject) => {
           if (typeof Peer === 'undefined') {
-            return reject({ type: 'server-error', message: 'PeerJS-Bibliothek nicht geladen.' });
+            return reject({
+              type: 'server-error',
+              message: 'PeerJS konnte nicht geladen werden. Bitte Internetverbindung prüfen und Seite neu laden.'
+            });
           }
 
           let settled = false;
@@ -2208,7 +2122,7 @@
       }
 
       /* =========================================================
-         SCREEN WAKE LOCK & VISIBILITY AUTO-RECONNECT
+         WAKE LOCK & VISIBILITY AUTO-RECONNECT
          ========================================================= */
       async function requestWakeLock() {
         if (!('wakeLock' in navigator)) return;
@@ -2237,7 +2151,7 @@
       });
 
       /* =========================================================
-         KAMERA & MIKROFON (360p–4K, 15–120 FPS, SPIEGELN)
+         KAMERA & MIKROFON
          ========================================================= */
       async function startCameraStream() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2291,8 +2205,8 @@
 
       function updateActualCameraBadges() {
         const badgeText = `Aktiv: ${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps`;
-        els.senderActualBadge.textContent = badgeText;
-        els.localActualBadge.textContent = badgeText;
+        if ($('sender-actual-badge')) $('sender-actual-badge').textContent = badgeText;
+        if ($('local-actual-badge')) $('local-actual-badge').textContent = badgeText;
       }
 
       function stopCameraStream() {
@@ -2300,27 +2214,29 @@
           state.localStream.getTracks().forEach(t => t.stop());
           state.localStream = null;
         }
-        els.senderPreview.srcObject = null;
-        els.localMiniPreview.srcObject = null;
+        if ($('sender-preview')) $('sender-preview').srcObject = null;
+        if ($('local-mini-preview')) $('local-mini-preview').srcObject = null;
       }
 
       function applyMicMuteState() {
         if (!state.localStream) return;
         state.localStream.getAudioTracks().forEach(t => { t.enabled = !state.micMuted; });
-        els.btnSenderMute.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
-        els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        if ($('btn-sender-mute')) $('btn-sender-mute').textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        if ($('btn-local-mute-mic')) $('btn-local-mute-mic').textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
         if (state.mode === 'sender') broadcastMetaToViewers();
       }
 
       function applyMirrorState() {
-        els.senderPreview.classList.toggle('mirrored', state.mirrored);
-        els.localMiniPreview.classList.toggle('mirrored', state.mirrored);
-        els.btnSenderMirror.textContent = state.mirrored ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
-        els.btnLocalMirror.textContent = state.mirrored ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
+        if ($('sender-preview')) $('sender-preview').classList.toggle('mirrored', state.mirrored);
+        if ($('local-mini-preview')) $('local-mini-preview').classList.toggle('mirrored', state.mirrored);
+        if ($('btn-sender-mirror')) $('btn-sender-mirror').textContent = state.mirrored ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
+        if ($('btn-local-mirror')) $('btn-local-mirror').textContent = state.mirrored ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
       }
 
       function updateFacingButtonLabel() {
-        els.btnSenderFlip.textContent = state.facingMode === 'environment' ? '🔄 Rückkamera' : '🔄 Frontkamera';
+        if ($('btn-sender-flip')) {
+          $('btn-sender-flip').textContent = state.facingMode === 'environment' ? '🔄 Rückkamera' : '🔄 Frontkamera';
+        }
       }
 
       function buildSenderMetaPayload() {
@@ -2361,7 +2277,6 @@
       async function updateActiveViewersWithNewStream(newStream) {
         const videoTrack = newStream.getVideoTracks()[0];
         const audioTrack = newStream.getAudioTracks()[0];
-
         broadcastMetaToViewers();
 
         for (const [viewerId, entry] of state.senderViewers.entries()) {
@@ -2398,7 +2313,7 @@
 
         try {
           const stream = await startCameraStream();
-          els.senderPreview.srcObject = stream;
+          if ($('sender-preview')) $('sender-preview').srcObject = stream;
           await initSenderPeer();
         } catch (err) {
           showToast(err.message, 'error', 7000);
@@ -2410,7 +2325,7 @@
       async function initSenderPeer(keepCode = null) {
         destroyPeer();
         state.roomCode = keepCode || generateRoomCode();
-        els.senderRoomCode.textContent = state.roomCode;
+        if ($('sender-room-code')) $('sender-room-code').textContent = state.roomCode;
         setSenderSignalPill('Verbinde mit Signaling...', 'warn');
         setConnectionPill('Verbinde...', 'warn');
         updateSenderViewerCount();
@@ -2455,7 +2370,6 @@
             updateSenderViewerCount();
           });
 
-          // Dual-Handshake: eingehende Fallback-Calls beantworten
           peer.on('call', (incomingCall) => {
             if (!state.localStream) return;
             const viewerId = incomingCall.peer;
@@ -2538,16 +2452,20 @@
 
       function updateSenderViewerCount() {
         const count = state.senderViewers.size;
-        els.senderViewersText.textContent = count === 1 ? '1 Bildschirm verbunden' : `${count} Bildschirme verbunden`;
-        els.senderViewersPill.classList.remove('ok', 'warn');
-        if (count > 0) {
-          els.senderViewersPill.classList.add('ok');
-          setSenderSignalPill(`Verbunden (${count})`, 'ok');
-          setConnectionPill(`Verbunden (${count})`, 'ok');
-        } else if (state.peer && !state.peer.destroyed && !state.peer.disconnected) {
-          els.senderViewersPill.classList.add('warn');
-          setSenderSignalPill(`Bereit (Code ${state.roomCode})`, 'ok');
-          setConnectionPill(`Bereit (${state.roomCode})`, 'ok');
+        const txt = $('sender-viewers-text');
+        const pill = $('sender-viewers-pill');
+        if (txt) txt.textContent = count === 1 ? '1 Bildschirm verbunden' : `${count} Bildschirme verbunden`;
+        if (pill) {
+          pill.classList.remove('ok', 'warn');
+          if (count > 0) {
+            pill.classList.add('ok');
+            setSenderSignalPill(`Verbunden (${count})`, 'ok');
+            setConnectionPill(`Verbunden (${count})`, 'ok');
+          } else if (state.peer && !state.peer.destroyed && !state.peer.disconnected) {
+            pill.classList.add('warn');
+            setSenderSignalPill(`Bereit (Code ${state.roomCode})`, 'ok');
+            setConnectionPill(`Bereit (${state.roomCode})`, 'ok');
+          }
         }
       }
 
@@ -2558,12 +2476,12 @@
         cleanupAll();
         state.mode = 'receiver';
         showView('receiver-connect');
-        els.receiverConnectStatus.textContent = '';
-        els.inputRoomCode.value = state.roomCode || '';
+        if ($('receiver-connect-status')) $('receiver-connect-status').textContent = '';
+        if ($('input-room-code')) $('input-room-code').value = state.roomCode || '';
         setModePill('Bildschirm aktiv', 'ok');
         setConnectionPill('Nicht verbunden', 'warn');
         requestWakeLock();
-        setTimeout(() => els.inputRoomCode.focus(), 100);
+        setTimeout(() => { if ($('input-room-code')) $('input-room-code').focus(); }, 100);
       }
 
       function clearReceiverHandshakeTimers() {
@@ -2574,7 +2492,9 @@
 
       async function connectToSenderRoom(overrideCode = null) {
         unlockAudioOnGesture();
-        const raw = overrideCode !== null ? String(overrideCode) : els.inputRoomCode.value;
+        const inputEl = $('input-room-code');
+        const btnConnect = $('btn-connect-room');
+        const raw = overrideCode !== null ? String(overrideCode) : (inputEl ? inputEl.value : '');
         const code = raw.replace(/\D/g, '').trim();
         if (code.length !== 4) {
           showToast('Bitte gib einen gültigen 4-stelligen Raumcode ein.', 'warning');
@@ -2584,19 +2504,23 @@
         clearReceiverHandshakeTimers();
         destroyPeer();
         state.roomCode = code;
-        els.btnConnectRoom.disabled = true;
-        els.btnConnectRoom.textContent = 'Verbinde...';
-        els.receiverConnectStatus.textContent = `Öffne Signaling-Verbindung für Raum ${code}...`;
+        if (btnConnect) {
+          btnConnect.disabled = true;
+          btnConnect.textContent = 'Verbinde...';
+        }
+        if ($('receiver-connect-status')) {
+          $('receiver-connect-status').textContent = `Öffne Signaling-Verbindung für Raum ${code}...`;
+        }
         setConnectionPill('Verbinde...', 'warn');
 
         preparePlayerShell(false);
         hideSignalErrorBanner();
-        els.versionMismatchBanner.classList.add('hidden');
-        setDiag('diagSignal', `Verbinde mit Raum ${code}...`, 'warn');
-        setDiag('diagIce', 'Warte auf Call...', 'warn');
-        setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
-        setDiag('diagBuffer', '0 Chunks · —', '');
-        setDiag('diagVideo', '—', '');
+        if ($('version-mismatch-banner')) $('version-mismatch-banner').classList.add('hidden');
+        setDiag('diag-signal', `Verbinde mit Raum ${code}...`, 'warn');
+        setDiag('diag-ice', 'Warte auf Call...', 'warn');
+        setDiag('diag-input', 'Warte auf 1. Bild...', 'warn');
+        setDiag('diag-buffer', '0 Chunks · —', '');
+        setDiag('diag-video', '—', '');
 
         try {
           const { peer, id } = await createAndOpenPeer(null, 10000);
@@ -2605,10 +2529,12 @@
 
           peer.on('error', (err) => {
             clearReceiverHandshakeTimers();
-            els.btnConnectRoom.disabled = false;
-            els.btnConnectRoom.textContent = 'Verbinden';
+            if (btnConnect) {
+              btnConnect.disabled = false;
+              btnConnect.textContent = 'Verbinden';
+            }
             const msg = translatePeerError(err, code);
-            setDiag('diagSignal', msg, 'err');
+            setDiag('diag-signal', msg, 'err');
             setConnectionPill(`Fehler: ${err.type === 'peer-unavailable' ? 'Raum nicht gefunden' : 'Signal'}`, 'err');
             showSignalErrorBanner(msg);
             showToast(msg, 'error', 6000);
@@ -2616,7 +2542,7 @@
 
           peer.on('disconnected', () => {
             if (state.mode !== 'receiver') return;
-            setDiag('diagSignal', 'Signaling-Netzwerk getrennt', 'warn');
+            setDiag('diag-signal', 'Signaling-Netzwerk getrennt', 'warn');
             setConnectionPill('Signaling getrennt', 'warn');
           });
 
@@ -2634,7 +2560,7 @@
               const updateIce = () => {
                 const st = pc.iceConnectionState || 'unknown';
                 const lvl = (st === 'connected' || st === 'completed') ? 'ok' : (st === 'failed' || st === 'disconnected' ? 'err' : 'warn');
-                setDiag('diagIce', st, lvl);
+                setDiag('diag-ice', st, lvl);
               };
               pc.addEventListener('iceconnectionstatechange', updateIce);
               updateIce();
@@ -2650,7 +2576,7 @@
             });
 
             call.on('close', () => {
-              if (state.mode === 'receiver') setDiag('diagIce', 'closed', 'warn');
+              if (state.mode === 'receiver') setDiag('diag-ice', 'closed', 'warn');
             });
           });
 
@@ -2661,35 +2587,38 @@
           state.connectTimeoutTimer = setTimeout(() => {
             if (state.mode === 'receiver' && (!conn || !conn.open) && !state.remoteStream) {
               const msg = translatePeerError({ type: 'timeout' }, code);
-              setDiag('diagSignal', msg, 'err');
+              setDiag('diag-signal', msg, 'err');
               setConnectionPill('Fehler: Timeout', 'err');
               showSignalErrorBanner(msg);
-              els.btnConnectRoom.disabled = false;
-              els.btnConnectRoom.textContent = 'Verbinden';
+              if (btnConnect) {
+                btnConnect.disabled = false;
+                btnConnect.textContent = 'Verbinden';
+              }
             }
           }, 10000);
 
           conn.on('open', () => {
             clearTimeout(state.connectTimeoutTimer);
-            els.btnConnectRoom.disabled = false;
-            els.btnConnectRoom.textContent = 'Verbinden';
+            if (btnConnect) {
+              btnConnect.disabled = false;
+              btnConnect.textContent = 'Verbinden';
+            }
             hideSignalErrorBanner();
             setConnectionPill(`Verbunden (${code})`, 'ok');
-            setDiag('diagSignal', `Verbunden (Raum ${code})`, 'ok');
+            setDiag('diag-signal', `Verbunden (Raum ${code})`, 'ok');
 
-            // Dual-Handshake: request-stream mit Version senden
-            conn.send({ type: 'request-stream', version: APP_VERSION, peerId: state.ownPeerId });
+            conn.send({ type: 'hello', version: APP_VERSION, peerId: state.ownPeerId });
 
             state.fallbackReqTimer = setTimeout(() => {
               if (state.mode === 'receiver' && !state.remoteStream && state.dataConn && state.dataConn.open) {
-                setDiag('diagIce', 'Fordere Stream erneut an...', 'warn');
+                setDiag('diag-ice', 'Fordere Stream erneut an...', 'warn');
                 state.dataConn.send({ type: 'request-stream', version: APP_VERSION, peerId: state.ownPeerId });
               }
             }, 2500);
 
             state.fallbackCallTimer = setTimeout(() => {
               if (state.mode === 'receiver' && !state.remoteStream && state.peer && !state.peer.destroyed) {
-                setDiag('diagIce', 'Fallback-Call wird gestartet...', 'warn');
+                setDiag('diag-ice', 'Fallback-Call wird gestartet...', 'warn');
                 initiateReceiverFallbackCall(targetId);
               }
             }, 5000);
@@ -2709,21 +2638,23 @@
               const newLong = Math.max(state.remoteMeta.width, state.remoteMeta.height);
 
               if (msg.version && msg.version !== APP_VERSION) {
-                els.versionMismatchText.textContent = `Hinweis: Handy hat Version ${msg.version} (Tablet: ${APP_VERSION}) – bitte Seite neu laden.`;
-                els.versionMismatchBanner.classList.remove('hidden');
-              } else {
-                els.versionMismatchBanner.classList.add('hidden');
+                if ($('version-mismatch-text')) {
+                  $('version-mismatch-text').textContent = `Hinweis: Handy hat Version ${msg.version} (Tablet: ${APP_VERSION}) – bitte Seite neu laden.`;
+                }
+                if ($('version-mismatch-banner')) $('version-mismatch-banner').classList.remove('hidden');
+              } else if ($('version-mismatch-banner')) {
+                $('version-mismatch-banner').classList.add('hidden');
               }
 
               updateVideoInfoDiag();
 
-              // Nur neu starten, wenn der Sender absichtlich Auflösung/FPS signifikant geändert hat
-              if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0 &&
+              const sink = $('liveSink');
+              if (!state.isBufferingStopped && state.remoteStream && sink && sink.videoWidth > 0 &&
                   (prevFps !== state.remoteMeta.fps || Math.abs(newLong - prevLong) >= 120)) {
                 showToast(`Kamera umgestellt auf ${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps}fps`, 'info', 3000);
                 setTimeout(() => {
-                  if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0) {
-                    startCanvasBridgeAndRecorders(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, state.remoteMeta.fps, true);
+                  if (!state.isBufferingStopped && state.remoteStream && sink.videoWidth > 0) {
+                    startCanvasBridgeAndRecorders(state.remoteStream, sink.videoWidth, sink.videoHeight, state.remoteMeta.fps, true);
                   }
                 }, 400);
               }
@@ -2733,24 +2664,26 @@
           conn.on('close', () => {
             if (state.mode === 'receiver') {
               setConnectionPill('Getrennt', 'err');
-              setDiag('diagSignal', 'Verbindung vom Handy getrennt', 'err');
+              setDiag('diag-signal', 'Verbindung vom Handy getrennt', 'err');
               showSignalErrorBanner('Verbindung zum Handy wurde getrennt.');
             }
           });
 
           conn.on('error', (err) => {
             const msg = translatePeerError(err, code);
-            setDiag('diagSignal', msg, 'err');
+            setDiag('diag-signal', msg, 'err');
             showSignalErrorBanner(msg);
           });
         } catch (err) {
           clearReceiverHandshakeTimers();
-          els.btnConnectRoom.disabled = false;
-          els.btnConnectRoom.textContent = 'Verbinden';
+          if (btnConnect) {
+            btnConnect.disabled = false;
+            btnConnect.textContent = 'Verbinden';
+          }
           const msg = translatePeerError(err, code);
-          els.receiverConnectStatus.textContent = msg;
+          if ($('receiver-connect-status')) $('receiver-connect-status').textContent = msg;
           setConnectionPill('Signal-Fehler', 'err');
-          setDiag('diagSignal', msg, 'err');
+          setDiag('diag-signal', msg, 'err');
           showSignalErrorBanner(msg);
           showToast(msg, 'error', 6000);
         }
@@ -2793,7 +2726,7 @@
       function updateVideoInfoDiag() {
         const segCount = state.clipSegments.length;
         const m = state.remoteMeta;
-        setDiag('diagVideo', `${m.version || APP_VERSION} · ${m.width}×${m.height} @ ${m.fps}fps · ${segCount} Clip-Seg.`, 'ok');
+        setDiag('diag-video', `${m.version || APP_VERSION} · ${m.width}×${m.height} @ ${m.fps}fps · ${segCount} Clip-Seg.`, 'ok');
       }
 
       /* =========================================================
@@ -2809,7 +2742,7 @@
 
         try {
           const stream = await startCameraStream();
-          els.localMiniPreview.srcObject = stream;
+          if ($('local-mini-preview')) $('local-mini-preview').srcObject = stream;
           state.remoteMeta = {
             width: state.actualWidth,
             height: state.actualHeight,
@@ -2819,9 +2752,9 @@
           };
           preparePlayerShell(true);
           hideSignalErrorBanner();
-          els.versionMismatchBanner.classList.add('hidden');
-          setDiag('diagSignal', 'Lokal (1 Gerät)', 'ok');
-          setDiag('diagIce', 'lokal', 'ok');
+          if ($('version-mismatch-banner')) $('version-mismatch-banner').classList.add('hidden');
+          setDiag('diag-signal', 'Lokal (1 Gerät)', 'ok');
+          setDiag('diag-ice', 'lokal', 'ok');
           updateVideoInfoDiag();
           attachStreamToBridge(stream);
         } catch (err) {
@@ -2839,27 +2772,30 @@
         updateStopButtonUI();
 
         showView('player');
-        els.localCamBar.classList.toggle('hidden', !isLocal);
-        els.btnDisconnectPlayer.classList.toggle('hidden', isLocal);
-        els.btnRequestAgain.classList.toggle('hidden', isLocal);
+        if ($('local-cam-bar')) $('local-cam-bar').classList.toggle('hidden', !isLocal);
+        if ($('btn-disconnect-player')) $('btn-disconnect-player').classList.toggle('hidden', isLocal);
+        if ($('btn-request-again')) $('btn-request-again').classList.toggle('hidden', isLocal);
 
-        setLivePreviewMode(false);
-        els.stoppedOverlay.classList.add('hidden');
-        els.bufferOverlay.classList.remove('hidden');
-        els.btnUnmuteFloat.classList.add('hidden');
-        els.bufferTitle.textContent = 'Puffere Stream...';
-        els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
-        els.bufferProgressFill.style.width = '0%';
-        els.timelineStatus.textContent = 'Aufnahme läuft';
+        setLivePreviewMode(false, false);
+        if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+        if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
+        if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+        if ($('buffer-title')) $('buffer-title').textContent = 'Puffere Stream...';
+        if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `0.0 / ${state.delaySeconds} Sek.`;
+        if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = '0%';
+        if ($('timeline-status')) $('timeline-status').textContent = 'Aufnahme läuft';
 
-        const video = els.delayVideo;
-        video.pause();
-        video.playbackRate = 1.0;
-        video.preservesPitch = true;
-        if ('mozPreservesPitch' in video) video.mozPreservesPitch = true;
-        if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
-        video.muted = false;
-        video.volume = parseFloat(els.volumeSlider.value) || 1;
+        const video = $('delayVideo');
+        if (video) {
+          video.pause();
+          video.playbackRate = 1.0;
+          video.preservesPitch = true;
+          if ('mozPreservesPitch' in video) video.mozPreservesPitch = true;
+          if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
+          video.muted = false;
+          const volEl = $('volume-slider');
+          video.volume = volEl ? (parseFloat(volEl.value) || 1) : 1;
+        }
         updateSpeedButtons(1);
         updatePlayPauseButton();
       }
@@ -2870,45 +2806,68 @@
         state.isBufferingStopped = false;
         updateStopButtonUI();
 
-        const sink = els.liveSink;
+        const sink = $('liveSink');
+        if (!sink) return;
         sink.srcObject = stream;
         sink.muted = true;
         sink.play().catch(() => {});
 
-        els.stoppedOverlay.classList.add('hidden');
-        els.bufferOverlay.classList.remove('hidden');
-        els.bufferTitle.textContent = 'Puffere Stream...';
-        setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
+        if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+        if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
+        if ($('buffer-title')) $('buffer-title').textContent = 'Puffere Stream...';
+        setDiag('diag-input', 'Warte auf 1. Bild...', 'warn');
+
+        let started = false;
+        const tryStartBridge = () => {
+          if (started || state.isBufferingStopped) return;
+          if (sink.videoWidth > 0 && sink.videoHeight > 0) {
+            started = true;
+            if (state.waitFrameTimer) {
+              clearInterval(state.waitFrameTimer);
+              state.waitFrameTimer = null;
+            }
+            const fps = state.remoteMeta.fps || 30;
+            startCanvasBridgeAndRecorders(stream, sink.videoWidth, sink.videoHeight, fps, true);
+          }
+        };
+
+        sink.addEventListener('loadedmetadata', tryStartBridge, { once: true });
+        sink.addEventListener('playing', tryStartBridge, { once: true });
+        state.waitFrameTimer = setInterval(tryStartBridge, 200);
+        tryStartBridge();
+      }
+
       async function stopBufferingCompletely(forLivePreview = false) {
         if (state.isBufferingStopped) {
           if (forLivePreview) {
-            els.stoppedOverlay.classList.add('hidden');
-            els.timelineStatus.textContent = 'Live-Vorschau (Puffer gestoppt)';
+            if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+            if ($('timeline-status')) $('timeline-status').textContent = 'Live-Vorschau (Puffer gestoppt)';
           }
           return;
         }
+
         state.isBufferingStopped = true;
         updateStopButtonUI();
 
-        // Laufendes Clip-Segment sauber finalisieren, damit "💾 Clip speichern" auch nach Stop/Live-Vorschau klappt
         await finalizeActiveClipSegment(false);
-
         stopBridgeAndDelayEngine(false);
 
-        els.bufferOverlay.classList.add('hidden');
-        els.btnUnmuteFloat.classList.add('hidden');
+        if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
+        if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+
         if (forLivePreview) {
-          els.stoppedOverlay.classList.add('hidden');
-          els.hudOffset.textContent = '⏹ Gestoppt';
-          els.timelineStatus.textContent = 'Live-Vorschau (Puffer gestoppt)';
-          setDiag('diagBuffer', 'Gestoppt (Live-Vorschau aktiv)', 'warn');
+          if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+          if ($('hud-offset')) $('hud-offset').textContent = '⏹ Gestoppt';
+          if ($('timeline-status')) $('timeline-status').textContent = 'Live-Vorschau (Puffer gestoppt)';
+          setDiag('diag-buffer', 'Gestoppt (Live-Vorschau aktiv)', 'warn');
         } else {
-          els.stoppedOverlay.classList.remove('hidden');
-          els.hudOffset.textContent = '⏹ Gestoppt';
-          els.timelineStatus.textContent = 'Puffer gestoppt';
-          setDiag('diagBuffer', 'Gestoppt (Verbindung aktiv)', 'warn');
+          if ($('stopped-overlay')) $('stopped-overlay').classList.remove('hidden');
+          if ($('hud-offset')) $('hud-offset').textContent = '⏹ Gestoppt';
+          if ($('timeline-status')) $('timeline-status').textContent = 'Puffer gestoppt';
+          setDiag('diag-buffer', 'Gestoppt (Verbindung aktiv)', 'warn');
           showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2800);
         }
+
         updatePlayPauseButton();
         updateClipBufferReadout();
       }
@@ -2916,51 +2875,62 @@
       function resumeBufferingFresh() {
         unlockAudioOnGesture();
         if (state.livePreviewVisible) {
-          // Live-Vorschau automatisch beenden, wenn Pufferung neu gestartet wird
           setLivePreviewMode(false, false);
         }
         if (!state.remoteStream) {
           showToast('Kein aktiver Kamera-Stream vorhanden.', 'warning');
           return;
         }
+
         state.isBufferingStopped = false;
         updateStopButtonUI();
 
         state.clipSegments = [];
         updateClipBufferReadout();
-        els.stoppedOverlay.classList.add('hidden');
-        els.bufferOverlay.classList.remove('hidden');
-        els.bufferTitle.textContent = 'Puffere Stream...';
-        els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
-        els.bufferProgressFill.style.width = '0%';
-        els.timelineStatus.textContent = 'Aufnahme läuft';
+        if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+        if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
+        if ($('buffer-title')) $('buffer-title').textContent = 'Puffere Stream...';
+        if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `0.0 / ${state.delaySeconds} Sek.`;
+        if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = '0%';
+        if ($('timeline-status')) $('timeline-status').textContent = 'Aufnahme läuft';
 
-        const sink = els.liveSink;
-        sink.srcObject = state.remoteStream;
-        sink.muted = true;
-        sink.play().catch(() => {});
-
-        const w = sink.videoWidth || state.remoteMeta.width || 1280;
-        const h = sink.videoHeight || state.remoteMeta.height || 720;
-        const fps = state.remoteMeta.fps || 30;
-        startCanvasBridgeAndRecorders(state.remoteStream, w, h, fps, true);
+        const sink = $('liveSink');
+        if (sink) {
+          sink.srcObject = state.remoteStream;
+          sink.muted = true;
+          sink.play().catch(() => {});
+          const w = sink.videoWidth || state.remoteMeta.width || 1280;
+          const h = sink.videoHeight || state.remoteMeta.height || 720;
+          const fps = state.remoteMeta.fps || 30;
+          startCanvasBridgeAndRecorders(state.remoteStream, w, h, fps, true);
+        }
       }
 
       function updateStopButtonUI() {
+        const btn = $('btn-stop-buffer');
+        const fsBtn = $('fs-btn-stop-buffer');
         if (state.isBufferingStopped) {
-          els.btnStopBuffer.textContent = '▶ Puffer starten';
-          els.btnStopBuffer.classList.remove('btn-danger');
-          els.btnStopBuffer.classList.add('btn-emerald');
-          els.fsBtnStopBuffer.textContent = '▶ Start';
-          els.fsBtnStopBuffer.classList.remove('btn-danger');
-          els.fsBtnStopBuffer.classList.add('btn-emerald');
+          if (btn) {
+            btn.textContent = '▶ Puffer starten';
+            btn.classList.remove('btn-danger');
+            btn.classList.add('btn-emerald');
+          }
+          if (fsBtn) {
+            fsBtn.textContent = '▶ Start';
+            fsBtn.classList.remove('btn-danger');
+            fsBtn.classList.add('btn-emerald');
+          }
         } else {
-          els.btnStopBuffer.textContent = '⏹ Stop';
-          els.btnStopBuffer.classList.remove('btn-emerald');
-          els.btnStopBuffer.classList.add('btn-danger');
-          els.fsBtnStopBuffer.textContent = '⏹ Stop';
-          els.fsBtnStopBuffer.classList.remove('btn-emerald');
-          els.fsBtnStopBuffer.classList.add('btn-danger');
+          if (btn) {
+            btn.textContent = '⏹ Stop';
+            btn.classList.remove('btn-emerald');
+            btn.classList.add('btn-danger');
+          }
+          if (fsBtn) {
+            fsBtn.textContent = '⏹ Stop';
+            fsBtn.classList.remove('btn-emerald');
+            fsBtn.classList.add('btn-danger');
+          }
         }
       }
 
@@ -2979,24 +2949,25 @@
         stopRecordersAndMediaSourceOnly(false);
         stopCanvasDrawLoop();
 
-        // Feste, sinnvolle Canvas-Zielauflösung berechnen (niemals 180x320!)
         const targetSize = computeCanvasTargetSize(sinkWidth, sinkHeight);
         state.canvasTargetW = targetSize.width;
         state.canvasTargetH = targetSize.height;
         state.canvasIsPortrait = targetSize.isPortrait;
 
         const fps = Math.max(15, Math.min(120, targetFps || 30));
-        const canvas = els.bridgeCanvas;
+        const canvas = $('bridgeCanvas');
+        const sink = $('liveSink');
+        const delayVideo = $('delayVideo');
+        if (!canvas || !sink || !delayVideo) return;
+
         canvas.width = targetSize.width;
         canvas.height = targetSize.height;
         const ctx = canvas.getContext('2d', { alpha: false });
 
-        setDiag('diagInput', `Sink: ${sinkWidth}×${sinkHeight} → Canvas: ${targetSize.width}×${targetSize.height}`, 'ok');
+        setDiag('diag-input', `Sink: ${sinkWidth}×${sinkHeight} → Canvas: ${targetSize.width}×${targetSize.height}`, 'ok');
 
-        const sink = els.liveSink;
         const drawFrameAndCheckOrientation = () => {
           if (sink.readyState >= 2) {
-            // Prüfen ob sich Hoch-/Querformat geändert hat -> sauberer Neustart
             if (sink.videoWidth > 0 && sink.videoHeight > 0) {
               const nowPortrait = sink.videoHeight > sink.videoWidth;
               if (nowPortrait !== state.canvasIsPortrait) {
@@ -3029,7 +3000,6 @@
         state.canvasStream = canvasStream;
         const recordTracks = [...canvasStream.getVideoTracks()];
 
-        // WebAudio-Routing
         let audioRouted = false;
         if (includeAudio && sourceStream.getAudioTracks().length > 0) {
           try {
@@ -3062,14 +3032,14 @@
         const mimeType = selectMimeType(audioRouted) || selectMimeType(false);
         if (!mimeType) {
           showToast('Kein kompatibler WebM-Codec verfügbar.', 'error', 7000);
-          setDiag('diagBuffer', 'Codec-Fehler', 'err');
+          setDiag('diag-buffer', 'Codec-Fehler', 'err');
           return;
         }
 
         state.selectedMimeType = mimeType;
         state.bridgeModeLabel = audioRouted ? 'Canvas+Audio' : 'Canvas (ohne Ton)';
         state.chunksReceived = 0;
-        setDiag('diagBuffer', `0 Chunks · ${state.bridgeModeLabel}`, 'warn');
+        setDiag('diag-buffer', `0 Chunks · ${state.bridgeModeLabel}`, 'warn');
 
         const ms = new MediaSource();
         state.mediaSource = ms;
@@ -3080,7 +3050,7 @@
 
         if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
         state.objectUrl = URL.createObjectURL(ms);
-        els.delayVideo.src = state.objectUrl;
+        delayVideo.src = state.objectUrl;
 
         const videoBitrate = computeTargetBitrate(targetSize.width, targetSize.height, fps);
 
@@ -3101,7 +3071,6 @@
             });
 
             startDelayMediaRecorder(recordStream, mimeType, videoBitrate);
-            // Dedizierten nativen 4s-Clip-Segment-Recorder parallel starten
             state.clipSegments = [];
             startNextClipSegmentRecorder(recordStream, mimeType, videoBitrate);
             processChunkQueue();
@@ -3110,13 +3079,12 @@
           }
         }, { once: true });
 
-        // 3,5-Sekunden-Watchdog: Video-Only-Fallback falls Audio-Puffer hängt
         if (state.watchdogTimer) clearTimeout(state.watchdogTimer);
         if (audioRouted) {
           state.watchdogTimer = setTimeout(() => {
-            if (!state.isBufferingStopped && state.chunksReceived === 0 && els.liveSink.videoWidth > 0 && state.remoteStream) {
+            if (!state.isBufferingStopped && state.chunksReceived === 0 && sink.videoWidth > 0 && state.remoteStream) {
               showToast('Audio-Puffer hängt – automatischer Video-Only-Fallback aktiv.', 'warning', 5000);
-              startCanvasBridgeAndRecorders(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, fps, false);
+              startCanvasBridgeAndRecorders(state.remoteStream, sink.videoWidth, sink.videoHeight, fps, false);
             }
           }, 3500);
         }
@@ -3127,14 +3095,14 @@
       }
 
       /* =========================================================
-         DELAY-RECORDER (FÜR ZEITVERSETZTE LIVE-WIEDERGABE)
+         DELAY-RECORDER & NATIVER 4-SEKUNDEN CLIP-SEGMENT-RECORDER
          ========================================================= */
       function startDelayMediaRecorder(recordStream, mimeType, videoBitsPerSecond) {
         try {
           const recorder = new MediaRecorder(recordStream, {
             mimeType,
             videoBitsPerSecond,
-            audioBitsPerSecond: 96_000
+            audioBitsPerSecond: 96000
           });
           state.mediaRecorder = recorder;
 
@@ -3144,22 +3112,18 @@
               const buf = await event.data.arrayBuffer();
               state.chunksReceived += 1;
               state.chunkQueue.push(buf);
-              setDiag('diagBuffer', `${state.chunksReceived} Chunks · ${state.bridgeModeLabel}`, 'ok');
+              setDiag('diag-buffer', `${state.chunksReceived} Chunks · ${state.bridgeModeLabel}`, 'ok');
               processChunkQueue();
             } catch (_) {}
           };
 
-          recorder.onerror = () => setDiag('diagBuffer', 'Recorder-Fehler', 'err');
+          recorder.onerror = () => setDiag('diag-buffer', 'Recorder-Fehler', 'err');
           recorder.start(TIMESLICE_MS);
         } catch (err) {
           showToast('MediaRecorder-Fehler: ' + err.message, 'error', 6000);
         }
       }
 
-      /* =========================================================
-         DEDIZIERTER NATIVER 4-SEKUNDEN CLIP-SEGMENT-RECORDER (v5.0)
-         (Garantiert 100% gültige WebM-Dateien ohne EBML-Slicing!)
-         ========================================================= */
       function startNextClipSegmentRecorder(recordStream, mimeType, videoBitsPerSecond) {
         if (state.isBufferingStopped || !recordStream) return;
         if (state.clipSegmentTimer) {
@@ -3171,7 +3135,7 @@
           const rec = new MediaRecorder(recordStream, {
             mimeType,
             videoBitsPerSecond,
-            audioBitsPerSecond: 96_000
+            audioBitsPerSecond: 96000
           });
           state.clipRecorder = rec;
           state.clipSegChunks = [];
@@ -3179,9 +3143,7 @@
           state.clipRestartAfterStop = true;
 
           rec.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) {
-              state.clipSegChunks.push(ev.data);
-            }
+            if (ev.data && ev.data.size > 0) state.clipSegChunks.push(ev.data);
           };
 
           rec.onstop = async () => {
@@ -3207,14 +3169,12 @@
               } catch (_) {}
             }
 
-            // Eventuell wartendes saveCurrentClip() / stopBufferingCompletely() auflösen
             if (state.clipFinalizeResolver) {
               const fn = state.clipFinalizeResolver;
               state.clipFinalizeResolver = null;
               fn();
             }
 
-            // Direkt nächstes 4s-Segment starten (wenn nicht gestoppt)
             if (state.clipRestartAfterStop && !state.isBufferingStopped && state.recordStream === recordStream) {
               startNextClipSegmentRecorder(recordStream, mimeType, videoBitsPerSecond);
             }
@@ -3222,7 +3182,6 @@
 
           rec.start();
 
-          // Nach exakt 4 Sekunden sauber stoppen -> Chrome schreibt gültigen WebM-Header + Keyframe
           state.clipSegmentTimer = setTimeout(() => {
             if (state.clipRecorder === rec && rec.state === 'recording') {
               try { rec.stop(); } catch (_) {}
@@ -3259,7 +3218,6 @@
             state.clipFinalizeResolver = null;
             resolve();
           }
-          // Sicherheits-Timeout falls onstop nicht feuert
           setTimeout(() => {
             if (state.clipFinalizeResolver === resolve) {
               state.clipFinalizeResolver = null;
@@ -3281,15 +3239,17 @@
         const totalSec = getClipRingTotalSeconds();
         const availSec = Math.min(totalSec, state.clipDurationSec);
         const segCount = state.clipSegments.length;
-        els.clipReadyLabel.textContent = `Im Clip-Puffer: ${availSec.toFixed(1)} / ${state.clipDurationSec} Sek. (${segCount} Segmente)`;
+        if ($('clip-ready-label')) {
+          $('clip-ready-label').textContent = `Im Clip-Puffer: ${availSec.toFixed(1)} / ${state.clipDurationSec} Sek. (${segCount} Segmente)`;
+        }
         if (!state.isSavingClip) {
-          els.btnSaveClip.textContent = `💾 Clip speichern (${availSec.toFixed(1)}s)`;
-          els.fsBtnSaveClip.textContent = '💾 Clip speichern';
+          if ($('btn-save-clip')) $('btn-save-clip').textContent = `💾 Clip speichern (${availSec.toFixed(1)}s)`;
+          if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '💾 Clip speichern';
         }
       }
 
       /* =========================================================
-         MSE-PUFFER-VERARBEITUNG & UI-UPDATE
+         MSE-PUFFER & UI-UPDATE
          ========================================================= */
       function processChunkQueue() {
         const sb = state.sourceBuffer;
@@ -3313,8 +3273,8 @@
 
       function trimBufferIfNeeded() {
         const sb = state.sourceBuffer;
-        const video = els.delayVideo;
-        if (!sb || sb.updating || state.isAppending || state.isTrimming || sb.buffered.length === 0) return;
+        const video = $('delayVideo');
+        if (!sb || !video || sb.updating || state.isAppending || state.isTrimming || sb.buffered.length === 0) return;
 
         const start = sb.buffered.start(0);
         const end = sb.buffered.end(sb.buffered.length - 1);
@@ -3335,8 +3295,8 @@
 
       function forceTrimBuffer() {
         const sb = state.sourceBuffer;
-        const video = els.delayVideo;
-        if (!sb || sb.updating || sb.buffered.length === 0) return;
+        const video = $('delayVideo');
+        if (!sb || !video || sb.updating || sb.buffered.length === 0) return;
         const start = sb.buffered.start(0);
         const safeRemoveEnd = Math.max(start, video.currentTime - 1);
         if (safeRemoveEnd > start + 0.5) {
@@ -3350,8 +3310,8 @@
       }
 
       function getBufferRange() {
-        const video = els.delayVideo;
-        if (!video.buffered || video.buffered.length === 0) return { start: 0, end: 0, duration: 0 };
+        const video = $('delayVideo');
+        if (!video || !video.buffered || video.buffered.length === 0) return { start: 0, end: 0, duration: 0 };
         const start = video.buffered.start(0);
         const end = video.buffered.end(video.buffered.length - 1);
         return { start, end, duration: Math.max(0, end - start) };
@@ -3361,17 +3321,18 @@
         updateClipBufferReadout();
         if (state.isBufferingStopped) return;
 
-        const video = els.delayVideo;
+        const video = $('delayVideo');
+        if (!video) return;
         const { start, end, duration } = getBufferRange();
 
         if (!state.hasStartedPlayback) {
           const pct = Math.min(100, (duration / state.delaySeconds) * 100);
-          els.bufferSubtitle.textContent = `${duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
-          els.bufferProgressFill.style.width = `${pct}%`;
+          if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `${duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
+          if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = `${pct}%`;
 
           if (duration >= state.delaySeconds) {
             state.hasStartedPlayback = true;
-            els.bufferOverlay.classList.add('hidden');
+            if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
             video.currentTime = Math.max(start + 0.05, end - state.delaySeconds);
             attemptDelayVideoPlay();
           }
@@ -3385,55 +3346,58 @@
         if (duration > 0) {
           const offsetFromLive = Math.max(0, end - video.currentTime);
           if (!state.livePreviewVisible) {
-            els.hudOffset.textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+            if ($('hud-offset')) $('hud-offset').textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+            if ($('fs-status-pill')) $('fs-status-pill').textContent = `-${offsetFromLive.toFixed(1)}s`;
           }
-          els.timelineOffset.textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
-          els.timelineStart.textContent = `Puffer: ${Math.round(duration)} Sek.`;
-          els.timelineStatus.textContent = video.paused ? 'Pausiert (Aufnahme läuft)' : 'Aufnahme läuft';
+          if ($('timeline-offset')) $('timeline-offset').textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
+          if ($('timeline-start')) $('timeline-start').textContent = `Puffer: ${Math.round(duration)} Sek.`;
+          if ($('timeline-status')) $('timeline-status').textContent = video.paused ? 'Pausiert (Aufnahme läuft)' : 'Aufnahme läuft';
 
-          if (!state.isScrubbing) {
-            els.timelineSlider.min = start.toFixed(2);
-            els.timelineSlider.max = end.toFixed(2);
-            els.timelineSlider.value = Math.min(end, Math.max(start, video.currentTime)).toFixed(2);
+          const slider = $('timeline-slider');
+          if (slider && !state.isScrubbing) {
+            slider.min = start.toFixed(2);
+            slider.max = end.toFixed(2);
+            slider.value = Math.min(end, Math.max(start, video.currentTime)).toFixed(2);
           }
         }
       }
 
       function attemptDelayVideoPlay() {
-        const video = els.delayVideo;
+        const video = $('delayVideo');
+        if (!video) return;
         const p = video.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (!video.muted) els.btnUnmuteFloat.classList.add('hidden');
+            if (!video.muted && $('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
             updatePlayPauseButton();
           }).catch(() => {
             video.muted = true;
-            els.btnPlayerMute.textContent = '🔇';
-            els.btnUnmuteFloat.classList.remove('hidden');
+            if ($('btn-player-mute')) $('btn-player-mute').textContent = '🔇';
+            if ($('btn-unmute-float')) $('btn-unmute-float').classList.remove('hidden');
             video.play().then(updatePlayPauseButton).catch(updatePlayPauseButton);
           });
         }
       }
 
       /* =========================================================
-         CLIP SPEICHERN (FORMAT: native-segments-v5) & INDEXEDDB
+         CLIP SPEICHERN & INDEXEDDB
          ========================================================= */
       async function saveCurrentClip() {
         if (state.isSavingClip) return;
         state.isSavingClip = true;
-        els.btnSaveClip.textContent = '⏳ Finalisiere...';
-        els.fsBtnSaveClip.textContent = '⏳ Speichere...';
+        if ($('btn-save-clip')) $('btn-save-clip').textContent = '⏳ Finalisiere...';
+        if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '⏳ Speichere...';
 
         try {
-          // Aktuelles Segment sauber abschließen, damit der Clip exakt am Speicherzeitpunkt endet
           await finalizeActiveClipSegment(!state.isBufferingStopped);
 
           if (state.clipSegments.length === 0) {
             showToast('Noch nicht genügend Videomaterial im Clip-Puffer.', 'warning');
+            state.isSavingClip = false;
+            updateClipBufferReadout();
             return;
           }
 
-          // Passende letzte Segmente entsprechend state.clipDurationSec einsammeln
           const selected = [];
           let accDur = 0;
           for (let i = state.clipSegments.length - 1; i >= 0; i--) {
@@ -3464,8 +3428,8 @@
           await saveClipToDB(clipRecord);
           await refreshClipsFromDB();
 
-          els.btnSaveClip.textContent = '✓ Gespeichert!';
-          els.fsBtnSaveClip.textContent = '✓ Gespeichert!';
+          if ($('btn-save-clip')) $('btn-save-clip').textContent = '✓ Gespeichert!';
+          if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '✓ Gespeichert!';
           showToast(`✅ "${clipRecord.name}" (${clipRecord.durationSec}s · ${selected.length} Seg. · ${formatBytes(totalBytes)}) gespeichert.`, 'success');
           setTimeout(() => {
             state.isSavingClip = false;
@@ -3527,17 +3491,17 @@
         try {
           state.clipsList = await getAllClipsFromDB();
           const count = state.clipsList.length;
-          els.headerClipsCount.textContent = count;
-          els.homeClipsCount.textContent = count;
-          els.homeClipsBtnCount.textContent = count;
-          els.playerClipsCount.textContent = count;
-          els.modalClipsCount.textContent = count;
+          ['header-clips-count', 'home-clips-count', 'home-clips-btn-count', 'player-clips-count', 'modal-clips-count'].forEach(id => {
+            const el = $(id);
+            if (el) el.textContent = count;
+          });
           renderClipsList();
         } catch (_) {}
       }
 
       function renderClipsList() {
-        const container = els.modalClipsList;
+        const container = $('modal-clips-list');
+        if (!container) return;
         if (state.clipsList.length === 0) {
           container.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.92rem; padding: 14px 0;">Noch keine Clips gespeichert. Nutze im Player den Button <strong>„💾 Clip speichern“</strong>.</div>`;
           return;
@@ -3576,24 +3540,27 @@
       }
 
       /* =========================================================
-         DUAL-ENGINE CLIP-PLAYER (MSE sequence + NATIVE PLAYLIST FALLBACK)
+         DUAL-ENGINE CLIP-PLAYER
          ========================================================= */
       function setClipEngineBadge(text, level = 'ok') {
-        els.cpEngineBadge.classList.remove('ok', 'warn', 'err');
-        els.cpEngineBadge.classList.add(level);
-        els.cpEngineBadge.textContent = text;
+        const b = $('cp-engine-badge');
+        if (!b) return;
+        b.classList.remove('ok', 'warn', 'err');
+        b.classList.add(level);
+        b.textContent = text;
       }
 
       function getClipPlayerTotalDuration() {
         if (state.cpEngine === 'playlist') return state.cpPlaylistTotalDur || 0;
-        const v = els.clipVideo;
-        if (Number.isFinite(v.duration) && v.duration > 0) return v.duration;
+        const v = $('clipVideo');
+        if (v && Number.isFinite(v.duration) && v.duration > 0) return v.duration;
         if (state.activeClip) return state.activeClip.durationSec || state.activeClip.duration || 0;
         return 0;
       }
 
       function getClipPlayerCurrentTime() {
-        const v = els.clipVideo;
+        const v = $('clipVideo');
+        if (!v) return 0;
         if (state.cpEngine === 'playlist') {
           const base = state.cpPlaylistOffsets[state.cpPlaylistIndex] || 0;
           return base + (v.currentTime || 0);
@@ -3604,7 +3571,8 @@
       function seekClipPlayerTo(targetSec) {
         const total = getClipPlayerTotalDuration();
         const clamped = Math.max(0, Math.min(total || targetSec, targetSec));
-        const v = els.clipVideo;
+        const v = $('clipVideo');
+        if (!v) return;
 
         if (state.cpEngine === 'playlist') {
           let targetIdx = 0;
@@ -3628,36 +3596,43 @@
         stopClipVideoPlayback();
         state.activeClip = clip;
         state.cpDeleteArmed = false;
-        els.cpBtnDelete.textContent = '🗑 Löschen';
-        els.cpErrorBox.classList.add('hidden');
-        els.cpUnmuteFloat.classList.add('hidden');
+        if ($('cp-btn-delete')) $('cp-btn-delete').textContent = '🗑️ Löschen';
+        if ($('cp-error-box')) $('cp-error-box').classList.add('hidden');
+        if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
 
-        els.cpTitle.textContent = clip.name || 'Clip';
-        els.cpTitle.classList.remove('hidden');
-        els.cpRenameInput.classList.add('hidden');
-        els.cpBtnRename.textContent = '✏️ Umbenennen';
+        if ($('cp-title')) {
+          $('cp-title').textContent = clip.name || 'Clip';
+          $('cp-title').classList.remove('hidden');
+        }
+        if ($('cp-rename-input')) $('cp-rename-input').classList.add('hidden');
+        if ($('cp-btn-rename')) $('cp-btn-rename').textContent = '✏️ Umbenennen';
 
         const dur = clip.durationSec || clip.duration || 0;
         const size = clip.sizeBytes || clip.size || 0;
-        els.cpMetaBadge.textContent = `${dur}s · ${clip.width || 1280}×${clip.height || 720} @ ${clip.fps || 30}fps · ${formatBytes(size)}`;
+        if ($('cp-meta-badge')) {
+          $('cp-meta-badge').textContent = `${dur}s · ${clip.width || 1280}×${clip.height || 720} @ ${clip.fps || 30}fps · ${formatBytes(size)}`;
+        }
 
-        const v = els.clipVideo;
-        v.muted = false;
-        els.cpBtnMute.textContent = '🔊 Ton';
-        v.playbackRate = 1.0;
-        v.preservesPitch = true;
-        if ('mozPreservesPitch' in v) v.mozPreservesPitch = true;
-        if ('webkitPreservesPitch' in v) v.webkitPreservesPitch = true;
+        const v = $('clipVideo');
+        if (v) {
+          v.muted = false;
+          if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton';
+          v.playbackRate = 1.0;
+          v.preservesPitch = true;
+          if ('mozPreservesPitch' in v) v.mozPreservesPitch = true;
+          if ('webkitPreservesPitch' in v) v.webkitPreservesPitch = true;
+        }
         updateClipSpeedButtons(1);
 
-        els.cpSlider.min = '0';
-        els.cpSlider.max = String(Math.max(1, dur));
-        els.cpSlider.value = '0';
-        els.cpHudTime.textContent = `00:00.0 / ${formatTime(dur)}`;
-        els.clipPlayerPanel.classList.remove('hidden');
+        if ($('cp-slider')) {
+          $('cp-slider').min = '0';
+          $('cp-slider').max = String(Math.max(1, dur));
+          $('cp-slider').value = '0';
+        }
+        if ($('cp-hud-time')) $('cp-hud-time').textContent = `00:00.0 / ${formatTime(dur)}`;
+        if ($('clip-player-panel')) $('clip-player-panel').classList.remove('hidden');
         renderClipsList();
 
-        // Neues v5.0 Format (native-segments-v5)
         if (clip.format === CLIP_FORMAT_V5 && Array.isArray(clip.segments) && clip.segments.length > 0) {
           if (clip.segments.length === 1) {
             startSingleNativeClip(clip.segments[0].buffer, clip.mimeType);
@@ -3667,38 +3642,37 @@
           return;
         }
 
-        // Älteres Format aus Vorversionen (v3/v4)
         let legacyBlob = null;
         if (clip.buffer instanceof ArrayBuffer) {
           legacyBlob = new Blob([clip.buffer], { type: clip.mimeType || 'video/webm' });
         } else if (clip.blob instanceof Blob) {
           legacyBlob = clip.blob;
         }
-        if (legacyBlob) {
+        if (legacyBlob && v) {
           state.cpEngine = 'native';
           setClipEngineBadge('Altes Format', 'warn');
           state.cpObjectUrl = URL.createObjectURL(legacyBlob);
           v.src = state.cpObjectUrl;
           v.load();
           attemptClipPlaySync();
-        } else {
-          els.cpErrorBox.textContent = 'Keine abspielbaren Daten. Bitte lösche diesen alten Clip und nimm ihn mit v5.0 neu auf.';
-          els.cpErrorBox.classList.remove('hidden');
+        } else if ($('cp-error-box')) {
+          $('cp-error-box').textContent = 'Keine abspielbaren Daten. Bitte lösche diesen alten Clip und nimm ihn neu auf.';
+          $('cp-error-box').classList.remove('hidden');
         }
       }
 
       function startSingleNativeClip(arrayBuffer, mimeType) {
+        const v = $('clipVideo');
+        if (!v) return;
         state.cpEngine = 'native';
         setClipEngineBadge('Native v5', 'ok');
         const blob = new Blob([arrayBuffer], { type: mimeType || 'video/webm' });
         state.cpObjectUrl = URL.createObjectURL(blob);
-        const v = els.clipVideo;
         v.src = state.cpObjectUrl;
         v.load();
         attemptClipPlaySync();
       }
 
-      // Primäre Multi-Segment-Engine: MediaSource mit mode = "sequence"
       function startMultiSegmentMsePlayer(clip) {
         const mime = clip.mimeType || 'video/webm;codecs=vp8,opus';
         if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) {
@@ -3706,13 +3680,14 @@
           return;
         }
 
+        const v = $('clipVideo');
+        if (!v) return;
         state.cpEngine = 'mse';
         setClipEngineBadge('MSE Sequence', 'ok');
 
         const ms = new MediaSource();
         state.cpMediaSource = ms;
         state.cpObjectUrl = URL.createObjectURL(ms);
-        const v = els.clipVideo;
         v.src = state.cpObjectUrl;
 
         ms.addEventListener('sourceopen', async () => {
@@ -3745,7 +3720,6 @@
               ms.endOfStream();
             }
           } catch (_) {
-            // Nahtloser Fallback auf nativen Segment-Playlist-Player
             if (state.activeClip === clip && state.cpEngine === 'mse') {
               startPlaylistFallbackPlayer(clip);
             }
@@ -3755,12 +3729,11 @@
         attemptClipPlaySync();
       }
 
-      // Automatische Fallback-Engine: Nativer Segment-Playlist-Player
       function startPlaylistFallbackPlayer(clip) {
         cleanupClipMediaResources();
         state.cpEngine = 'playlist';
         setClipEngineBadge('Playlist Fallback', 'ok');
-        els.cpErrorBox.classList.add('hidden');
+        if ($('cp-error-box')) $('cp-error-box').classList.add('hidden');
 
         state.cpPlaylistUrls = [];
         state.cpPlaylistOffsets = [];
@@ -3777,15 +3750,16 @@
         }
         state.cpPlaylistTotalDur = acc;
         state.cpPlaylistIndex = 0;
-        els.cpSlider.max = acc.toFixed(2);
+        if ($('cp-slider')) $('cp-slider').max = acc.toFixed(2);
 
         loadPlaylistSegmentIndex(0, 0, true);
       }
 
       function loadPlaylistSegmentIndex(index, seekLocalSec, autoPlay) {
         if (index < 0 || index >= state.cpPlaylistUrls.length) return;
+        const v = $('clipVideo');
+        if (!v) return;
         state.cpPlaylistIndex = index;
-        const v = els.clipVideo;
         const rate = v.playbackRate || 1;
         const muted = v.muted;
 
@@ -3804,30 +3778,31 @@
       }
 
       function attemptClipPlaySync() {
-        const v = els.clipVideo;
+        const v = $('clipVideo');
+        if (!v) return;
         const p = v.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            els.cpPlayOverlay.classList.add('hidden');
-            els.cpBtnPlay.textContent = '⏸ Pause';
+            if ($('cp-play-overlay')) $('cp-play-overlay').classList.add('hidden');
+            if ($('cp-btn-play')) $('cp-btn-play').textContent = '⏸ Pause';
           }).catch(() => {
             v.muted = true;
-            els.cpBtnMute.textContent = '🔇 Stumm';
-            els.cpUnmuteFloat.classList.remove('hidden');
+            if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔇 Stumm';
+            if ($('cp-unmute-float')) $('cp-unmute-float').classList.remove('hidden');
             v.play().then(() => {
-              els.cpPlayOverlay.classList.add('hidden');
-              els.cpBtnPlay.textContent = '⏸ Pause';
+              if ($('cp-play-overlay')) $('cp-play-overlay').classList.add('hidden');
+              if ($('cp-btn-play')) $('cp-btn-play').textContent = '⏸ Pause';
             }).catch(() => {
-              els.cpPlayOverlay.classList.remove('hidden');
-              els.cpBtnPlay.textContent = '▶ Abspielen';
+              if ($('cp-play-overlay')) $('cp-play-overlay').classList.remove('hidden');
+              if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
             });
           });
         }
       }
 
       function toggleClipPlaySync() {
-        const v = els.clipVideo;
-        if (!v.src) return;
+        const v = $('clipVideo');
+        if (!v || !v.src) return;
         if (v.paused || v.ended) {
           if (v.ended) {
             if (state.cpEngine === 'playlist') {
@@ -3843,10 +3818,12 @@
       }
 
       function cleanupClipMediaResources() {
-        const v = els.clipVideo;
-        v.pause();
-        v.removeAttribute('src');
-        v.load();
+        const v = $('clipVideo');
+        if (v) {
+          v.pause();
+          v.removeAttribute('src');
+          v.load();
+        }
         state.cpMediaSource = null;
         if (state.cpObjectUrl) {
           URL.revokeObjectURL(state.cpObjectUrl);
@@ -3866,7 +3843,6 @@
         cleanupClipMediaResources();
       }
 
-      // Download (.webm): 1 Segment sofort, mehrere Segmente sauberer Einzeldatei-Export
       async function downloadActiveClip() {
         const clip = state.activeClip;
         if (!clip || state.cpIsExporting) return;
@@ -3884,7 +3860,6 @@
           setTimeout(() => URL.revokeObjectURL(url), 5000);
         };
 
-        // 1 Segment oder Legacy-Clip -> sofortiger Download
         if (clip.format !== CLIP_FORMAT_V5 || !clip.segments || clip.segments.length <= 1) {
           const buf = (clip.segments && clip.segments[0]) ? clip.segments[0].buffer : clip.buffer;
           const blob = buf ? new Blob([buf], { type: clip.mimeType || 'video/webm' }) : clip.blob;
@@ -3892,11 +3867,9 @@
           return;
         }
 
-        // Mehrere Segmente: sauberer Einzeldatei-Export über captureStream + MediaRecorder
-        const v = els.clipVideo;
-        const captureFn = v.captureStream || v.mozCaptureStream;
+        const v = $('clipVideo');
+        const captureFn = v && (v.captureStream || v.mozCaptureStream);
         if (!captureFn || state.cpEngine !== 'mse') {
-          // Fallback: Segmente einzeln herunterladen
           showToast(`Lade ${clip.segments.length} Segmente einzeln herunter...`, 'info', 3000);
           clip.segments.forEach((seg, idx) => {
             const b = new Blob([seg.buffer], { type: clip.mimeType || 'video/webm' });
@@ -3906,8 +3879,11 @@
         }
 
         state.cpIsExporting = true;
-        els.cpBtnDownload.disabled = true;
-        els.cpBtnDownload.textContent = '⏳ Exportiere 0%...';
+        const dlBtn = $('cp-btn-download');
+        if (dlBtn) {
+          dlBtn.disabled = true;
+          dlBtn.textContent = '⏳ Exportiere 0%...';
+        }
 
         try {
           const wasRate = v.playbackRate;
@@ -3929,16 +3905,13 @@
           const totalDur = getClipPlayerTotalDuration() || 1;
           const onTime = () => {
             const pct = Math.min(99, Math.round((v.currentTime / totalDur) * 100));
-            els.cpBtnDownload.textContent = `⏳ Exportiere ${pct}%...`;
+            if (dlBtn) dlBtn.textContent = `⏳ Exportiere ${pct}%...`;
           };
           v.addEventListener('timeupdate', onTime);
 
           rec.start(500);
           await v.play();
-
-          await new Promise((resolve) => {
-            v.addEventListener('ended', resolve, { once: true });
-          });
+          await new Promise((resolve) => { v.addEventListener('ended', resolve, { once: true }); });
 
           v.removeEventListener('timeupdate', onTime);
           if (rec.state !== 'inactive') rec.stop();
@@ -3956,88 +3929,94 @@
           });
         } finally {
           state.cpIsExporting = false;
-          els.cpBtnDownload.disabled = false;
-          els.cpBtnDownload.textContent = '📥 Download (.webm)';
+          if (dlBtn) {
+            dlBtn.disabled = false;
+            dlBtn.textContent = '⬇ Download (.webm)';
+          }
         }
       }
 
       function openClipsModal() {
         refreshClipsFromDB();
-        els.modalClips.classList.remove('hidden');
+        if ($('modal-clips')) $('modal-clips').classList.remove('hidden');
       }
 
       function closeClipsModal() {
         stopClipVideoPlayback();
         state.activeClip = null;
-        els.clipPlayerPanel.classList.add('hidden');
-        els.modalClips.classList.add('hidden');
+        if ($('clip-player-panel')) $('clip-player-panel').classList.add('hidden');
+        if ($('modal-clips')) $('modal-clips').classList.add('hidden');
       }
 
       function updateClipSpeedButtons(rate) {
         document.querySelectorAll('.cp-speed-btn').forEach(btn => {
           btn.classList.toggle('btn-active', parseFloat(btn.dataset.rate) === rate);
         });
-        els.cpHudSpeed.textContent = `${rate}x`;
+        if ($('cp-hud-speed')) $('cp-hud-speed').textContent = `${rate}x`;
       }
 
       /* =========================================================
-         PLAYER-STEUERUNG, LIVE-VORSCHAU & VOLLBILDMODUS
+         LIVE-VORSCHAU (AUTO-STOP) & VOLLBILDMODUS (MINIMAL-HUD)
          ========================================================= */
       function setLivePreviewMode(visible, triggerAutoStop = true) {
         state.livePreviewVisible = visible;
-        els.liveSink.classList.toggle('sink-visible', visible);
-        els.liveSink.classList.toggle('sink-hidden', !visible);
-        els.hudLiveBadge.classList.toggle('hidden', !visible);
-        els.hudOffset.classList.toggle('hidden', visible);
-        els.btnToggleLive.classList.toggle('btn-active', visible);
-        els.btnToggleLive.textContent = visible ? '👁 Live-Vorschau beenden' : '👁 Live-Vorschau';
+        const sink = $('liveSink');
+        if (sink) {
+          sink.classList.toggle('sink-visible', visible);
+          sink.classList.toggle('sink-hidden', !visible);
+        }
+        if ($('hud-live-badge')) $('hud-live-badge').classList.toggle('hidden', !visible);
+        if ($('hud-offset')) $('hud-offset').classList.toggle('hidden', visible);
+        if ($('btn-toggle-live')) {
+          $('btn-toggle-live').classList.toggle('btn-active', visible);
+          $('btn-toggle-live').textContent = visible ? '👁 Live-Vorschau beenden' : '👁 Live-Vorschau';
+        }
 
         if (visible) {
-          // Live-Vorschau löst automatisch den Stop-Button aus (Puffer wird gestoppt, Live-Stream läuft direkt)
+          if ($('fs-status-pill')) $('fs-status-pill').textContent = '🔴 LIVE';
           if (triggerAutoStop) {
             stopBufferingCompletely(true);
           }
-          if (state.remoteStream) {
-            els.liveSink.srcObject = state.remoteStream;
-            els.liveSink.muted = true;
-            els.liveSink.play().catch(() => {});
+          if (state.remoteStream && sink) {
+            sink.srcObject = state.remoteStream;
+            sink.muted = true;
+            sink.play().catch(() => {});
           }
-          els.stoppedOverlay.classList.add('hidden');
+          if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
         } else {
-          // Beim Beenden der Live-Vorschau im gestoppten Zustand das Gestoppt-Overlay anzeigen
-          if (state.isBufferingStopped) {
-            els.stoppedOverlay.classList.remove('hidden');
-            els.hudOffset.textContent = '⏹ Gestoppt';
-            els.timelineStatus.textContent = 'Puffer gestoppt';
+          if (triggerAutoStop && state.isBufferingStopped && state.remoteStream) {
+            // Beim Beenden der Live-Vorschau Pufferung sauber neu starten
+            resumeBufferingFresh();
+          } else if (state.isBufferingStopped) {
+            if ($('stopped-overlay')) $('stopped-overlay').classList.remove('hidden');
+            if ($('hud-offset')) $('hud-offset').textContent = '⏹ Gestoppt';
+            if ($('timeline-status')) $('timeline-status').textContent = 'Puffer gestoppt';
           }
         }
       }
 
       function isPlayerInFullscreen() {
         const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        return fsEl === els.playerVideoWrap || state.isPseudoFullscreen;
+        return fsEl === $('player-video-wrap') || state.isPseudoFullscreen;
       }
 
       function syncFullscreenUI() {
+        const wrap = $('player-video-wrap');
         const active = isPlayerInFullscreen();
-        els.btnFullscreen.textContent = active ? '⛶ Verlassen' : '⛶ Vollbild';
+        if ($('btn-fullscreen')) $('btn-fullscreen').textContent = active ? '⛶ Verlassen' : '⛶ Vollbild';
+        if (!wrap) return;
+
         if (active) {
-          els.playerVideoWrap.classList.remove('fs-hud-hidden');
-          // Toast-Container ins Vollbild-Element verschieben, damit Meldungen sichtbar bleiben
-          if (els.toastContainer.parentElement !== els.playerVideoWrap) {
-            els.playerVideoWrap.appendChild(els.toastContainer);
-          }
+          wrap.classList.remove('fs-hud-hidden');
         } else {
-          els.playerVideoWrap.classList.remove('pseudo-fullscreen', 'fs-hud-hidden');
+          wrap.classList.remove('fs-fallback', 'fs-hud-hidden');
           state.isPseudoFullscreen = false;
-          if (els.toastContainer.parentElement !== document.body) {
-            document.body.appendChild(els.toastContainer);
-          }
         }
       }
 
       async function enterPlayerFullscreen() {
-        const wrap = els.playerVideoWrap;
+        const wrap = $('player-video-wrap');
+        if (!wrap) return;
         try {
           if (wrap.requestFullscreen) {
             await wrap.requestFullscreen();
@@ -4047,9 +4026,8 @@
             throw new Error('Fallback');
           }
         } catch (_) {
-          // Automatischer CSS-Pseudo-Fullscreen-Fallback für mobile Browser
           state.isPseudoFullscreen = true;
-          wrap.classList.add('pseudo-fullscreen');
+          wrap.classList.add('fs-fallback');
         }
         syncFullscreenUI();
       }
@@ -4063,39 +4041,40 @@
           } catch (_) {}
         }
         state.isPseudoFullscreen = false;
-        els.playerVideoWrap.classList.remove('pseudo-fullscreen');
+        if ($('player-video-wrap')) $('player-video-wrap').classList.remove('fs-fallback');
         syncFullscreenUI();
       }
 
       function updatePlayPauseButton() {
-        const label = els.delayVideo.paused ? '▶ Weiter' : '⏸ Pause';
-        els.btnPlayPause.textContent = label;
-        els.fsBtnPlayPause.textContent = label;
+        const video = $('delayVideo');
+        const label = (!video || video.paused) ? '▶ Weiter' : '⏸ Pause';
+        if ($('btn-play-pause')) $('btn-play-pause').textContent = label;
+        if ($('fs-btn-play-pause')) $('fs-btn-play-pause').textContent = label;
       }
 
       function updateSpeedButtons(rate) {
         document.querySelectorAll('.speed-btn').forEach(btn => {
           btn.classList.toggle('btn-active', parseFloat(btn.dataset.rate) === rate);
         });
-        els.hudSpeed.textContent = `${rate}x`;
+        if ($('hud-speed')) $('hud-speed').textContent = `${rate}x`;
       }
 
       function setDelaySeconds(sec) {
-        const clamped = Math.max(1, Math.min(60, Math.round(sec)));
+        const clamped = Math.max(3, Math.min(60, Math.round(sec)));
         state.delaySeconds = clamped;
-        els.delaySlider.value = clamped;
-        els.delayValueLabel.textContent = `${clamped} Sek.`;
-        els.btnSyncDelay.textContent = `↺ Auf Zeitversatz (-${clamped}s)`;
+        if ($('delay-slider')) $('delay-slider').value = clamped;
+        if ($('delay-value-label')) $('delay-value-label').textContent = `${clamped} Sek.`;
+        if ($('btn-sync-delay')) $('btn-sync-delay').textContent = `↺ Auf Zeitversatz (-${clamped}s)`;
         document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
           btn.classList.toggle('btn-active', parseInt(btn.dataset.delay, 10) === clamped);
         });
       }
 
       function setClipDurationSeconds(sec) {
-        const clamped = Math.max(5, Math.min(120, Math.round(sec)));
+        const clamped = Math.max(3, Math.min(120, Math.round(sec)));
         state.clipDurationSec = clamped;
-        els.clipDurSlider.value = clamped;
-        els.clipDurLabel.textContent = `${clamped} Sek.`;
+        if ($('clip-dur-slider')) $('clip-dur-slider').value = clamped;
+        if ($('clip-dur-label')) $('clip-dur-label').textContent = `${clamped} Sek.`;
         document.querySelectorAll('.clip-preset').forEach(btn => {
           btn.classList.toggle('btn-active', parseInt(btn.dataset.clip, 10) === clamped);
         });
@@ -4103,16 +4082,16 @@
       }
 
       function jumpRelative(deltaSec) {
-        const video = els.delayVideo;
+        const video = $('delayVideo');
         const { start, end } = getBufferRange();
-        if (end <= start) return;
+        if (!video || end <= start) return;
         video.currentTime = Math.min(end - 0.3, Math.max(start + 0.1, video.currentTime + deltaSec));
       }
 
       function jumpToConfiguredDelay() {
-        const video = els.delayVideo;
+        const video = $('delayVideo');
         const { start, end } = getBufferRange();
-        if (end <= start) return;
+        if (!video || end <= start) return;
         video.playbackRate = 1.0;
         updateSpeedButtons(1);
         video.currentTime = Math.max(start + 0.1, end - state.delaySeconds);
@@ -4127,29 +4106,22 @@
           cancelAnimationFrame(state.bridgeRafId);
           state.bridgeRafId = null;
         }
-        if (state.bridgeVfcId && typeof els.liveSink.cancelVideoFrameCallback === 'function') {
-          try { els.liveSink.cancelVideoFrameCallback(state.bridgeVfcId); } catch (_) {}
+        const sink = $('liveSink');
+        if (state.bridgeVfcId && sink && typeof sink.cancelVideoFrameCallback === 'function') {
+          try { sink.cancelVideoFrameCallback(state.bridgeVfcId); } catch (_) {}
           state.bridgeVfcId = null;
         }
       }
 
       function stopRecordersAndMediaSourceOnly(clearClipSegments = true) {
-        if (state.watchdogTimer) {
-          clearTimeout(state.watchdogTimer);
-          state.watchdogTimer = null;
-        }
-        if (state.clipSegmentTimer) {
-          clearTimeout(state.clipSegmentTimer);
-          state.clipSegmentTimer = null;
-        }
+        if (state.watchdogTimer) { clearTimeout(state.watchdogTimer); state.watchdogTimer = null; }
+        if (state.clipSegmentTimer) { clearTimeout(state.clipSegmentTimer); state.clipSegmentTimer = null; }
         state.clipRestartAfterStop = false;
         if (state.clipRecorder) {
           try { if (state.clipRecorder.state !== 'inactive') state.clipRecorder.stop(); } catch (_) {}
           state.clipRecorder = null;
         }
-        if (clearClipSegments) {
-          state.clipSegments = [];
-        }
+        if (clearClipSegments) state.clipSegments = [];
         if (state.mediaRecorder) {
           try { if (state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop(); } catch (_) {}
           state.mediaRecorder = null;
@@ -4166,14 +4138,8 @@
       }
 
       function stopBridgeAndDelayEngine(clearRing = true) {
-        if (state.waitFrameTimer) {
-          clearInterval(state.waitFrameTimer);
-          state.waitFrameTimer = null;
-        }
-        if (clearRing && state.uiInterval) {
-          clearInterval(state.uiInterval);
-          state.uiInterval = null;
-        }
+        if (state.waitFrameTimer) { clearInterval(state.waitFrameTimer); state.waitFrameTimer = null; }
+        if (clearRing && state.uiInterval) { clearInterval(state.uiInterval); state.uiInterval = null; }
         stopCanvasDrawLoop();
         stopRecordersAndMediaSourceOnly(clearRing);
 
@@ -4188,15 +4154,18 @@
         }
         state.audioDestNode = null;
 
-        els.delayVideo.pause();
-        els.delayVideo.removeAttribute('src');
-        els.delayVideo.load();
+        const delayVideo = $('delayVideo');
+        if (delayVideo) {
+          delayVideo.pause();
+          delayVideo.removeAttribute('src');
+          delayVideo.load();
+        }
         if (state.objectUrl) {
           URL.revokeObjectURL(state.objectUrl);
           state.objectUrl = null;
         }
-        if (clearRing) {
-          els.liveSink.srcObject = null;
+        if (clearRing && $('liveSink')) {
+          $('liveSink').srcObject = null;
         }
       }
 
@@ -4208,18 +4177,9 @@
         }
         state.senderViewers.clear();
 
-        if (state.mediaCall) {
-          try { state.mediaCall.close(); } catch (_) {}
-          state.mediaCall = null;
-        }
-        if (state.dataConn) {
-          try { state.dataConn.close(); } catch (_) {}
-          state.dataConn = null;
-        }
-        if (state.peer) {
-          try { state.peer.destroy(); } catch (_) {}
-          state.peer = null;
-        }
+        if (state.mediaCall) { try { state.mediaCall.close(); } catch (_) {} state.mediaCall = null; }
+        if (state.dataConn) { try { state.dataConn.close(); } catch (_) {} state.dataConn = null; }
+        if (state.peer) { try { state.peer.destroy(); } catch (_) {} state.peer = null; }
         state.ownPeerId = null;
         state.remoteStream = null;
       }
@@ -4229,382 +4189,379 @@
         destroyPeer();
         stopCameraStream();
         releaseWakeLock();
-        els.btnConnectRoom.disabled = false;
-        els.btnConnectRoom.textContent = 'Verbinden';
+        if ($('btn-connect-room')) {
+          $('btn-connect-room').disabled = false;
+          $('btn-connect-room').textContent = 'Verbinden';
+        }
       }
 
       /* =========================================================
-         EVENT-LISTENER
+         SICHERE EVENT-BINDUNGEN
          ========================================================= */
-      els.cardSender.addEventListener('click', startSenderMode);
-      els.cardReceiver.addEventListener('click', startReceiverConnectView);
-      els.cardLocal.addEventListener('click', startLocalTestMode);
+      try {
+        bind('card-sender', 'click', startSenderMode);
+        bind('card-receiver', 'click', startReceiverConnectView);
+        bind('card-local', 'click', startLocalTestMode);
 
-      els.btnHome.addEventListener('click', () => {
-        if (isPlayerInFullscreen()) exitPlayerFullscreen();
-        cleanupAll();
-        state.mode = 'home';
-        showView('home');
-      });
+        bind('btn-home', 'click', () => {
+          if (isPlayerInFullscreen()) exitPlayerFullscreen();
+          cleanupAll();
+          state.mode = 'home';
+          showView('home');
+        });
 
-      // Clips-Modal
-      els.btnHeaderClips.addEventListener('click', openClipsModal);
-      els.btnHomeOpenClips.addEventListener('click', openClipsModal);
-      els.btnPlayerClips.addEventListener('click', openClipsModal);
-      els.btnCloseClipsModal.addEventListener('click', closeClipsModal);
-      els.modalClips.addEventListener('click', (e) => {
-        if (e.target === els.modalClips) closeClipsModal();
-      });
+        bind('btn-header-clips', 'click', openClipsModal);
+        bind('btn-home-open-clips', 'click', openClipsModal);
+        bind('btn-player-clips', 'click', openClipsModal);
+        bind('btn-close-clips-modal', 'click', closeClipsModal);
+        bind('modal-clips', 'click', (e) => {
+          if (e.target === $('modal-clips')) closeClipsModal();
+        });
 
-      // Sender Buttons
-      els.btnCopyCode.addEventListener('click', () => {
-        if (!state.roomCode) return;
-        const ok = copyTextToClipboard(state.roomCode);
-        showToast(ok ? `Raumcode ${state.roomCode} kopiert!` : `Raumcode: ${state.roomCode}`, 'success', 2000);
-      });
+        bind('btn-copy-code', 'click', () => {
+          if (!state.roomCode) return;
+          const ok = copyTextToClipboard(state.roomCode);
+          showToast(ok ? `Raumcode ${state.roomCode} kopiert!` : `Raumcode: ${state.roomCode}`, 'success', 2000);
+        });
 
-      els.btnSenderReconnect.addEventListener('click', () => {
-        initSenderPeer(state.roomCode);
-        showToast(`Verbinde Raum ${state.roomCode} neu...`, 'info', 2500);
-      });
+        bind('btn-sender-reconnect', 'click', () => {
+          initSenderPeer(state.roomCode);
+          showToast(`Verbinde Raum ${state.roomCode} neu...`, 'info', 2500);
+        });
 
-      els.btnSenderNewCode.addEventListener('click', () => {
-        initSenderPeer(null);
-        showToast('Neuer Raumcode wird erzeugt...', 'info', 2000);
-      });
+        bind('btn-sender-newcode', 'click', () => {
+          initSenderPeer(null);
+          showToast('Neuer Raumcode wird erzeugt...', 'info', 2000);
+        });
 
-      async function handleCameraSettingChange() {
-        try {
-          const stream = await startCameraStream();
-          if (state.mode === 'sender') {
-            els.senderPreview.srcObject = stream;
-            await updateActiveViewersWithNewStream(stream);
-          } else if (state.mode === 'local') {
-            els.localMiniPreview.srcObject = stream;
-            state.remoteMeta = {
-              width: state.actualWidth,
-              height: state.actualHeight,
-              fps: state.actualFps,
-              audio: !state.micMuted,
-              version: APP_VERSION
-            };
-            updateVideoInfoDiag();
-            attachStreamToBridge(stream);
+        async function handleCameraSettingChange() {
+          try {
+            const stream = await startCameraStream();
+            if (state.mode === 'sender') {
+              if ($('sender-preview')) $('sender-preview').srcObject = stream;
+              await updateActiveViewersWithNewStream(stream);
+            } else if (state.mode === 'local') {
+              if ($('local-mini-preview')) $('local-mini-preview').srcObject = stream;
+              state.remoteMeta = {
+                width: state.actualWidth,
+                height: state.actualHeight,
+                fps: state.actualFps,
+                audio: !state.micMuted,
+                version: APP_VERSION
+              };
+              updateVideoInfoDiag();
+              attachStreamToBridge(stream);
+            }
+          } catch (err) {
+            showToast(err.message, 'error');
           }
-        } catch (err) {
-          showToast(err.message, 'error');
         }
-      }
 
-      els.senderResSelect.addEventListener('change', () => {
-        state.resolutionKey = els.senderResSelect.value;
-        els.localResSelect.value = state.resolutionKey;
-        handleCameraSettingChange();
-      });
-      els.senderFpsSelect.addEventListener('change', () => {
-        state.requestedFps = parseInt(els.senderFpsSelect.value, 10);
-        els.localFpsSelect.value = String(state.requestedFps);
-        handleCameraSettingChange();
-      });
-      els.localResSelect.addEventListener('change', () => {
-        state.resolutionKey = els.localResSelect.value;
-        els.senderResSelect.value = state.resolutionKey;
-        handleCameraSettingChange();
-      });
-      els.localFpsSelect.addEventListener('change', () => {
-        state.requestedFps = parseInt(els.localFpsSelect.value, 10);
-        els.senderFpsSelect.value = String(state.requestedFps);
-        handleCameraSettingChange();
-      });
-
-      els.btnSenderFlip.addEventListener('click', () => {
-        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-        handleCameraSettingChange();
-      });
-      els.btnLocalFlip.addEventListener('click', () => {
-        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-        handleCameraSettingChange();
-      });
-
-      els.btnSenderMute.addEventListener('click', () => {
-        state.micMuted = !state.micMuted;
-        applyMicMuteState();
-      });
-      els.btnLocalMuteMic.addEventListener('click', () => {
-        state.micMuted = !state.micMuted;
-        applyMicMuteState();
-      });
-
-      els.btnSenderMirror.addEventListener('click', () => {
-        state.mirrored = !state.mirrored;
-        applyMirrorState();
-      });
-      els.btnLocalMirror.addEventListener('click', () => {
-        state.mirrored = !state.mirrored;
-        applyMirrorState();
-      });
-
-      // Empfänger-Login & Reconnect
-      els.btnConnectRoom.addEventListener('click', () => connectToSenderRoom());
-      els.inputRoomCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') connectToSenderRoom(); });
-      els.btnBannerReconnect.addEventListener('click', handleRequestAgainOrReconnect);
-      els.btnRequestAgain.addEventListener('click', handleRequestAgainOrReconnect);
-      els.btnDisconnectPlayer.addEventListener('click', () => {
-        if (isPlayerInFullscreen()) exitPlayerFullscreen();
-        startReceiverConnectView();
-      });
-      els.btnToggleLive.addEventListener('click', () => setLivePreviewMode(!state.livePreviewVisible, true));
-
-      // Haupt-Player Steuerung
-      els.btnUnmuteFloat.addEventListener('click', (e) => {
-        e.stopPropagation();
-        unlockAudioOnGesture();
-        els.delayVideo.muted = false;
-        els.btnPlayerMute.textContent = '🔊';
-        els.btnUnmuteFloat.classList.add('hidden');
-        if (els.delayVideo.paused) els.delayVideo.play().catch(() => {});
-      });
-
-      function handlePlayPauseToggle() {
-        if (state.isBufferingStopped) return;
-        if (els.delayVideo.paused) attemptDelayVideoPlay();
-        else { els.delayVideo.pause(); updatePlayPauseButton(); }
-      }
-
-      function handleStopStartToggle() {
-        if (state.isBufferingStopped) resumeBufferingFresh();
-        else stopBufferingCompletely(false);
-      }
-
-      els.btnPlayPause.addEventListener('click', handlePlayPauseToggle);
-      els.delayVideo.addEventListener('play', updatePlayPauseButton);
-      els.delayVideo.addEventListener('pause', updatePlayPauseButton);
-
-      els.btnStopBuffer.addEventListener('click', handleStopStartToggle);
-      els.btnOverlayResume.addEventListener('click', (e) => {
-        e.stopPropagation();
-        resumeBufferingFresh();
-      });
-
-      els.btnJumpM10.addEventListener('click', () => jumpRelative(-10));
-      els.btnJumpM3.addEventListener('click', () => jumpRelative(-3));
-      els.btnJumpP3.addEventListener('click', () => jumpRelative(3));
-      els.btnSyncDelay.addEventListener('click', jumpToConfiguredDelay);
-      els.btnSaveClip.addEventListener('click', saveCurrentClip);
-
-      // Vollbild-HUD-Buttons (stopPropagation verhindert Ausblenden der Leiste)
-      els.fsHudBar.addEventListener('click', (e) => e.stopPropagation());
-      els.fsBtnPlayPause.addEventListener('click', (e) => { e.stopPropagation(); handlePlayPauseToggle(); });
-      els.fsBtnStopBuffer.addEventListener('click', (e) => { e.stopPropagation(); handleStopStartToggle(); });
-      els.fsBtnJumpM10.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(-10); });
-      els.fsBtnJumpM3.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(-3); });
-      els.fsBtnJumpP3.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(3); });
-      els.fsBtnSaveClip.addEventListener('click', (e) => { e.stopPropagation(); saveCurrentClip(); });
-      els.btnFsExit.addEventListener('click', (e) => { e.stopPropagation(); exitPlayerFullscreen(); });
-
-      // Tippen auf die Videofläche im Vollbild blendet das HUD ein/aus
-      els.playerVideoWrap.addEventListener('click', () => {
-        if (isPlayerInFullscreen()) {
-          els.playerVideoWrap.classList.toggle('fs-hud-hidden');
-        }
-      });
-
-      document.querySelectorAll('.speed-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rate = parseFloat(btn.dataset.rate);
-          els.delayVideo.playbackRate = rate;
-          updateSpeedButtons(rate);
+        bind('sender-res-select', 'change', () => {
+          state.resolutionKey = $('sender-res-select').value;
+          if ($('local-res-select')) $('local-res-select').value = state.resolutionKey;
+          handleCameraSettingChange();
         });
-      });
-
-      els.timelineSlider.addEventListener('pointerdown', () => { state.isScrubbing = true; });
-      els.timelineSlider.addEventListener('pointerup', () => { state.isScrubbing = false; });
-      els.timelineSlider.addEventListener('change', () => { state.isScrubbing = false; });
-      els.timelineSlider.addEventListener('input', () => {
-        const val = parseFloat(els.timelineSlider.value);
-        if (!Number.isNaN(val)) els.delayVideo.currentTime = val;
-      });
-
-      els.btnPlayerMute.addEventListener('click', () => {
-        els.delayVideo.muted = !els.delayVideo.muted;
-        els.btnPlayerMute.textContent = els.delayVideo.muted ? '🔇' : '🔊';
-        if (!els.delayVideo.muted) els.btnUnmuteFloat.classList.add('hidden');
-      });
-      els.volumeSlider.addEventListener('input', () => {
-        const vol = parseFloat(els.volumeSlider.value);
-        els.delayVideo.volume = vol;
-        els.delayVideo.muted = vol === 0;
-        els.btnPlayerMute.textContent = vol === 0 ? '🔇' : '🔊';
-      });
-
-      els.btnFullscreen.addEventListener('click', async () => {
-        try {
-          if (!document.fullscreenElement) await els.playerShell.requestFullscreen();
-          else await document.exitFullscreen();
-        } catch (_) {
-      els.btnFullscreen.addEventListener('click', () => {
-        if (isPlayerInFullscreen()) exitPlayerFullscreen();
-        else enterPlayerFullscreen();
-      });
-      document.addEventListener('fullscreenchange', syncFullscreenUI);
-      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
-
-      els.delaySlider.addEventListener('input', () => setDelaySeconds(parseInt(els.delaySlider.value, 10)));
-      document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
-        btn.addEventListener('click', () => setDelaySeconds(parseInt(btn.dataset.delay, 10)));
-      });
-
-      els.clipDurSlider.addEventListener('input', () => setClipDurationSeconds(parseInt(els.clipDurSlider.value, 10)));
-      document.querySelectorAll('.clip-preset').forEach(btn => {
-        btn.addEventListener('click', () => setClipDurationSeconds(parseInt(btn.dataset.clip, 10)));
-      });
-
-      // Clip-Player Events (Dual-Engine)
-      els.cpBtnPlay.addEventListener('click', toggleClipPlaySync);
-      els.cpPlayOverlay.addEventListener('click', toggleClipPlaySync);
-      els.clipVideo.addEventListener('click', toggleClipPlaySync);
-
-      els.cpUnmuteFloat.addEventListener('click', () => {
-        els.clipVideo.muted = false;
-        els.cpBtnMute.textContent = '🔊 Ton';
-        els.cpUnmuteFloat.classList.add('hidden');
-      });
-
-      els.clipVideo.addEventListener('play', () => {
-        els.cpBtnPlay.textContent = '⏸ Pause';
-        els.cpPlayOverlay.classList.add('hidden');
-      });
-      els.clipVideo.addEventListener('pause', () => {
-        els.cpBtnPlay.textContent = '▶ Abspielen';
-        els.cpPlayOverlay.classList.remove('hidden');
-      });
-      els.clipVideo.addEventListener('ended', () => {
-        if (state.cpEngine === 'playlist' && state.cpPlaylistIndex + 1 < state.cpPlaylistUrls.length) {
-          loadPlaylistSegmentIndex(state.cpPlaylistIndex + 1, 0, true);
-          return;
-        }
-        els.cpBtnPlay.textContent = '▶ Abspielen';
-        els.cpPlayOverlay.classList.remove('hidden');
-      });
-      els.clipVideo.addEventListener('timeupdate', () => {
-        const cur = getClipPlayerCurrentTime();
-        const dur = getClipPlayerTotalDuration();
-        els.cpHudTime.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
-        if (dur > 0) {
-          els.cpSlider.max = dur.toFixed(2);
-          els.cpSlider.value = Math.min(dur, cur).toFixed(2);
-        }
-      });
-      els.clipVideo.addEventListener('error', () => {
-        // Automatischer Fallback von MSE auf Playlist-Player bei v5-Clips!
-        if (state.cpEngine === 'mse' && state.activeClip && state.activeClip.format === CLIP_FORMAT_V5) {
-          startPlaylistFallbackPlayer(state.activeClip);
-          return;
-        }
-        const err = els.clipVideo.error;
-        const isLegacy = state.activeClip && state.activeClip.format !== CLIP_FORMAT_V5;
-        const detail = err ? `Code ${err.code}` : 'Unbekannter Fehler';
-        els.cpErrorBox.textContent = isLegacy
-          ? `Dieser ältere Clip (${detail}) stammt aus einer früheren Version. Bitte lösche ihn und nimm einen neuen Clip mit v5.0 auf.`
-          : `Video konnte nicht dekodiert werden (${detail}).`;
-        els.cpErrorBox.classList.remove('hidden');
-      });
-
-      els.cpSlider.addEventListener('input', () => {
-        const val = parseFloat(els.cpSlider.value);
-        if (!Number.isNaN(val)) seekClipPlayerTo(val);
-      });
-
-      els.cpBtnM3.addEventListener('click', () => seekClipPlayerTo(getClipPlayerCurrentTime() - 3));
-      els.cpBtnP3.addEventListener('click', () => seekClipPlayerTo(getClipPlayerCurrentTime() + 3));
-      els.cpBtnFprev.addEventListener('click', () => {
-        els.clipVideo.pause();
-        const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
-        seekClipPlayerTo(getClipPlayerCurrentTime() - step);
-      });
-      els.cpBtnFnext.addEventListener('click', () => {
-        els.clipVideo.pause();
-        const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
-        seekClipPlayerTo(getClipPlayerCurrentTime() + step);
-      });
-
-      document.querySelectorAll('.cp-speed-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rate = parseFloat(btn.dataset.rate);
-          els.clipVideo.playbackRate = rate;
-          updateClipSpeedButtons(rate);
+        bind('sender-fps-select', 'change', () => {
+          state.requestedFps = parseInt($('sender-fps-select').value, 10);
+          if ($('local-fps-select')) $('local-fps-select').value = String(state.requestedFps);
+          handleCameraSettingChange();
         });
-      });
+        bind('local-res-select', 'change', () => {
+          state.resolutionKey = $('local-res-select').value;
+          if ($('sender-res-select')) $('sender-res-select').value = state.resolutionKey;
+          handleCameraSettingChange();
+        });
+        bind('local-fps-select', 'change', () => {
+          state.requestedFps = parseInt($('local-fps-select').value, 10);
+          if ($('sender-fps-select')) $('sender-fps-select').value = String(state.requestedFps);
+          handleCameraSettingChange();
+        });
 
-      els.cpBtnMute.addEventListener('click', () => {
-        els.clipVideo.muted = !els.clipVideo.muted;
-        els.cpBtnMute.textContent = els.clipVideo.muted ? '🔇 Stumm' : '🔊 Ton';
-        if (!els.clipVideo.muted) els.cpUnmuteFloat.classList.add('hidden');
-      });
+        bind('btn-sender-flip', 'click', () => {
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          handleCameraSettingChange();
+        });
+        bind('btn-local-flip', 'click', () => {
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          handleCameraSettingChange();
+        });
 
-      els.cpBtnRename.addEventListener('click', async () => {
-        if (!state.activeClip) return;
-        if (els.cpRenameInput.classList.contains('hidden')) {
-          els.cpRenameInput.value = state.activeClip.name || '';
-          els.cpTitle.classList.add('hidden');
-          els.cpRenameInput.classList.remove('hidden');
-          els.cpRenameInput.focus();
-          els.cpBtnRename.textContent = '✓ Speichern';
-        } else {
-          const newName = els.cpRenameInput.value.trim() || state.activeClip.name;
-          state.activeClip.name = newName;
-          els.cpTitle.textContent = newName;
-          els.cpTitle.classList.remove('hidden');
-          els.cpRenameInput.classList.add('hidden');
-          els.cpBtnRename.textContent = '✏️ Umbenennen';
-          await saveClipToDB(state.activeClip);
+        bind('btn-sender-mute', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); });
+        bind('btn-local-mute-mic', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); });
+        bind('btn-sender-mirror', 'click', () => { state.mirrored = !state.mirrored; applyMirrorState(); });
+        bind('btn-local-mirror', 'click', () => { state.mirrored = !state.mirrored; applyMirrorState(); });
+
+        bind('btn-connect-room', 'click', () => connectToSenderRoom());
+        bind('input-room-code', 'keydown', (e) => { if (e.key === 'Enter') connectToSenderRoom(); });
+        bind('btn-banner-reconnect', 'click', handleRequestAgainOrReconnect);
+        bind('btn-request-again', 'click', handleRequestAgainOrReconnect);
+        bind('btn-disconnect-player', 'click', () => {
+          if (isPlayerInFullscreen()) exitPlayerFullscreen();
+          startReceiverConnectView();
+        });
+        bind('btn-toggle-live', 'click', () => setLivePreviewMode(!state.livePreviewVisible, true));
+
+        bind('btn-unmute-float', 'click', (e) => {
+          e.stopPropagation();
+          unlockAudioOnGesture();
+          const v = $('delayVideo');
+          if (v) {
+            v.muted = false;
+            if (v.paused) v.play().catch(() => {});
+          }
+          if ($('btn-player-mute')) $('btn-player-mute').textContent = '🔊';
+          if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+        });
+
+        function handlePlayPauseToggle() {
+          if (state.isBufferingStopped) return;
+          const v = $('delayVideo');
+          if (!v) return;
+          if (v.paused) attemptDelayVideoPlay();
+          else { v.pause(); updatePlayPauseButton(); }
+        }
+
+        function handleStopStartToggle() {
+          if (state.isBufferingStopped) resumeBufferingFresh();
+          else stopBufferingCompletely(false);
+        }
+
+        bind('btn-play-pause', 'click', handlePlayPauseToggle);
+        bind('delayVideo', 'play', updatePlayPauseButton);
+        bind('delayVideo', 'pause', updatePlayPauseButton);
+        bind('btn-stop-buffer', 'click', handleStopStartToggle);
+        bind('btn-overlay-resume', 'click', (e) => { e.stopPropagation(); resumeBufferingFresh(); });
+
+        bind('btn-jump-m10', 'click', () => jumpRelative(-10));
+        bind('btn-jump-m3', 'click', () => jumpRelative(-3));
+        bind('btn-jump-p3', 'click', () => jumpRelative(3));
+        bind('btn-sync-delay', 'click', jumpToConfiguredDelay);
+        bind('btn-save-clip', 'click', saveCurrentClip);
+
+        // Vollbild-HUD-Buttons (stopPropagation verhindert Ausblenden)
+        bind('fsHudBar', 'click', (e) => e.stopPropagation());
+        bind('fs-btn-play-pause', 'click', (e) => { e.stopPropagation(); handlePlayPauseToggle(); });
+        bind('fs-btn-stop-buffer', 'click', (e) => { e.stopPropagation(); handleStopStartToggle(); });
+        bind('fs-btn-jump-m10', 'click', (e) => { e.stopPropagation(); jumpRelative(-10); });
+        bind('fs-btn-jump-m3', 'click', (e) => { e.stopPropagation(); jumpRelative(-3); });
+        bind('fs-btn-jump-p3', 'click', (e) => { e.stopPropagation(); jumpRelative(3); });
+        bind('fs-btn-save-clip', 'click', (e) => { e.stopPropagation(); saveCurrentClip(); });
+        bind('btn-fs-exit', 'click', (e) => { e.stopPropagation(); exitPlayerFullscreen(); });
+
+        // Tippen auf Videofläche im Vollbild blendet HUD ein/aus
+        bind('player-video-wrap', 'click', () => {
+          if (isPlayerInFullscreen()) {
+            $('player-video-wrap').classList.toggle('fs-hud-hidden');
+          }
+        });
+
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rate = parseFloat(btn.dataset.rate);
+            if ($('delayVideo')) $('delayVideo').playbackRate = rate;
+            updateSpeedButtons(rate);
+          });
+        });
+
+        bind('timeline-slider', 'pointerdown', () => { state.isScrubbing = true; });
+        bind('timeline-slider', 'pointerup', () => { state.isScrubbing = false; });
+        bind('timeline-slider', 'change', () => { state.isScrubbing = false; });
+        bind('timeline-slider', 'input', () => {
+          const val = parseFloat($('timeline-slider').value);
+          if (!Number.isNaN(val) && $('delayVideo')) $('delayVideo').currentTime = val;
+        });
+
+        bind('btn-player-mute', 'click', () => {
+          const v = $('delayVideo');
+          if (!v) return;
+          v.muted = !v.muted;
+          if ($('btn-player-mute')) $('btn-player-mute').textContent = v.muted ? '🔇' : '🔊';
+          if (!v.muted && $('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+        });
+
+        bind('volume-slider', 'input', () => {
+          const vol = parseFloat($('volume-slider').value);
+          const v = $('delayVideo');
+          if (v) {
+            v.volume = vol;
+            v.muted = vol === 0;
+          }
+          if ($('btn-player-mute')) $('btn-player-mute').textContent = vol === 0 ? '🔇' : '🔊';
+        });
+
+        bind('btn-fullscreen', 'click', () => {
+          if (isPlayerInFullscreen()) exitPlayerFullscreen();
+          else enterPlayerFullscreen();
+        });
+        document.addEventListener('fullscreenchange', syncFullscreenUI);
+        document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+
+        bind('delay-slider', 'input', () => setDelaySeconds(parseInt($('delay-slider').value, 10)));
+        document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
+          btn.addEventListener('click', () => setDelaySeconds(parseInt(btn.dataset.delay, 10)));
+        });
+
+        bind('clip-dur-slider', 'input', () => setClipDurationSeconds(parseInt($('clip-dur-slider').value, 10)));
+        document.querySelectorAll('.clip-preset').forEach(btn => {
+          btn.addEventListener('click', () => setClipDurationSeconds(parseInt(btn.dataset.clip, 10)));
+        });
+
+        // Clip-Player Events
+        bind('cp-btn-play', 'click', toggleClipPlaySync);
+        bind('cp-play-overlay', 'click', toggleClipPlaySync);
+        bind('clipVideo', 'click', toggleClipPlaySync);
+
+        bind('cp-unmute-float', 'click', () => {
+          if ($('clipVideo')) $('clipVideo').muted = false;
+          if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton';
+          if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
+        });
+
+        bind('clipVideo', 'play', () => {
+          if ($('cp-btn-play')) $('cp-btn-play').textContent = '⏸ Pause';
+          if ($('cp-play-overlay')) $('cp-play-overlay').classList.add('hidden');
+        });
+        bind('clipVideo', 'pause', () => {
+          if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
+          if ($('cp-play-overlay')) $('cp-play-overlay').classList.remove('hidden');
+        });
+        bind('clipVideo', 'ended', () => {
+          if (state.cpEngine === 'playlist' && state.cpPlaylistIndex + 1 < state.cpPlaylistUrls.length) {
+            loadPlaylistSegmentIndex(state.cpPlaylistIndex + 1, 0, true);
+            return;
+          }
+          if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
+          if ($('cp-play-overlay')) $('cp-play-overlay').classList.remove('hidden');
+        });
+        bind('clipVideo', 'timeupdate', () => {
+          const cur = getClipPlayerCurrentTime();
+          const dur = getClipPlayerTotalDuration();
+          if ($('cp-hud-time')) $('cp-hud-time').textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
+          if (dur > 0 && $('cp-slider')) {
+            $('cp-slider').max = dur.toFixed(2);
+            $('cp-slider').value = Math.min(dur, cur).toFixed(2);
+          }
+        });
+        bind('clipVideo', 'error', () => {
+          if (state.cpEngine === 'mse' && state.activeClip && state.activeClip.format === CLIP_FORMAT_V5) {
+            startPlaylistFallbackPlayer(state.activeClip);
+            return;
+          }
+          const v = $('clipVideo');
+          const err = v && v.error;
+          const isLegacy = state.activeClip && state.activeClip.format !== CLIP_FORMAT_V5;
+          const detail = err ? `Code ${err.code}` : 'Unbekannter Fehler';
+          if ($('cp-error-box')) {
+            $('cp-error-box').textContent = isLegacy
+              ? `Dieser ältere Clip (${detail}) stammt aus einer früheren Version. Bitte lösche ihn und nimm einen neuen Clip mit ${APP_VERSION} auf.`
+              : `Video konnte nicht dekodiert werden (${detail}).`;
+            $('cp-error-box').classList.remove('hidden');
+          }
+        });
+
+        bind('cp-slider', 'input', () => {
+          const val = parseFloat($('cp-slider').value);
+          if (!Number.isNaN(val)) seekClipPlayerTo(val);
+        });
+
+        bind('cp-btn-m3', 'click', () => seekClipPlayerTo(getClipPlayerCurrentTime() - 3));
+        bind('cp-btn-p3', 'click', () => seekClipPlayerTo(getClipPlayerCurrentTime() + 3));
+        bind('cp-btn-fprev', 'click', () => {
+          if ($('clipVideo')) $('clipVideo').pause();
+          const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
+          seekClipPlayerTo(getClipPlayerCurrentTime() - step);
+        });
+        bind('cp-btn-fnext', 'click', () => {
+          if ($('clipVideo')) $('clipVideo').pause();
+          const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
+          seekClipPlayerTo(getClipPlayerCurrentTime() + step);
+        });
+
+        document.querySelectorAll('.cp-speed-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rate = parseFloat(btn.dataset.rate);
+            if ($('clipVideo')) $('clipVideo').playbackRate = rate;
+            updateClipSpeedButtons(rate);
+          });
+        });
+
+        bind('cp-btn-mute', 'click', () => {
+          const v = $('clipVideo');
+          if (!v) return;
+          v.muted = !v.muted;
+          if ($('cp-btn-mute')) $('cp-btn-mute').textContent = v.muted ? '🔇 Stumm' : '🔊 Ton';
+          if (!v.muted && $('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
+        });
+
+        bind('cp-btn-rename', 'click', async () => {
+          if (!state.activeClip) return;
+          const inp = $('cp-rename-input');
+          const tit = $('cp-title');
+          const btn = $('cp-btn-rename');
+          if (!inp || !tit || !btn) return;
+          if (inp.classList.contains('hidden')) {
+            inp.value = state.activeClip.name || '';
+            tit.classList.add('hidden');
+            inp.classList.remove('hidden');
+            inp.focus();
+            btn.textContent = '✓ Speichern';
+          } else {
+            const newName = inp.value.trim() || state.activeClip.name;
+            state.activeClip.name = newName;
+            tit.textContent = newName;
+            tit.classList.remove('hidden');
+            inp.classList.add('hidden');
+            btn.textContent = '✏️ Umbenennen';
+            await saveClipToDB(state.activeClip);
+            await refreshClipsFromDB();
+            showToast('Clip umbenannt.', 'success', 2000);
+          }
+        });
+
+        bind('cp-btn-download', 'click', downloadActiveClip);
+
+        bind('cp-btn-delete', 'click', async () => {
+          if (!state.activeClip) return;
+          const btn = $('cp-btn-delete');
+          if (!state.cpDeleteArmed) {
+            state.cpDeleteArmed = true;
+            if (btn) btn.textContent = '⚠️ Wirklich löschen?';
+            setTimeout(() => {
+              state.cpDeleteArmed = false;
+              if (btn) btn.textContent = '🗑️ Löschen';
+            }, 3500);
+            return;
+          }
+          const id = state.activeClip.id;
+          stopClipVideoPlayback();
+          state.activeClip = null;
+          if ($('clip-player-panel')) $('clip-player-panel').classList.add('hidden');
+          await deleteClipFromDB(id);
           await refreshClipsFromDB();
-          showToast('Clip umbenannt.', 'success', 2000);
-        }
-      });
+          showToast('Clip gelöscht.', 'info', 2500);
+        });
 
-      els.cpBtnDownload.addEventListener('click', downloadActiveClip);
-
-      els.cpBtnDelete.addEventListener('click', async () => {
-        if (!state.activeClip) return;
-        if (!state.cpDeleteArmed) {
-          state.cpDeleteArmed = true;
-          els.cpBtnDelete.textContent = '⚠️ Wirklich löschen?';
-          setTimeout(() => {
-            state.cpDeleteArmed = false;
-            els.cpBtnDelete.textContent = '🗑 Löschen';
-          }, 3500);
-          return;
-        }
-        const id = state.activeClip.id;
-        stopClipVideoPlayback();
-        state.activeClip = null;
-        els.clipPlayerPanel.classList.add('hidden');
-        await deleteClipFromDB(id);
-        await refreshClipsFromDB();
-        showToast('Clip gelöscht.', 'info', 2500);
-      });
-
-      /* =========================================================
-         INITIALISIERUNG
-         ========================================================= */
-      window.addEventListener('load', async () => {
-        if (!window.isSecureContext) {
-          els.httpsWarning.classList.remove('hidden');
+        // HTTPS-Warnung nur anzeigen, wenn wirklich kein HTTPS und kein localhost
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          if ($('https-warning')) $('https-warning').classList.remove('hidden');
         }
 
         setDelaySeconds(10);
         setClipDurationSeconds(15);
         showView('home');
 
-        try {
-          await initDB();
-          await refreshClipsFromDB();
-        } catch (_) {}
-      });
-
-      window.addEventListener('beforeunload', cleanupAll);
-    })();
+        initDB().then(refreshClipsFromDB).catch(() => {});
+        window.addEventListener('beforeunload', cleanupAll);
+      } catch (initErr) {
+        const banner = $('jsErrorBanner');
+        const txt = $('jsErrorBannerText');
+        if (banner && txt) {
+          txt.textContent = 'Startfehler in DelayCam v5.2: ' + initErr.message;
+          banner.classList.remove('hidden');
+        }
+      }
+    });
   </script>
 </body>
 </html>
