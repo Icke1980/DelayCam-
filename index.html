@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>DelayCam – Zeitversetzte Video- &amp; Audio-Analyse</title>
+  <!-- PeerJS für WebRTC Signaling im selben Netzwerk / Hotspot -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    /* =========================================================
+       GRUNDLAYOUT & DESIGN-TOKENS (Kontrastreicher Dark-Mode)
+       ========================================================= */
+    :root {
+      --bg-app: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-surface-2: #1c2638;
+      --bg-surface-hover: #25334a;
+      --border: #2b3a54;
+      --text-main: #f3f6fc;
+      --text-muted: #9aa9c2;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       HEADER & STATUS-LEISTE
+       ========================================================= */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      display: grid;
+      place-items: center;
+      color: #04131e;
+      font-weight: 900;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .pill.ok {
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .pill.ok .dot { background: var(--success); }
+
+    .pill.warn {
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .pill.warn .dot { background: var(--warning); }
+
+    .pill.err {
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.16);
+    }
+    .pill.err .dot { background: var(--danger); }
+
+    /* =========================================================
+       TOAST / FEHLERBANNER (Kein alert()!)
+       ========================================================= */
+    #toast-container {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      width: min(92vw, 520px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .toast.error { border-left-color: var(--danger); background: #26141a; }
+    .toast.success { border-left-color: var(--success); background: #10241b; }
+    .toast.warning { border-left-color: var(--warning); background: #261e10; }
+
+    .toast-close {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      padding: 2px 6px;
+      line-height: 1;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       HAUPTCONTAINER & BUTTONS
+       ========================================================= */
+    .view {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { background: var(--bg-surface-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #031521;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
+    .btn-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #031521;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =========================================================
+       STARTBILDSCHIRM (3 MODUS-KARTEN)
+       ========================================================= */
+    .hero {
+      text-align: center;
+      margin: 14px auto 24px;
+      max-width: 720px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .https-warning {
+      margin: 0 auto 20px;
+      max-width: 780px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      font-size: 0.92rem;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .mode-card:hover, .mode-card:focus-visible {
+      border-color: var(--accent);
+      background: var(--bg-surface-2);
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .mode-card:active { transform: scale(0.985); }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .mode-card h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .mode-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      flex: 1;
+    }
+
+    .mode-cta {
+      margin-top: 6px;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 0.95rem;
+    }
+
+    /* =========================================================
+       SENDER-ANSICHT (HANDY / KAMERA)
+       ========================================================= */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .sender-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 860px) {
+      .sender-layout {
+        grid-template-columns: 1.4fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    .room-code-box {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 2px dashed var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .room-code-label {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .room-code-value {
+      font-size: clamp(2.4rem, 8vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    /* =========================================================
+       EMPFÄNGER-VERBINDUNG (TABLET)
+       ========================================================= */
+    .connect-card {
+      max-width: 520px;
+      margin: 12px auto;
+      text-align: center;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .code-input {
+      width: 190px;
+      height: 58px;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      border-radius: var(--radius-md);
+      background: var(--bg-app);
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* =========================================================
+       DELAY-PLAYER & ANALYSE-STEUERUNG (TABLET & LOKAL-TEST)
+       ========================================================= */
+    .player-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Vollbild-Anpassung: Player + Steuerung bleiben gemeinsam im Vollbild */
+    .player-shell:fullscreen {
+      background: #05070b;
+      border: none;
+      border-radius: 0;
+      padding: 10px 14px;
+      height: 100vh;
+      width: 100vw;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .player-shell:fullscreen .player-video-wrap {
+      flex: 1;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+
+    .player-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 62vh;
+      background: #000;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .player-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    /* Live-Abstand & Geschwindigkeits-Badges im Video */
+    .video-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-tag {
+      background: rgba(11, 15, 23, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-tag.accent {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Puffer-Overlay beim Start */
+    .buffer-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 10, 16, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .progress-track {
+      width: min(85%, 360px);
+      height: 12px;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+      transition: width 0.25s linear;
+    }
+
+    /* Autoplay-Freigabe-Overlay */
+    .autoplay-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 10, 16, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 12;
+      padding: 20px;
+      text-align: center;
+    }
+
+    /* Zeitleiste / Scrubbing */
+    .timeline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg-surface-2);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-meta strong {
+      color: var(--accent);
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #04131e;
+      cursor: pointer;
+    }
+
+    /* Analyse-Steuerleisten */
+    .control-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .control-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    @media (max-width: 640px) {
+      .control-divider { display: none; }
+    }
+
+    .volume-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 10px;
+      min-height: 46px;
+    }
+
+    .volume-wrap input[type="range"] {
+      width: 84px;
+      height: 6px;
+    }
+
+    .delay-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-surface-2);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .delay-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    /* Lokal-Test Kamera-Leiste */
+    .local-cam-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .mini-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-preview {
+      width: 88px;
+      height: 50px;
+      border-radius: 6px;
+      background: #000;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       KOPFZEILE MIT STATUS & ZURÜCK-BUTTON
+       ========================================================= -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">DC</div>
+      <span>DelayCam</span>
+    </div>
+    <div class="header-actions">
+      <span id="wakelock-pill" class="pill hidden" title="Bildschirm-Wachbleiben (Wake Lock)">
+        <span class="dot"></span>
+        <span id="wakelock-text">Wake Lock</span>
+      </span>
+      <span id="connection-pill" class="pill hidden">
+        <span class="dot"></span>
+        <span id="connection-text">Bereit</span>
+      </span>
+      <button id="btn-home" class="btn btn-sm hidden" type="button">← Startseite</button>
+    </div>
+  </header>
+
+  <!-- Toast-Benachrichtigungen -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       ANSICHT 1: STARTBILDSCHIRM
+       ========================================================= -->
+  <main id="view-home" class="view">
+    <section class="hero">
+      <h1>Zeitversetzte Video- &amp; Audio-Analyse</h1>
+      <p>Nimm Bewegungen mit dem Handy auf und schaue sie dir sekundenversetzt mit Ton, Pause und Zeitlupe auf dem Tablet an – direkt über deinen Handy-Hotspot.</p>
+    </section>
+
+    <div id="https-warning" class="https-warning hidden">
+      <strong>Hinweis zu HTTPS:</strong> Diese Seite wird nicht über <code>https://</code> (oder <code>localhost</code>) geladen. Android Chrome blockiert den Kamera- und Mikrofonzugriff ohne sichere Verbindung. Hoste die Datei z.&nbsp;B. kostenlos auf GitHub Pages oder Cloudflare Pages.
+    </div>
+
+    <section class="mode-grid">
+      <button id="card-sender" class="mode-card" type="button">
+        <span class="mode-badge">📱 Handy / Sender</span>
+        <h2>Als Kamera starten</h2>
+        <p>Startet Rückkamera und Mikrofon, erzeugt einen 4-stelligen Raumcode und streamt direkt lokal an dein Tablet.</p>
+        <span class="mode-cta">Kamera-Modus öffnen →</span>
+      </button>
+
+      <button id="card-receiver" class="mode-card" type="button">
+        <span class="mode-badge">📺 Tablet / Empfänger</span>
+        <h2>Als Bildschirm starten</h2>
+        <p>Verbindet sich per 4-stelligem Code mit dem Handy, puffert Bild &amp; Ton und bietet Zeitversatz, Pause sowie Zeitlupe.</p>
+        <span class="mode-cta">Monitor-Modus öffnen →</span>
+      </button>
+
+      <button id="card-local" class="mode-card" type="button">
+        <span class="mode-badge">🧪 Einzelgerät</span>
+        <h2>Lokal testen (1 Gerät)</h2>
+        <p>Teste Kamera, Mikrofon, Zeitversatz, Pause und Zeitlupe direkt auf diesem Gerät – ganz ohne Netzwerk oder zweites Gerät.</p>
+        <span class="mode-cta">Lokal-Test starten →</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       ANSICHT 2: SENDER (HANDY / KAMERA)
+       ========================================================= -->
+  <section id="view-sender" class="view hidden">
+    <div class="sender-layout">
+      <div class="panel">
+        <div class="video-stage">
+          <video id="sender-preview" autoplay playsinline muted></video>
+          <div class="video-hud">
+            <span class="hud-tag">LIVE-VORSCHAU</span>
+            <span id="sender-res-tag" class="hud-tag accent">720p · 30 fps</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="room-code-box">
+          <div class="room-code-label">Raumcode fürs Tablet</div>
+          <div id="sender-room-code" class="room-code-value">----</div>
+          <div id="sender-status-text" style="color: var(--text-muted); font-size: 0.92rem;">
+            Initialisiere Verbindung...
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <button id="btn-sender-flip" class="btn" type="button">🔄 Kamera wechseln</button>
+          <button id="btn-sender-mute" class="btn" type="button">🎙️ Ton: AN</button>
+          <button id="btn-sender-res" class="btn" type="button">📐 Auflösung: 720p</button>
+          <button id="btn-sender-newcode" class="btn" type="button">🔑 Neuer Code</button>
+        </div>
+
+        <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+          Tipp: Aktiviere den mobilen Hotspot auf diesem Handy und verbinde dein Tablet damit. Sobald das Tablet den 4-stelligen Code eingibt, startet die Übertragung automatisch.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ANSICHT 3: EMPFÄNGER-LOGIN (TABLET)
+       ========================================================= -->
+  <section id="view-receiver-connect" class="view hidden">
+    <div class="panel connect-card">
+      <h2 style="margin-top: 0;">Mit Kamera verbinden</h2>
+      <p style="color: var(--text-muted); margin-bottom: 10px;">
+        Gib den 4-stelligen Raumcode ein, der auf dem Kamera-Handy angezeigt wird.
+      </p>
+      <div class="code-input-row">
+        <input
+          id="input-room-code"
+          class="code-input"
+          type="tel"
+          inputmode="numeric"
+          maxlength="4"
+          placeholder="4821"
+          autocomplete="off"
+        />
+        <button id="btn-connect-room" class="btn btn-primary" type="button" style="height: 58px; padding: 0 24px; font-size: 1.05rem;">
+          Verbinden
+        </button>
+      </div>
+      <div id="receiver-connect-status" style="color: var(--text-muted); font-size: 0.9rem; min-height: 24px;"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ANSICHT 4: DELAY-PLAYER (GENUTZT VON EMPFÄNGER & LOKAL-TEST)
+       ========================================================= -->
+  <section id="view-player" class="view hidden">
+    <!-- Kamera-Leiste (nur im Lokal-Test sichtbar) -->
+    <div id="local-cam-bar" class="local-cam-bar hidden">
+      <div class="mini-preview-wrap">
+        <video id="local-mini-preview" class="mini-preview" autoplay playsinline muted></video>
+        <div>
+          <strong style="font-size: 0.92rem;">Lokal-Test aktiv</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Live-Kamera wird lokal gepuffert</div>
+        </div>
+      </div>
+      <div class="control-group">
+        <button id="btn-local-flip" class="btn btn-sm" type="button">🔄 Kamera</button>
+        <button id="btn-local-mute-mic" class="btn btn-sm" type="button">🎙️ Mikro: AN</button>
+        <button id="btn-local-res" class="btn btn-sm" type="button">📐 720p</button>
+      </div>
+    </div>
+
+    <!-- Haupt-Player (kann komplett in Vollbild geschaltet werden) -->
+    <div id="player-shell" class="player-shell">
+      <div class="player-video-wrap">
+        <video id="delay-video" playsinline></video>
+
+        <!-- HUD oben im Video -->
+        <div class="video-hud">
+          <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
+          <span id="hud-speed" class="hud-tag">1.0x</span>
+        </div>
+
+        <!-- Puffer-Fortschritt beim Start -->
+        <div id="buffer-overlay" class="buffer-overlay">
+          <div style="font-size: 1.2rem; font-weight: 800;" id="buffer-title">Puffere Stream...</div>
+          <div id="buffer-subtitle" style="color: var(--text-muted); font-size: 0.98rem;">0.0 / 10 Sek.</div>
+          <div class="progress-track">
+            <div id="buffer-progress-fill" class="progress-fill"></div>
+          </div>
+          <div style="font-size: 0.82rem; color: var(--text-muted);">
+            Wiedergabe startet automatisch, sobald genug Material gepuffert ist.
+          </div>
+        </div>
+
+        <!-- Fallback, falls Browser Autoplay mit Ton blockiert -->
+        <div id="autoplay-overlay" class="autoplay-overlay hidden">
+          <div style="font-size: 1.1rem; font-weight: 800;">Wiedergabe mit Ton freigeben</div>
+          <p style="margin: 0; color: var(--text-muted); max-width: 360px; font-size: 0.9rem;">
+            Der Browser hat den automatischen Start mit Ton blockiert. Tippe einmal auf den Button, um Bild &amp; Ton zu starten.
+          </p>
+          <button id="btn-unlock-autoplay" class="btn btn-primary" type="button">▶ Ton &amp; Wiedergabe starten</button>
+        </div>
+      </div>
+
+      <!-- Interaktive Zeitleiste über den gesamten Puffer -->
+      <div class="timeline-box">
+        <div class="timeline-meta">
+          <span id="timeline-start">Puffer: 0 Sek.</span>
+          <strong id="timeline-offset">Abstand zum Live-Bild: -0.0 Sek.</strong>
+          <span id="timeline-status">Aufnahme läuft</span>
+        </div>
+        <input id="timeline-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Zeitleiste im Puffer" />
+      </div>
+
+      <!-- Analyse-Steuerung (große Touch-Buttons) -->
+      <div class="control-rows">
+        <!-- Zeile 1: Play/Pause, Zeitsprünge, Zurück zum Delay -->
+        <div class="control-row">
+          <div class="control-group">
+            <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 118px;">⏸ Pause</button>
+            <button id="btn-jump-m10" class="btn" type="button">⏪ -10s</button>
+            <button id="btn-jump-m3" class="btn" type="button">⏪ -3s</button>
+            <button id="btn-jump-p3" class="btn" type="button">+3s ⏩</button>
+            <button id="btn-sync-delay" class="btn" type="button">⏱ Auf Zeitversatz (-10s)</button>
+          </div>
+        </div>
+
+        <!-- Zeile 2: Zeitlupe, Ton, Vollbild, Trennen -->
+        <div class="control-row" style="justify-content: space-between;">
+          <div class="control-group">
+            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-right: 2px;">Tempo:</span>
+            <button class="btn btn-sm speed-btn" data-rate="0.25" type="button">0.25x</button>
+            <button class="btn btn-sm speed-btn" data-rate="0.5" type="button">0.5x</button>
+            <button class="btn btn-sm speed-btn" data-rate="0.75" type="button">0.75x</button>
+            <button class="btn btn-sm speed-btn btn-active" data-rate="1" type="button">1.0x</button>
+          </div>
+
+          <div class="control-group">
+            <div class="volume-wrap">
+              <button id="btn-player-mute" type="button" title="Ton stummschalten" style="font-size: 1.15rem; padding: 2px 4px;">🔊</button>
+              <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
+            </div>
+            <button id="btn-fullscreen" class="btn" type="button">⛶ Vollbild</button>
+            <button id="btn-disconnect-player" class="btn btn-danger hidden" type="button">✖ Trennen</button>
+          </div>
+        </div>
+
+        <!-- Zeile 3: Zeitversatz-Einstellung -->
+        <div class="delay-panel">
+          <div class="delay-header">
+            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent);">10 Sek.</strong></span>
+            <div class="control-group">
+              <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
+              <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
+              <button class="btn btn-sm delay-preset btn-active" data-delay="10" type="button">10s</button>
+              <button class="btn btn-sm delay-preset" data-delay="15" type="button">15s</button>
+              <button class="btn btn-sm delay-preset" data-delay="30" type="button">30s</button>
+              <button class="btn btn-sm delay-preset" data-delay="60" type="button">60s</button>
+            </div>
+          </div>
+          <input id="delay-slider" type="range" min="2" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         KONSTANTEN & GLOBALER ANWENDUNGSZUSTAND
+         ========================================================= */
+      const PEER_PREFIX = 'delaycam-v1-';
+      const CODEC_PRIORITY = [
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=h264,opus',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+
+      const state = {
+        mode: 'home', // 'home' | 'sender' | 'receiver' | 'local'
+        // Kamera-Einstellungen
+        facingMode: 'environment',
+        resolution: '720p', // '720p' | '480p'
+        micMuted: false,
+        localStream: null,
+        // PeerJS
+        peer: null,
+        roomCode: null,
+        dataConn: null,
+        mediaCall: null,
+        activeCalls: new Map(), // sender-seitig: peerId -> MediaConnection
+        // Wake Lock
+        wakeLock: null,
+        // Delay-Engine (MediaRecorder + MediaSource)
+        delaySeconds: 10,
+        mediaRecorder: null,
+        mediaSource: null,
+        sourceBuffer: null,
+        chunkQueue: [],
+        isAppending: false,
+        isTrimming: false,
+        hasStartedPlayback: false,
+        isScrubbing: false,
+        selectedMimeType: null,
+        uiInterval: null,
+        objectUrl: null
+      };
+
+      /* =========================================================
+         DOM-REFERENZEN
+         ========================================================= */
+      const els = {
+        // Header
+        btnHome: document.getElementById('btn-home'),
+        wakeLockPill: document.getElementById('wakelock-pill'),
+        wakeLockText: document.getElementById('wakelock-text'),
+        connPill: document.getElementById('connection-pill'),
+        connText: document.getElementById('connection-text'),
+        toastContainer: document.getElementById('toast-container'),
+        httpsWarning: document.getElementById('https-warning'),
+        // Views
+        viewHome: document.getElementById('view-home'),
+        viewSender: document.getElementById('view-sender'),
+        viewReceiverConnect: document.getElementById('view-receiver-connect'),
+        viewPlayer: document.getElementById('view-player'),
+        // Home Cards
+        cardSender: document.getElementById('card-sender'),
+        cardReceiver: document.getElementById('card-receiver'),
+        cardLocal: document.getElementById('card-local'),
+        // Sender
+        senderPreview: document.getElementById('sender-preview'),
+        senderResTag: document.getElementById('sender-res-tag'),
+        senderRoomCode: document.getElementById('sender-room-code'),
+        senderStatusText: document.getElementById('sender-status-text'),
+        btnSenderFlip: document.getElementById('btn-sender-flip'),
+        btnSenderMute: document.getElementById('btn-sender-mute'),
+        btnSenderRes: document.getElementById('btn-sender-res'),
+        btnSenderNewCode: document.getElementById('btn-sender-newcode'),
+        // Receiver Connect
+        inputRoomCode: document.getElementById('input-room-code'),
+        btnConnectRoom: document.getElementById('btn-connect-room'),
+        receiverConnectStatus: document.getElementById('receiver-connect-status'),
+        // Local Test Bar
+        localCamBar: document.getElementById('local-cam-bar'),
+        localMiniPreview: document.getElementById('local-mini-preview'),
+        btnLocalFlip: document.getElementById('btn-local-flip'),
+        btnLocalMuteMic: document.getElementById('btn-local-mute-mic'),
+        btnLocalRes: document.getElementById('btn-local-res'),
+        // Player
+        playerShell: document.getElementById('player-shell'),
+        delayVideo: document.getElementById('delay-video'),
+        hudOffset: document.getElementById('hud-offset'),
+        hudSpeed: document.getElementById('hud-speed'),
+        bufferOverlay: document.getElementById('buffer-overlay'),
+        bufferTitle: document.getElementById('buffer-title'),
+        bufferSubtitle: document.getElementById('buffer-subtitle'),
+        bufferProgressFill: document.getElementById('buffer-progress-fill'),
+        autoplayOverlay: document.getElementById('autoplay-overlay'),
+        btnUnlockAutoplay: document.getElementById('btn-unlock-autoplay'),
+        timelineStart: document.getElementById('timeline-start'),
+        timelineOffset: document.getElementById('timeline-offset'),
+        timelineStatus: document.getElementById('timeline-status'),
+        timelineSlider: document.getElementById('timeline-slider'),
+        btnPlayPause: document.getElementById('btn-play-pause'),
+        btnJumpM10: document.getElementById('btn-jump-m10'),
+        btnJumpM3: document.getElementById('btn-jump-m3'),
+        btnJumpP3: document.getElementById('btn-jump-p3'),
+        btnSyncDelay: document.getElementById('btn-sync-delay'),
+        btnPlayerMute: document.getElementById('btn-player-mute'),
+        volumeSlider: document.getElementById('volume-slider'),
+        btnFullscreen: document.getElementById('btn-fullscreen'),
+        btnDisconnectPlayer: document.getElementById('btn-disconnect-player'),
+        delayValueLabel: document.getElementById('delay-value-label'),
+        delaySlider: document.getElementById('delay-slider')
+      };
+
+      /* =========================================================
+         HILFSFUNKTIONEN: TOASTS, STATUS, ANSICHTEN
+         ========================================================= */
+      function showToast(message, type = 'info', duration = 4500) {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" aria-label="Schließen">&times;</button>`;
+        const closeBtn = el.querySelector('.toast-close');
+        const remove = () => {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        };
+        closeBtn.addEventListener('click', remove);
+        els.toastContainer.appendChild(el);
+        if (duration > 0) setTimeout(remove, duration);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function setConnectionPill(text, level = '') {
+        els.connPill.classList.remove('hidden', 'ok', 'warn', 'err');
+        if (level) els.connPill.classList.add(level);
+        els.connText.textContent = text;
+      }
+
+      function showView(viewName) {
+        els.viewHome.classList.add('hidden');
+        els.viewSender.classList.add('hidden');
+        els.viewReceiverConnect.classList.add('hidden');
+        els.viewPlayer.classList.add('hidden');
+
+        if (viewName === 'home') {
+          els.viewHome.classList.remove('hidden');
+          els.btnHome.classList.add('hidden');
+          els.connPill.classList.add('hidden');
+          els.wakeLockPill.classList.add('hidden');
+        } else {
+          els.btnHome.classList.remove('hidden');
+          if (viewName === 'sender') els.viewSender.classList.remove('hidden');
+          if (viewName === 'receiver-connect') els.viewReceiverConnect.classList.remove('hidden');
+          if (viewName === 'player') els.viewPlayer.classList.remove('hidden');
+        }
+      }
+
+      function generateRoomCode() {
+        return String(Math.floor(1000 + Math.random() * 9000));
+      }
+
+      /* =========================================================
+         SCREEN WAKE LOCK API (Bildschirm draußen wachhalten)
+         ========================================================= */
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) {
+          els.wakeLockPill.classList.remove('hidden', 'ok', 'err');
+          els.wakeLockPill.classList.add('warn');
+          els.wakeLockText.textContent = 'Wake Lock n. v.';
+          return;
+        }
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          els.wakeLockPill.classList.remove('hidden', 'warn', 'err');
+          els.wakeLockPill.classList.add('ok');
+          els.wakeLockText.textContent = 'Bildschirm aktiv';
+
+          state.wakeLock.addEventListener('release', () => {
+            if (state.mode !== 'home') {
+              els.wakeLockPill.classList.remove('ok');
+              els.wakeLockPill.classList.add('warn');
+              els.wakeLockText.textContent = 'Wake Lock pausiert';
+            }
+          });
+        } catch (err) {
+          els.wakeLockPill.classList.remove('hidden', 'ok');
+          els.wakeLockPill.classList.add('warn');
+          els.wakeLockText.textContent = 'Wake Lock inaktiv';
+        }
+      }
+
+      async function releaseWakeLock() {
+        if (state.wakeLock) {
+          try { await state.wakeLock.release(); } catch (_) {}
+          state.wakeLock = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.mode !== 'home') {
+          requestWakeLock();
+        }
+      });
+
+      /* =========================================================
+         KAMERA & MIKROFON (getUserMedia)
+         ========================================================= */
+      async function startCameraStream() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Kamerazugriff wird von diesem Browser nicht unterstützt oder erfordert HTTPS.');
+        }
+
+        const is720 = state.resolution === '720p';
+        const constraints = {
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: is720 ? 1280 : 854 },
+            height: { ideal: is720 ? 720 : 480 },
+            frameRate: { ideal: 30, max: 30 }
+          },
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        };
+
+        // Vorherigen Stream sauber beenden
+        stopCameraStream();
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          state.localStream = stream;
+          applyMicMuteState();
+          return stream;
+        } catch (err) {
+          if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+            throw new Error('Kamera- oder Mikrofonzugriff wurde verweigert. Bitte erlaube den Zugriff in den Browser-Einstellungen.');
+          }
+          if (err.name === 'NotFoundError') {
+            throw new Error('Keine passende Kamera oder kein Mikrofon gefunden.');
+          }
+          throw new Error('Kamera konnte nicht gestartet werden: ' + err.message);
+        }
+      }
+
+      function stopCameraStream() {
+        if (state.localStream) {
+          state.localStream.getTracks().forEach(t => t.stop());
+          state.localStream = null;
+        }
+        els.senderPreview.srcObject = null;
+        els.localMiniPreview.srcObject = null;
+      }
+
+      function applyMicMuteState() {
+        if (!state.localStream) return;
+        state.localStream.getAudioTracks().forEach(track => {
+          track.enabled = !state.micMuted;
+        });
+        els.btnSenderMute.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Mikro: AUS' : '🎙️ Mikro: AN';
+      }
+
+      async function replaceCameraTracksInCalls(newStream) {
+        const videoTrack = newStream.getVideoTracks()[0];
+        const audioTrack = newStream.getAudioTracks()[0];
+
+        for (const call of state.activeCalls.values()) {
+          if (!call.peerConnection) continue;
+          const senders = call.peerConnection.getSenders();
+          for (const sender of senders) {
+            if (sender.track && sender.track.kind === 'video' && videoTrack) {
+              await sender.replaceTrack(videoTrack).catch(() => {});
+            }
+            if (sender.track && sender.track.kind === 'audio' && audioTrack) {
+              await sender.replaceTrack(audioTrack).catch(() => {});
+            }
+          }
+        }
+      }
+
+      /* =========================================================
+         MODUS 1: SENDER (HANDY / KAMERA)
+         ========================================================= */
+      async function startSenderMode() {
+        cleanupAll();
+        state.mode = 'sender';
+        showView('sender');
+        setConnectionPill('Starte Kamera...', 'warn');
+        await requestWakeLock();
+
+        try {
+          const stream = await startCameraStream();
+          els.senderPreview.srcObject = stream;
+          updateResolutionLabels();
+          initSenderPeer();
+        } catch (err) {
+          showToast(err.message, 'error', 7000);
+          setConnectionPill('Kamera-Fehler', 'err');
+        }
+      }
+
+      function initSenderPeer() {
+        destroyPeer();
+        if (typeof Peer === 'undefined') {
+          showToast('PeerJS konnte nicht geladen werden. Besteht eine Internetverbindung?', 'error', 7000);
+          setConnectionPill('PeerJS fehlt', 'err');
+          return;
+        }
+
+        state.roomCode = generateRoomCode();
+        els.senderRoomCode.textContent = state.roomCode;
+        els.senderStatusText.textContent = 'Registriere Raumcode...';
+        setConnectionPill('Verbinde...', 'warn');
+
+        const peerId = PEER_PREFIX + state.roomCode;
+        const peer = new Peer(peerId, { debug: 1 });
+        state.peer = peer;
+
+        peer.on('open', () => {
+          els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
+          setConnectionPill('Warte auf Tablet', 'warn');
+        });
+
+        peer.on('connection', (conn) => {
+          els.senderStatusText.textContent = 'Tablet verbunden! Starte Stream...';
+          setConnectionPill('Tablet verbunden', 'ok');
+          showToast('Tablet hat sich verbunden – Stream läuft.', 'success');
+
+          conn.on('open', () => {
+            if (state.localStream) {
+              const call = peer.call(conn.peer, state.localStream);
+              state.activeCalls.set(conn.peer, call);
+
+              call.on('close', () => {
+                state.activeCalls.delete(conn.peer);
+                updateSenderConnectedStatus();
+              });
+              call.on('error', () => {
+                state.activeCalls.delete(conn.peer);
+                updateSenderConnectedStatus();
+              });
+            }
+          });
+
+          conn.on('close', () => {
+            const call = state.activeCalls.get(conn.peer);
+            if (call) {
+              try { call.close(); } catch (_) {}
+              state.activeCalls.delete(conn.peer);
+            }
+            updateSenderConnectedStatus();
+            showToast('Tablet wurde getrennt.', 'warning');
+          });
+        });
+
+        peer.on('error', (err) => {
+          if (err.type === 'unavailable-id') {
+            // Code zufällig belegt -> automatisch neuen Code versuchen
+            initSenderPeer();
+            return;
+          }
+          showToast('Netzwerkfehler: ' + (err.message || err.type), 'error', 6000);
+          setConnectionPill('Netzwerkfehler', 'err');
+        });
+      }
+
+      function updateSenderConnectedStatus() {
+        if (state.activeCalls.size > 0) {
+          els.senderStatusText.textContent = `Verbunden (${state.activeCalls.size} Tablet aktiv)`;
+          setConnectionPill('Verbunden', 'ok');
+        } else {
+          els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
+          setConnectionPill('Warte auf Tablet', 'warn');
+        }
+      }
+
+      function updateResolutionLabels() {
+        els.senderResTag.textContent = `${state.resolution} · 30 fps`;
+        els.btnSenderRes.textContent = `📐 Auflösung: ${state.resolution}`;
+        els.btnLocalRes.textContent = `📐 ${state.resolution}`;
+      }
+
+      /* =========================================================
+         MODUS 2: EMPFÄNGER (TABLET / MONITOR)
+         ========================================================= */
+      function startReceiverConnectView() {
+        cleanupAll();
+        state.mode = 'receiver';
+        showView('receiver-connect');
+        els.receiverConnectStatus.textContent = '';
+        els.inputRoomCode.value = '';
+        setConnectionPill('Nicht verbunden', 'warn');
+        requestWakeLock();
+        setTimeout(() => els.inputRoomCode.focus(), 100);
+      }
+
+      function connectToSenderRoom() {
+        const code = els.inputRoomCode.value.replace(/\D/g, '').trim();
+        if (code.length !== 4) {
+          showToast('Bitte gib einen gültigen 4-stelligen Raumcode ein.', 'warning');
+          return;
+        }
+
+        if (typeof Peer === 'undefined') {
+          showToast('PeerJS konnte nicht geladen werden. Besteht eine Internetverbindung?', 'error', 7000);
+          return;
+        }
+
+        destroyPeer();
+        els.btnConnectRoom.disabled = true;
+        els.receiverConnectStatus.textContent = `Verbinde mit Raum ${code}...`;
+        setConnectionPill('Verbinde...', 'warn');
+
+        const peer = new Peer({ debug: 1 });
+        state.peer = peer;
+
+        peer.on('open', () => {
+          const targetId = PEER_PREFIX + code;
+          const conn = peer.connect(targetId, { reliable: true });
+          state.dataConn = conn;
+
+          // Timeout, falls Raumcode nicht existiert
+          const connectTimeout = setTimeout(() => {
+            if (!state.mediaCall) {
+              els.btnConnectRoom.disabled = false;
+              els.receiverConnectStatus.textContent = 'Keine Antwort vom Handy. Prüfe Raumcode & Hotspot.';
+              setConnectionPill('Zeitüberschreitung', 'err');
+              showToast('Raumcode nicht gefunden oder Handy nicht erreichbar.', 'error', 6000);
+            }
+          }, 12000);
+
+          conn.on('open', () => {
+            els.receiverConnectStatus.textContent = 'Verbunden! Warte auf Video- & Audio-Stream...';
+          });
+
+          conn.on('close', () => {
+            clearTimeout(connectTimeout);
+            if (state.mode === 'receiver') {
+              showToast('Verbindung zur Kamera wurde beendet.', 'warning');
+              setConnectionPill('Getrennt', 'err');
+            }
+          });
+
+          peer.on('call', (call) => {
+            clearTimeout(connectTimeout);
+            state.mediaCall = call;
+            call.answer(); // Empfänger sendet keinen eigenen Stream
+
+            call.on('stream', (remoteStream) => {
+              els.btnConnectRoom.disabled = false;
+              setConnectionPill(`Verbunden (${code})`, 'ok');
+              openPlayerWithStream(remoteStream, false);
+            });
+
+            call.on('close', () => {
+              if (state.mode === 'receiver') {
+                setConnectionPill('Stream beendet', 'err');
+                showToast('Der Video-Stream wurde beendet.', 'warning');
+              }
+            });
+
+            call.on('error', (err) => {
+              showToast('Stream-Fehler: ' + err.message, 'error');
+            });
+          });
+        });
+
+        peer.on('error', (err) => {
+          els.btnConnectRoom.disabled = false;
+          let msg = 'Verbindungsfehler: ' + (err.message || err.type);
+          if (err.type === 'peer-unavailable') {
+            msg = `Raumcode ${code} wurde nicht gefunden. Ist die Kamera auf dem Handy gestartet?`;
+          }
+          els.receiverConnectStatus.textContent = msg;
+          setConnectionPill('Fehler', 'err');
+          showToast(msg, 'error', 6000);
+        });
+      }
+
+      /* =========================================================
+         MODUS 3: LOKAL TESTEN (1 GERÄT)
+         ========================================================= */
+      async function startLocalTestMode() {
+        cleanupAll();
+        state.mode = 'local';
+        setConnectionPill('Lokal-Test', 'ok');
+        await requestWakeLock();
+
+        try {
+          const stream = await startCameraStream();
+          els.localMiniPreview.srcObject = stream;
+          updateResolutionLabels();
+          openPlayerWithStream(stream, true);
+        } catch (err) {
+          showToast(err.message, 'error', 7000);
+          showView('home');
+        }
+      }
+
+      /* =========================================================
+         DELAY-ENGINE: MediaRecorder + MediaSource (SourceBuffer)
+         ========================================================= */
+      function detectSupportedMimeType() {
+        if (typeof MediaRecorder === 'undefined' || typeof MediaSource === 'undefined') {
+          return null;
+        }
+        for (const mime of CODEC_PRIORITY) {
+          if (MediaRecorder.isTypeSupported(mime) && MediaSource.isTypeSupported(mime)) {
+            return mime;
+          }
+        }
+        return null;
+      }
+
+      function openPlayerWithStream(stream, isLocal) {
+        stopDelayEngine();
+
+        const mimeType = detectSupportedMimeType();
+        if (!mimeType) {
+          showToast('Dieser Browser unterstützt kein kompatibles WebM-Streaming (MediaRecorder + MediaSource). Bitte nutze Android Chrome.', 'error', 8000);
+          return;
+        }
+        state.selectedMimeType = mimeType;
+
+        // UI vorbereiten
+        showView('player');
+        els.localCamBar.classList.toggle('hidden', !isLocal);
+        els.btnDisconnectPlayer.classList.toggle('hidden', isLocal);
+        els.bufferOverlay.classList.remove('hidden');
+        els.autoplayOverlay.classList.add('hidden');
+        els.bufferTitle.textContent = 'Puffere Stream...';
+        els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
+        els.bufferProgressFill.style.width = '0%';
+
+        // Video-Element zurücksetzen
+        const video = els.delayVideo;
+        video.pause();
+        video.playbackRate = 1.0;
+        video.preservesPitch = true;
+        if ('mozPreservesPitch' in video) video.mozPreservesPitch = true;
+        if ('webkitPreservesPitch' in video) video.webkitPreservesPitch = true;
+        video.muted = false;
+        video.volume = parseFloat(els.volumeSlider.value) || 1;
+        updateSpeedButtons(1);
+        updatePlayPauseButton();
+
+        // MediaSource initialisieren
+        const ms = new MediaSource();
+        state.mediaSource = ms;
+        state.chunkQueue = [];
+        state.isAppending = false;
+        state.isTrimming = false;
+        state.hasStartedPlayback = false;
+
+        state.objectUrl = URL.createObjectURL(ms);
+        video.src = state.objectUrl;
+
+        ms.addEventListener('sourceopen', () => {
+          try {
+            const sb = ms.addSourceBuffer(mimeType);
+            state.sourceBuffer = sb;
+
+            sb.addEventListener('updateend', () => {
+              state.isAppending = false;
+              state.isTrimming = false;
+              trimBufferIfNeeded();
+              processChunkQueue();
+            });
+
+            sb.addEventListener('error', () => {
+              state.isAppending = false;
+              state.isTrimming = false;
+            });
+
+            startMediaRecorder(stream, mimeType);
+            processChunkQueue();
+          } catch (err) {
+            showToast('Puffer konnte nicht initialisiert werden: ' + err.message, 'error', 7000);
+          }
+        }, { once: true });
+
+        // Regelmäßiges UI- & Puffer-Update (alle 200ms)
+        state.uiInterval = setInterval(updatePlayerUiAndBuffer, 200);
+      }
+
+      function startMediaRecorder(stream, mimeType) {
+        try {
+          const recorder = new MediaRecorder(stream, {
+            mimeType,
+            videoBitsPerSecond: 2_500_000,
+            audioBitsPerSecond: 96_000
+          });
+          state.mediaRecorder = recorder;
+
+          recorder.ondataavailable = async (event) => {
+            if (!event.data || event.data.size === 0) return;
+            try {
+              const buffer = await event.data.arrayBuffer();
+              state.chunkQueue.push(buffer);
+              processChunkQueue();
+            } catch (_) {}
+          };
+
+          recorder.onerror = () => {
+            showToast('Aufnahmefehler im Puffer.', 'error');
+          };
+
+          // 500ms-Timeslice für flüssige Pufferung von Video & Ton
+          recorder.start(500);
+        } catch (err) {
+          showToast('MediaRecorder konnte nicht gestartet werden: ' + err.message, 'error', 7000);
+        }
+      }
+
+      function processChunkQueue() {
+        const sb = state.sourceBuffer;
+        const ms = state.mediaSource;
+        if (!sb || !ms || ms.readyState !== 'open') return;
+        if (sb.updating || state.isAppending || state.isTrimming) return;
+        if (state.chunkQueue.length === 0) return;
+
+        const nextChunk = state.chunkQueue.shift();
+        try {
+          state.isAppending = true;
+          sb.appendBuffer(nextChunk);
+        } catch (err) {
+          state.isAppending = false;
+          if (err.name === 'QuotaExceededError') {
+            // Chunk zurück in die Queue und Speicher aggressiv freigeben
+            state.chunkQueue.unshift(nextChunk);
+            forceTrimBuffer();
+          }
+        }
+      }
+
+      /* Automatisches Ringpuffer-Trimming: behält mind. 90s bzw. Delay + 60s */
+      function trimBufferIfNeeded() {
+        const sb = state.sourceBuffer;
+        const video = els.delayVideo;
+        if (!sb || sb.updating || state.isAppending || state.isTrimming) return;
+        if (sb.buffered.length === 0) return;
+
+        const start = sb.buffered.start(0);
+        const end = sb.buffered.end(sb.buffered.length - 1);
+        const keepSeconds = Math.max(90, state.delaySeconds + 60);
+
+        if (end - start > keepSeconds + 5) {
+          // Niemals über currentTime hinaus löschen (2 Sek. Sicherheitsabstand)
+          const safeRemoveEnd = Math.min(end - keepSeconds, Math.max(start, video.currentTime - 2));
+          if (safeRemoveEnd > start + 1) {
+            try {
+              state.isTrimming = true;
+              sb.remove(start, safeRemoveEnd);
+            } catch (_) {
+              state.isTrimming = false;
+            }
+          }
+        }
+      }
+
+      function forceTrimBuffer() {
+        const sb = state.sourceBuffer;
+        const video = els.delayVideo;
+        if (!sb || sb.updating || sb.buffered.length === 0) return;
+
+        const start = sb.buffered.start(0);
+        const safeRemoveEnd = Math.max(start, video.currentTime - 1);
+        if (safeRemoveEnd > start + 0.5) {
+          try {
+            state.isTrimming = true;
+            sb.remove(start, safeRemoveEnd);
+          } catch (_) {
+            state.isTrimming = false;
+          }
+        }
+      }
+
+      function getBufferRange() {
+        const video = els.delayVideo;
+        if (!video.buffered || video.buffered.length === 0) {
+          return { start: 0, end: 0, duration: 0 };
+        }
+        const start = video.buffered.start(0);
+        const end = video.buffered.end(video.buffered.length - 1);
+        return { start, end, duration: Math.max(0, end - start) };
+      }
+
+      function updatePlayerUiAndBuffer() {
+        const video = els.delayVideo;
+        const { start, end, duration } = getBufferRange();
+
+        // 1. Start-Pufferung prüfen
+        if (!state.hasStartedPlayback) {
+          const pct = Math.min(100, (duration / state.delaySeconds) * 100);
+          els.bufferSubtitle.textContent = `${duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
+          els.bufferProgressFill.style.width = `${pct}%`;
+
+          if (duration >= state.delaySeconds) {
+            state.hasStartedPlayback = true;
+            els.bufferOverlay.classList.add('hidden');
+            // Direkt auf den gewünschten Zeitversatz springen
+            video.currentTime = Math.max(start, end - state.delaySeconds);
+            attemptVideoPlay();
+          }
+          return;
+        }
+
+        // 2. Zeitleiste & HUD aktualisieren
+        if (duration > 0) {
+          const offsetFromLive = Math.max(0, end - video.currentTime);
+          els.hudOffset.textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+          els.timelineOffset.textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
+          els.timelineStart.textContent = `Puffer: ${Math.round(duration)} Sek.`;
+          els.timelineStatus.textContent = video.paused ? 'Pausiert (Aufnahme läuft weiter)' : 'Wiedergabe läuft';
+
+          if (!state.isScrubbing) {
+            els.timelineSlider.min = start.toFixed(2);
+            els.timelineSlider.max = end.toFixed(2);
+            els.timelineSlider.value = Math.min(end, Math.max(start, video.currentTime)).toFixed(2);
+          }
+        }
+      }
+
+      function attemptVideoPlay() {
+        const video = els.delayVideo;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              els.autoplayOverlay.classList.add('hidden');
+              updatePlayPauseButton();
+            })
+            .catch(() => {
+              // Browser hat Autoplay mit Ton blockiert -> Freigabe-Overlay zeigen
+              els.autoplayOverlay.classList.remove('hidden');
+              updatePlayPauseButton();
+            });
+        }
+      }
+
+      function stopDelayEngine() {
+        if (state.uiInterval) {
+          clearInterval(state.uiInterval);
+          state.uiInterval = null;
+        }
+        if (state.mediaRecorder) {
+          try {
+            if (state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+          } catch (_) {}
+          state.mediaRecorder = null;
+        }
+        if (state.mediaSource) {
+          try {
+            if (state.mediaSource.readyState === 'open') state.mediaSource.endOfStream();
+          } catch (_) {}
+          state.mediaSource = null;
+        }
+        state.sourceBuffer = null;
+        state.chunkQueue = [];
+        state.isAppending = false;
+        state.isTrimming = false;
+        state.hasStartedPlayback = false;
+
+        els.delayVideo.pause();
+        els.delayVideo.removeAttribute('src');
+        els.delayVideo.load();
+        if (state.objectUrl) {
+          URL.revokeObjectURL(state.objectUrl);
+          state.objectUrl = null;
+        }
+      }
+
+      /* =========================================================
+         PLAYER-STEUERUNG (PAUSE, ZEITLUPE, SPRÜNGE, DELAY)
+         ========================================================= */
+      function updatePlayPauseButton() {
+        const paused = els.delayVideo.paused;
+        els.btnPlayPause.textContent = paused ? '▶ Weiter' : '⏸ Pause';
+      }
+
+      function updateSpeedButtons(rate) {
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          btn.classList.toggle('btn-active', parseFloat(btn.dataset.rate) === rate);
+        });
+        els.hudSpeed.textContent = `${rate}x`;
+      }
+
+      function setDelaySeconds(sec) {
+        const clamped = Math.max(2, Math.min(60, Math.round(sec)));
+        state.delaySeconds = clamped;
+        els.delaySlider.value = clamped;
+        els.delayValueLabel.textContent = `${clamped} Sek.`;
+        els.btnSyncDelay.textContent = `⏱ Auf Zeitversatz (-${clamped}s)`;
+
+        document.querySelectorAll('.delay-preset').forEach(btn => {
+          btn.classList.toggle('btn-active', parseInt(btn.dataset.delay, 10) === clamped);
+        });
+      }
+
+      function jumpRelative(deltaSec) {
+        const video = els.delayVideo;
+        const { start, end } = getBufferRange();
+        if (end <= start) return;
+        const target = Math.min(end - 0.3, Math.max(start + 0.1, video.currentTime + deltaSec));
+        video.currentTime = target;
+      }
+
+      function jumpToConfiguredDelay() {
+        const video = els.delayVideo;
+        const { start, end } = getBufferRange();
+        if (end <= start) return;
+        video.playbackRate = 1.0;
+        updateSpeedButtons(1);
+        video.currentTime = Math.max(start + 0.1, end - state.delaySeconds);
+        if (video.paused) attemptVideoPlay();
+      }
+
+      /* =========================================================
+         AUFRÄUMEN (PEER, STREAM, ENGINE)
+         ========================================================= */
+      function destroyPeer() {
+        for (const call of state.activeCalls.values()) {
+          try { call.close(); } catch (_) {}
+        }
+        state.activeCalls.clear();
+        if (state.mediaCall) {
+          try { state.mediaCall.close(); } catch (_) {}
+          state.mediaCall = null;
+        }
+        if (state.dataConn) {
+          try { state.dataConn.close(); } catch (_) {}
+          state.dataConn = null;
+        }
+        if (state.peer) {
+          try { state.peer.destroy(); } catch (_) {}
+          state.peer = null;
+        }
+      }
+
+      function cleanupAll() {
+        stopDelayEngine();
+        destroyPeer();
+        stopCameraStream();
+        releaseWakeLock();
+        els.btnConnectRoom.disabled = false;
+      }
+
+      /* =========================================================
+         EVENT-LISTENER VERKNÜPFEN
+         ========================================================= */
+      // Startseite
+      els.cardSender.addEventListener('click', startSenderMode);
+      els.cardReceiver.addEventListener('click', startReceiverConnectView);
+      els.cardLocal.addEventListener('click', startLocalTestMode);
+
+      els.btnHome.addEventListener('click', () => {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        cleanupAll();
+        state.mode = 'home';
+        showView('home');
+      });
+
+      // Sender-Steuerung
+      async function handleCameraChange() {
+        try {
+          const stream = await startCameraStream();
+          if (state.mode === 'sender') {
+            els.senderPreview.srcObject = stream;
+            await replaceCameraTracksInCalls(stream);
+          } else if (state.mode === 'local') {
+            els.localMiniPreview.srcObject = stream;
+            openPlayerWithStream(stream, true);
+          }
+          updateResolutionLabels();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      els.btnSenderFlip.addEventListener('click', () => {
+        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+        handleCameraChange();
+      });
+
+      els.btnLocalFlip.addEventListener('click', () => {
+        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+        handleCameraChange();
+      });
+
+      els.btnSenderMute.addEventListener('click', () => {
+        state.micMuted = !state.micMuted;
+        applyMicMuteState();
+      });
+
+      els.btnLocalMuteMic.addEventListener('click', () => {
+        state.micMuted = !state.micMuted;
+        applyMicMuteState();
+      });
+
+      els.btnSenderRes.addEventListener('click', () => {
+        state.resolution = state.resolution === '720p' ? '480p' : '720p';
+        handleCameraChange();
+      });
+
+      els.btnLocalRes.addEventListener('click', () => {
+        state.resolution = state.resolution === '720p' ? '480p' : '720p';
+        handleCameraChange();
+      });
+
+      els.btnSenderNewCode.addEventListener('click', () => {
+        initSenderPeer();
+        showToast('Neuer Raumcode wurde erzeugt.', 'info');
+      });
+
+      // Empfänger-Login
+      els.btnConnectRoom.addEventListener('click', connectToSenderRoom);
+      els.inputRoomCode.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') connectToSenderRoom();
+      });
+
+      els.btnDisconnectPlayer.addEventListener('click', () => {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        startReceiverConnectView();
+      });
+
+      // Player-Steuerung
+      els.btnUnlockAutoplay.addEventListener('click', () => {
+        els.delayVideo.muted = false;
+        attemptVideoPlay();
+      });
+
+      els.btnPlayPause.addEventListener('click', () => {
+        if (els.delayVideo.paused) {
+          attemptVideoPlay();
+        } else {
+          els.delayVideo.pause();
+          updatePlayPauseButton();
+        }
+      });
+
+      els.delayVideo.addEventListener('play', updatePlayPauseButton);
+      els.delayVideo.addEventListener('pause', updatePlayPauseButton);
+
+      els.btnJumpM10.addEventListener('click', () => jumpRelative(-10));
+      els.btnJumpM3.addEventListener('click', () => jumpRelative(-3));
+      els.btnJumpP3.addEventListener('click', () => jumpRelative(3));
+      els.btnSyncDelay.addEventListener('click', jumpToConfiguredDelay);
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rate = parseFloat(btn.dataset.rate);
+          els.delayVideo.playbackRate = rate;
+          updateSpeedButtons(rate);
+        });
+      });
+
+      // Zeitleiste (Scrubbing)
+      els.timelineSlider.addEventListener('pointerdown', () => { state.isScrubbing = true; });
+      els.timelineSlider.addEventListener('pointerup', () => { state.isScrubbing = false; });
+      els.timelineSlider.addEventListener('change', () => { state.isScrubbing = false; });
+      els.timelineSlider.addEventListener('input', () => {
+        const val = parseFloat(els.timelineSlider.value);
+        if (!Number.isNaN(val)) {
+          els.delayVideo.currentTime = val;
+        }
+      });
+
+      // Ton & Lautstärke
+      els.btnPlayerMute.addEventListener('click', () => {
+        els.delayVideo.muted = !els.delayVideo.muted;
+        els.btnPlayerMute.textContent = els.delayVideo.muted ? '🔇' : '🔊';
+      });
+
+      els.volumeSlider.addEventListener('input', () => {
+        const vol = parseFloat(els.volumeSlider.value);
+        els.delayVideo.volume = vol;
+        els.delayVideo.muted = vol === 0;
+        els.btnPlayerMute.textContent = vol === 0 ? '🔇' : '🔊';
+      });
+
+      // Vollbildmodus (inkl. Analyse-Buttons)
+      els.btnFullscreen.addEventListener('click', async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await els.playerShell.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast('Vollbildmodus wird von diesem Browser nicht unterstützt.', 'warning');
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        els.btnFullscreen.textContent = document.fullscreenElement ? '⛶ Verlassen' : '⛶ Vollbild';
+      });
+
+      // Zeitversatz-Regler & Schnellwahl
+      els.delaySlider.addEventListener('input', () => {
+        setDelaySeconds(parseInt(els.delaySlider.value, 10));
+      });
+
+      document.querySelectorAll('.delay-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setDelaySeconds(parseInt(btn.dataset.delay, 10));
+        });
+      });
+
+      /* =========================================================
+         INITIALISIERUNG BEIM LADEN
+         ========================================================= */
+      window.addEventListener('load', () => {
+        const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isSecure) {
+          els.httpsWarning.classList.remove('hidden');
+        }
+        setDelaySeconds(10);
+        showView('home');
+      });
+
+      window.addEventListener('beforeunload', cleanupAll);
+    })();
+  </script>
+</body>
+</html>
