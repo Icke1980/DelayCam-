@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>DelayCam – Zeitversetzte Video- &amp; Audio-Analyse</title>
-  <!-- PeerJS für WebRTC Signaling im selben Netzwerk / Hotspot -->
+  <meta name="theme-color" content="#070d14" />
+  <title>DelayCam v2 – Zeitversetzte Video- &amp; Audio-Analyse</title>
+  <!-- PeerJS über CDN für WebRTC Signaling -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     /* =========================================================
-       GRUNDLAYOUT & DESIGN-TOKENS (Kontrastreicher Dark-Mode)
+       DESIGN-TOKENS (Dark Theme mit Cyan/Teal-Akzenten)
        ========================================================= */
     :root {
-      --bg-app: #0b0f17;
-      --bg-surface: #131a26;
-      --bg-surface-2: #1c2638;
-      --bg-surface-hover: #25334a;
-      --border: #2b3a54;
-      --text-main: #f3f6fc;
-      --text-muted: #9aa9c2;
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
+      --bg-app: #070d14;
+      --bg-surface: #0f1824;
+      --bg-surface-2: #162334;
+      --bg-surface-hover: #1f3148;
+      --border: #243850;
+      --text-main: #f1f7fc;
+      --text-muted: #92a8c2;
+      --accent: #14b8a6;      /* Teal */
+      --accent-2: #22d3ee;    /* Cyan */
+      --accent-dark: #04201d;
       --success: #22c55e;
       --warning: #f59e0b;
       --danger: #ef4444;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -41,14 +42,14 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background-color: var(--bg-app);
+      background: var(--bg-app);
       color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.45;
       overflow-x: hidden;
     }
 
-    button, input, select {
+    button, input {
       font-family: inherit;
       color: inherit;
     }
@@ -65,19 +66,19 @@
     }
 
     /* =========================================================
-       HEADER & STATUS-LEISTE
+       HEADER & STATUS-PILLS
        ========================================================= */
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 40;
     }
 
     .brand {
@@ -86,20 +87,29 @@
       gap: 10px;
       font-weight: 800;
       font-size: 1.15rem;
-      letter-spacing: 0.01em;
     }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: var(--accent-dark);
       display: grid;
       place-items: center;
-      color: #04131e;
       font-weight: 900;
-      font-size: 1.1rem;
+      font-size: 0.95rem;
       flex-shrink: 0;
+    }
+
+    .brand-ver {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: var(--accent-2);
+      font-weight: 700;
     }
 
     .header-actions {
@@ -153,15 +163,15 @@
     .pill.err .dot { background: var(--danger); }
 
     /* =========================================================
-       TOAST / FEHLERBANNER (Kein alert()!)
+       TOASTS (Statt alert()/confirm())
        ========================================================= */
     #toast-container {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 100;
-      width: min(92vw, 520px);
+      z-index: 120;
+      width: min(92vw, 540px);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -172,7 +182,7 @@
       pointer-events: auto;
       background: var(--bg-surface-2);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--accent-2);
       color: var(--text-main);
       padding: 12px 14px;
       border-radius: var(--radius-md);
@@ -186,12 +196,12 @@
     }
 
     .toast.error { border-left-color: var(--danger); background: #26141a; }
-    .toast.success { border-left-color: var(--success); background: #10241b; }
-    .toast.warning { border-left-color: var(--warning); background: #261e10; }
+    .toast.success { border-left-color: var(--success); background: #0f261c; }
+    .toast.warning { border-left-color: var(--warning); background: #271e10; }
 
     .toast-close {
       color: var(--text-muted);
-      font-size: 1.1rem;
+      font-size: 1.15rem;
       padding: 2px 6px;
       line-height: 1;
     }
@@ -202,7 +212,7 @@
     }
 
     /* =========================================================
-       HAUPTCONTAINER & BUTTONS
+       ALLGEMEINE CONTAINER & TOUCH-BUTTONS
        ========================================================= */
     .view {
       width: 100%;
@@ -211,12 +221,20 @@
       padding: 16px;
     }
 
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 46px;
+      min-height: 48px;
       padding: 10px 16px;
       border-radius: var(--radius-md);
       font-size: 0.95rem;
@@ -232,11 +250,23 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #031521;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border-color: var(--accent-2);
+      color: var(--accent-dark);
     }
-    .btn-primary:hover { background: #7dd3fc; }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    .btn-active {
+      background: var(--accent);
+      border-color: var(--accent-2);
+      color: var(--accent-dark);
+    }
+
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
 
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
@@ -245,26 +275,20 @@
     }
     .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
 
-    .btn-active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #031521;
-    }
-
     .btn-sm {
-      min-height: 38px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
       border-radius: var(--radius-sm);
     }
 
     /* =========================================================
-       STARTBILDSCHIRM (3 MODUS-KARTEN)
+       STARTSEITE (3 KARTEN)
        ========================================================= */
     .hero {
       text-align: center;
-      margin: 14px auto 24px;
-      max-width: 720px;
+      margin: 12px auto 24px;
+      max-width: 760px;
     }
 
     .hero h1 {
@@ -281,7 +305,7 @@
 
     .https-warning {
       margin: 0 auto 20px;
-      max-width: 780px;
+      max-width: 800px;
       padding: 14px 16px;
       border-radius: var(--radius-md);
       background: rgba(239, 68, 68, 0.14);
@@ -310,25 +334,23 @@
     }
 
     .mode-card:hover, .mode-card:focus-visible {
-      border-color: var(--accent);
+      border-color: var(--accent-2);
       background: var(--bg-surface-2);
       transform: translateY(-2px);
       outline: none;
     }
 
-    .mode-card:active { transform: scale(0.985); }
-
     .mode-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       width: fit-content;
       padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--accent-2);
     }
 
     .mode-card h2 {
@@ -345,23 +367,14 @@
     }
 
     .mode-cta {
-      margin-top: 6px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-2);
       font-size: 0.95rem;
     }
 
     /* =========================================================
        SENDER-ANSICHT (HANDY / KAMERA)
        ========================================================= */
-    .panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
     .sender-layout {
       display: grid;
       grid-template-columns: 1fr;
@@ -390,7 +403,6 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      background: #000;
     }
 
     .room-code-box {
@@ -398,12 +410,12 @@
       padding: 18px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-surface-2);
-      border: 2px dashed var(--accent);
+      border: 2px dashed var(--accent-2);
       margin-bottom: 14px;
     }
 
     .room-code-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
@@ -411,22 +423,30 @@
     }
 
     .room-code-value {
-      font-size: clamp(2.4rem, 8vw, 3.6rem);
+      font-size: clamp(2.5rem, 8vw, 3.6rem);
       font-weight: 900;
       letter-spacing: 0.18em;
-      color: var(--accent);
+      color: var(--accent-2);
       margin: 4px 0;
       font-variant-numeric: tabular-nums;
     }
 
+    .sender-stats {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 10px;
     }
 
     /* =========================================================
-       EMPFÄNGER-VERBINDUNG (TABLET)
+       EMPFÄNGER-LOGIN (TABLET)
        ========================================================= */
     .connect-card {
       max-width: 520px;
@@ -457,11 +477,11 @@
     }
 
     .code-input:focus {
-      border-color: var(--accent);
+      border-color: var(--accent-2);
     }
 
     /* =========================================================
-       DELAY-PLAYER & ANALYSE-STEUERUNG (TABLET & LOKAL-TEST)
+       DELAY-PLAYER & ANALYSE-STEUERUNG
        ========================================================= */
     .player-shell {
       display: flex;
@@ -474,9 +494,8 @@
       box-shadow: var(--shadow);
     }
 
-    /* Vollbild-Anpassung: Player + Steuerung bleiben gemeinsam im Vollbild */
     .player-shell:fullscreen {
-      background: #05070b;
+      background: #04070c;
       border: none;
       border-radius: 0;
       padding: 10px 14px;
@@ -490,13 +509,14 @@
       flex: 1;
       min-height: 0;
       aspect-ratio: auto;
+      max-height: none;
     }
 
     .player-video-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 62vh;
+      max-height: 60vh;
       background: #000;
       border-radius: var(--radius-md);
       overflow: hidden;
@@ -511,7 +531,30 @@
       background: #000;
     }
 
-    /* Live-Abstand & Geschwindigkeits-Badges im Video */
+    /* Verstecktes, aber aktiv gerendertes Live-Sink-Video (Android-Chrome-Fix) */
+    #liveSink.sink-hidden {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 2px;
+      height: 2px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Wenn "Live-Vorschau" auf dem Tablet aktiv ist, überlagert liveSink das Delay-Video */
+    #liveSink.sink-visible {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      object-fit: contain;
+      background: #000;
+      z-index: 15;
+    }
+
     .video-hud {
       position: absolute;
       top: 10px;
@@ -523,10 +566,11 @@
       pointer-events: none;
       gap: 8px;
       flex-wrap: wrap;
+      z-index: 20;
     }
 
     .hud-tag {
-      background: rgba(11, 15, 23, 0.82);
+      background: rgba(7, 13, 20, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 5px 10px;
@@ -538,23 +582,33 @@
     }
 
     .hud-tag.accent {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--accent-2);
+      color: var(--accent-2);
     }
 
-    /* Puffer-Overlay beim Start */
-    .buffer-overlay {
+    .hud-tag.live-badge {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+    }
+
+    .buffer-overlay, .autoplay-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(7, 10, 16, 0.88);
+      background: rgba(7, 13, 20, 0.88);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       padding: 20px;
       text-align: center;
-      z-index: 10;
+      z-index: 12;
+    }
+
+    .autoplay-overlay {
+      background: rgba(7, 13, 20, 0.78);
+      z-index: 14;
     }
 
     .progress-track {
@@ -569,31 +623,16 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       transition: width 0.25s linear;
     }
 
-    /* Autoplay-Freigabe-Overlay */
-    .autoplay-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(7, 10, 16, 0.78);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      z-index: 12;
-      padding: 20px;
-      text-align: center;
-    }
-
-    /* Zeitleiste / Scrubbing */
+    /* Zeitleiste */
     .timeline-box {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      padding: 8px 10px;
+      padding: 10px 12px;
       background: var(--bg-surface-2);
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
@@ -611,7 +650,7 @@
     }
 
     .timeline-meta strong {
-      color: var(--accent);
+      color: var(--accent-2);
       font-size: 0.92rem;
     }
 
@@ -621,7 +660,7 @@
       width: 100%;
       height: 10px;
       border-radius: 999px;
-      background: #0b0f17;
+      background: var(--bg-app);
       border: 1px solid var(--border);
       outline: none;
     }
@@ -632,12 +671,12 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid #04131e;
+      background: var(--accent-2);
+      border: 3px solid var(--accent-dark);
       cursor: pointer;
     }
 
-    /* Analyse-Steuerleisten */
+    /* Steuerleisten */
     .control-rows {
       display: flex;
       flex-direction: column;
@@ -658,17 +697,6 @@
       flex-wrap: wrap;
     }
 
-    .control-divider {
-      width: 1px;
-      height: 28px;
-      background: var(--border);
-      margin: 0 4px;
-    }
-
-    @media (max-width: 640px) {
-      .control-divider { display: none; }
-    }
-
     .volume-wrap {
       display: inline-flex;
       align-items: center;
@@ -677,7 +705,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 4px 10px;
-      min-height: 46px;
+      min-height: 48px;
     }
 
     .volume-wrap input[type="range"] {
@@ -704,6 +732,49 @@
       font-size: 0.92rem;
       font-weight: 700;
     }
+
+    /* =========================================================
+       DIAGNOSE-ZEILE UNTER DEM PLAYER
+       ========================================================= */
+    .diag-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      background: #0a121c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+    }
+
+    .diag-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(36, 56, 80, 0.7);
+    }
+
+    .diag-label {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .diag-val {
+      color: var(--text-main);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .diag-val.ok { color: var(--success); }
+    .diag-val.warn { color: var(--warning); }
+    .diag-val.err { color: var(--danger); }
 
     /* Lokal-Test Kamera-Leiste */
     .local-cam-bar {
@@ -738,15 +809,16 @@
 <body>
 
   <!-- =========================================================
-       KOPFZEILE MIT STATUS & ZURÜCK-BUTTON
+       KOPFZEILE
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
+      <span class="brand-ver">v2</span>
     </div>
     <div class="header-actions">
-      <span id="wakelock-pill" class="pill hidden" title="Bildschirm-Wachbleiben (Wake Lock)">
+      <span id="wakelock-pill" class="pill hidden">
         <span class="dot"></span>
         <span id="wakelock-text">Wake Lock</span>
       </span>
@@ -758,41 +830,44 @@
     </div>
   </header>
 
-  <!-- Toast-Benachrichtigungen -->
+  <!-- Toast-Container -->
   <div id="toast-container" aria-live="polite"></div>
 
+  <!-- Verstecktes Canvas für die Android-Chrome-Brücke -->
+  <canvas id="bridgeCanvas" style="display: none;"></canvas>
+
   <!-- =========================================================
-       ANSICHT 1: STARTBILDSCHIRM
+       ANSICHT 1: STARTSEITE
        ========================================================= -->
   <main id="view-home" class="view">
     <section class="hero">
       <h1>Zeitversetzte Video- &amp; Audio-Analyse</h1>
-      <p>Nimm Bewegungen mit dem Handy auf und schaue sie dir sekundenversetzt mit Ton, Pause und Zeitlupe auf dem Tablet an – direkt über deinen Handy-Hotspot.</p>
+      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause und Zeitlupe auf dem Tablet – optimiert für Android Chrome &amp; Handy-Hotspot.</p>
     </section>
 
     <div id="https-warning" class="https-warning hidden">
-      <strong>Hinweis zu HTTPS:</strong> Diese Seite wird nicht über <code>https://</code> (oder <code>localhost</code>) geladen. Android Chrome blockiert den Kamera- und Mikrofonzugriff ohne sichere Verbindung. Hoste die Datei z.&nbsp;B. kostenlos auf GitHub Pages oder Cloudflare Pages.
+      <strong>Hinweis zu HTTPS:</strong> Diese Seite wird nicht über <code>https://</code> (oder <code>localhost</code>) geladen. Android Chrome blockiert Kamera &amp; Mikrofon ohne sichere Verbindung.
     </div>
 
     <section class="mode-grid">
       <button id="card-sender" class="mode-card" type="button">
         <span class="mode-badge">📱 Handy / Sender</span>
-        <h2>Als Kamera starten</h2>
-        <p>Startet Rückkamera und Mikrofon, erzeugt einen 4-stelligen Raumcode und streamt direkt lokal an dein Tablet.</p>
+        <h2>Als Kamera starten (Handy)</h2>
+        <p>Startet Kamera &amp; Mikrofon, erzeugt einen 4-stelligen Raumcode und sendet den Stream direkt an verbundene Tablets.</p>
         <span class="mode-cta">Kamera-Modus öffnen →</span>
       </button>
 
       <button id="card-receiver" class="mode-card" type="button">
         <span class="mode-badge">📺 Tablet / Empfänger</span>
-        <h2>Als Bildschirm starten</h2>
-        <p>Verbindet sich per 4-stelligem Code mit dem Handy, puffert Bild &amp; Ton und bietet Zeitversatz, Pause sowie Zeitlupe.</p>
+        <h2>Als Bildschirm starten (Tablet)</h2>
+        <p>Verbindet sich per 4-stelligem Code mit dem Handy, puffert Bild &amp; Ton stabil über die v2-Brücke und bietet Pause, Zeitlupe &amp; Diagnose.</p>
         <span class="mode-cta">Monitor-Modus öffnen →</span>
       </button>
 
       <button id="card-local" class="mode-card" type="button">
         <span class="mode-badge">🧪 Einzelgerät</span>
         <h2>Lokal testen (1 Gerät)</h2>
-        <p>Teste Kamera, Mikrofon, Zeitversatz, Pause und Zeitlupe direkt auf diesem Gerät – ganz ohne Netzwerk oder zweites Gerät.</p>
+        <p>Teste Kamera, Ton, Zeitversatz, Pause und Zeitlupe direkt auf diesem Gerät – komplett ohne Netzwerk.</p>
         <span class="mode-cta">Lokal-Test starten →</span>
       </button>
     </section>
@@ -807,7 +882,7 @@
         <div class="video-stage">
           <video id="sender-preview" autoplay playsinline muted></video>
           <div class="video-hud">
-            <span class="hud-tag">LIVE-VORSCHAU</span>
+            <span class="hud-tag">LIVE-KAMERA</span>
             <span id="sender-res-tag" class="hud-tag accent">720p · 30 fps</span>
           </div>
         </div>
@@ -820,17 +895,23 @@
           <div id="sender-status-text" style="color: var(--text-muted); font-size: 0.92rem;">
             Initialisiere Verbindung...
           </div>
+          <div class="sender-stats">
+            <span id="sender-viewers-pill" class="pill">
+              <span class="dot"></span>
+              <span id="sender-viewers-text">0 Bildschirme verbunden</span>
+            </span>
+          </div>
         </div>
 
         <div class="controls-grid">
           <button id="btn-sender-flip" class="btn" type="button">🔄 Kamera wechseln</button>
-          <button id="btn-sender-mute" class="btn" type="button">🎙️ Ton: AN</button>
+          <button id="btn-sender-mute" class="btn" type="button">🎙️ Mikrofon: AN</button>
           <button id="btn-sender-res" class="btn" type="button">📐 Auflösung: 720p</button>
           <button id="btn-sender-newcode" class="btn" type="button">🔑 Neuer Code</button>
         </div>
 
-        <p style="margin: 14px 0 0; font-size: 0.85rem; color: var(--text-muted);">
-          Tipp: Aktiviere den mobilen Hotspot auf diesem Handy und verbinde dein Tablet damit. Sobald das Tablet den 4-stelligen Code eingibt, startet die Übertragung automatisch.
+        <p style="margin: 14px 0 0; font-size: 0.84rem; color: var(--text-muted);">
+          Sobald das Tablet den Raumcode eingibt, startet dieses Handy automatisch die direkte Video- &amp; Ton-Übertragung.
         </p>
       </div>
     </div>
@@ -864,7 +945,7 @@
   </section>
 
   <!-- =========================================================
-       ANSICHT 4: DELAY-PLAYER (GENUTZT VON EMPFÄNGER & LOKAL-TEST)
+       ANSICHT 4: DELAY-PLAYER (EMPFÄNGER & LOKAL-TEST)
        ========================================================= -->
   <section id="view-player" class="view hidden">
     <!-- Kamera-Leiste (nur im Lokal-Test sichtbar) -->
@@ -873,7 +954,7 @@
         <video id="local-mini-preview" class="mini-preview" autoplay playsinline muted></video>
         <div>
           <strong style="font-size: 0.92rem;">Lokal-Test aktiv</strong>
-          <div style="font-size: 0.8rem; color: var(--text-muted);">Live-Kamera wird lokal gepuffert</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Lokale Kamera wird gepuffert</div>
         </div>
       </div>
       <div class="control-group">
@@ -883,52 +964,57 @@
       </div>
     </div>
 
-    <!-- Haupt-Player (kann komplett in Vollbild geschaltet werden) -->
+    <!-- Haupt-Player -->
     <div id="player-shell" class="player-shell">
-      <div class="player-video-wrap">
-        <video id="delay-video" playsinline></video>
+      <div id="player-video-wrap" class="player-video-wrap">
+        <!-- Verzögertes Analyse-Video -->
+        <video id="delayVideo" playsinline></video>
+
+        <!-- Verstecktes, gerendertes Live-Sink-Video (wird bei Live-Vorschau sichtbar geschaltet) -->
+        <video id="liveSink" class="sink-hidden" autoplay playsinline muted></video>
 
         <!-- HUD oben im Video -->
         <div class="video-hud">
           <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
+          <span id="hud-live-badge" class="hud-tag live-badge hidden">● LIVE-VORSCHAU (DIREKT)</span>
           <span id="hud-speed" class="hud-tag">1.0x</span>
         </div>
 
         <!-- Puffer-Fortschritt beim Start -->
         <div id="buffer-overlay" class="buffer-overlay">
-          <div style="font-size: 1.2rem; font-weight: 800;" id="buffer-title">Puffere Stream...</div>
+          <div style="font-size: 1.2rem; font-weight: 800;" id="buffer-title">Warte auf 1. Bild vom Handy...</div>
           <div id="buffer-subtitle" style="color: var(--text-muted); font-size: 0.98rem;">0.0 / 10 Sek.</div>
           <div class="progress-track">
             <div id="buffer-progress-fill" class="progress-fill"></div>
           </div>
-          <div style="font-size: 0.82rem; color: var(--text-muted);">
+          <div id="buffer-hint" style="font-size: 0.82rem; color: var(--text-muted);">
             Wiedergabe startet automatisch, sobald genug Material gepuffert ist.
           </div>
         </div>
 
-        <!-- Fallback, falls Browser Autoplay mit Ton blockiert -->
+        <!-- Autoplay-Freigabe-Overlay -->
         <div id="autoplay-overlay" class="autoplay-overlay hidden">
-          <div style="font-size: 1.1rem; font-weight: 800;">Wiedergabe mit Ton freigeben</div>
+          <div style="font-size: 1.15rem; font-weight: 800;">Tippen für Ton / Start</div>
           <p style="margin: 0; color: var(--text-muted); max-width: 360px; font-size: 0.9rem;">
-            Der Browser hat den automatischen Start mit Ton blockiert. Tippe einmal auf den Button, um Bild &amp; Ton zu starten.
+            Chrome hat den automatischen Start mit Ton blockiert. Tippe auf den Button, um Bild &amp; Ton zu starten.
           </p>
-          <button id="btn-unlock-autoplay" class="btn btn-primary" type="button">▶ Ton &amp; Wiedergabe starten</button>
+          <button id="btn-unlock-autoplay" class="btn btn-primary" type="button">▶ Tippen für Ton / Start</button>
         </div>
       </div>
 
-      <!-- Interaktive Zeitleiste über den gesamten Puffer -->
+      <!-- Zeitleiste -->
       <div class="timeline-box">
         <div class="timeline-meta">
           <span id="timeline-start">Puffer: 0 Sek.</span>
           <strong id="timeline-offset">Abstand zum Live-Bild: -0.0 Sek.</strong>
-          <span id="timeline-status">Aufnahme läuft</span>
+          <span id="timeline-status">Warte auf Daten...</span>
         </div>
         <input id="timeline-slider" type="range" min="0" max="100" step="0.1" value="0" aria-label="Zeitleiste im Puffer" />
       </div>
 
-      <!-- Analyse-Steuerung (große Touch-Buttons) -->
+      <!-- Analyse-Steuerung -->
       <div class="control-rows">
-        <!-- Zeile 1: Play/Pause, Zeitsprünge, Zurück zum Delay -->
+        <!-- Zeile 1: Wiedergabe & Zeitsprünge -->
         <div class="control-row">
           <div class="control-group">
             <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 118px;">⏸ Pause</button>
@@ -939,7 +1025,7 @@
           </div>
         </div>
 
-        <!-- Zeile 2: Zeitlupe, Ton, Vollbild, Trennen -->
+        <!-- Zeile 2: Zeitlupe, Ton, Live-Check, Vollbild -->
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
             <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-right: 2px;">Tempo:</span>
@@ -954,15 +1040,17 @@
               <button id="btn-player-mute" type="button" title="Ton stummschalten" style="font-size: 1.15rem; padding: 2px 4px;">🔊</button>
               <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
             </div>
-            <button id="btn-fullscreen" class="btn" type="button">⛶ Vollbild</button>
-            <button id="btn-disconnect-player" class="btn btn-danger hidden" type="button">✖ Trennen</button>
+            <button id="btn-toggle-live" class="btn btn-sm" type="button">👁 Live-Vorschau</button>
+            <button id="btn-request-again" class="btn btn-sm btn-warn hidden" type="button">↻ Neu anfordern</button>
+            <button id="btn-fullscreen" class="btn btn-sm" type="button">⛶ Vollbild</button>
+            <button id="btn-disconnect-player" class="btn btn-sm btn-danger hidden" type="button">✖ Trennen</button>
           </div>
         </div>
 
-        <!-- Zeile 3: Zeitversatz-Einstellung -->
+        <!-- Zeile 3: Zeitversatz -->
         <div class="delay-panel">
           <div class="delay-header">
-            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent);">10 Sek.</strong></span>
+            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent-2);">10 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
               <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
@@ -974,6 +1062,26 @@
           </div>
           <input id="delay-slider" type="range" min="2" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
         </div>
+
+        <!-- Diagnose-Zeile unter dem Player -->
+        <div id="diag-bar" class="diag-bar">
+          <div class="diag-item">
+            <span class="diag-label">Signal-Verbindung</span>
+            <span id="diag-signal" class="diag-val warn">Getrennt</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">ICE-Status</span>
+            <span id="diag-ice" class="diag-val">—</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">Live-Eingang</span>
+            <span id="diag-input" class="diag-val warn">Warte auf 1. Bild...</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">Puffer-Status</span>
+            <span id="diag-buffer" class="diag-val">0 Chunks · —</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -983,38 +1091,77 @@
       'use strict';
 
       /* =========================================================
-         KONSTANTEN & GLOBALER ANWENDUNGSZUSTAND
+         KONSTANTEN & KONFIGURATION
          ========================================================= */
-      const PEER_PREFIX = 'delaycam-v1-';
-      const CODEC_PRIORITY = [
+      const PEER_PREFIX = 'delaycam-v2-';
+      const PEER_CONFIG = {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+          ]
+        }
+      };
+
+      const MIME_WITH_AUDIO = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=h264,opus',
+        'video/webm'
+      ];
+      const MIME_VIDEO_ONLY = [
         'video/webm;codecs=vp8',
         'video/webm'
       ];
 
+      const TARGET_FPS = 25;
+      const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
+      const MAX_BRIDGE_WIDTH = 854;
+      const MAX_BUFFER_SECONDS = 120; // Automatisches Trimming ab >120 Sek.
+
+      /* =========================================================
+         GLOBALER ANWENDUNGSZUSTAND
+         ========================================================= */
       const state = {
         mode: 'home', // 'home' | 'sender' | 'receiver' | 'local'
-        // Kamera-Einstellungen
         facingMode: 'environment',
-        resolution: '720p', // '720p' | '480p'
+        resolution: '720p',
         micMuted: false,
         localStream: null,
+
         // PeerJS
         peer: null,
+        ownPeerId: null,
         roomCode: null,
         dataConn: null,
         mediaCall: null,
-        activeCalls: new Map(), // sender-seitig: peerId -> MediaConnection
+        senderViewers: new Map(), // peerId -> { conn, call }
+
         // Wake Lock
         wakeLock: null,
+
+        // Canvas + WebAudio Bridge (Android-Chrome-Fix)
+        remoteStream: null,
+        audioCtx: null,
+        audioSourceNode: null,
+        audioDestNode: null,
+        bridgeRafId: null,
+        lastDrawTs: 0,
+        canvasStream: null,
+        waitFrameTimer: null,
+        watchdogTimer: null,
+        bridgeModeLabel: 'Video+Audio',
+        livePreviewVisible: false,
+
         // Delay-Engine (MediaRecorder + MediaSource)
         delaySeconds: 10,
         mediaRecorder: null,
         mediaSource: null,
         sourceBuffer: null,
         chunkQueue: [],
+        chunksReceived: 0,
         isAppending: false,
         isTrimming: false,
         hasStartedPlayback: false,
@@ -1028,7 +1175,6 @@
          DOM-REFERENZEN
          ========================================================= */
       const els = {
-        // Header
         btnHome: document.getElementById('btn-home'),
         wakeLockPill: document.getElementById('wakelock-pill'),
         wakeLockText: document.getElementById('wakelock-text'),
@@ -1036,49 +1182,61 @@
         connText: document.getElementById('connection-text'),
         toastContainer: document.getElementById('toast-container'),
         httpsWarning: document.getElementById('https-warning'),
-        // Views
+        bridgeCanvas: document.getElementById('bridgeCanvas'),
+
         viewHome: document.getElementById('view-home'),
         viewSender: document.getElementById('view-sender'),
         viewReceiverConnect: document.getElementById('view-receiver-connect'),
         viewPlayer: document.getElementById('view-player'),
-        // Home Cards
+
         cardSender: document.getElementById('card-sender'),
         cardReceiver: document.getElementById('card-receiver'),
         cardLocal: document.getElementById('card-local'),
+
         // Sender
         senderPreview: document.getElementById('sender-preview'),
         senderResTag: document.getElementById('sender-res-tag'),
         senderRoomCode: document.getElementById('sender-room-code'),
         senderStatusText: document.getElementById('sender-status-text'),
+        senderViewersPill: document.getElementById('sender-viewers-pill'),
+        senderViewersText: document.getElementById('sender-viewers-text'),
         btnSenderFlip: document.getElementById('btn-sender-flip'),
         btnSenderMute: document.getElementById('btn-sender-mute'),
         btnSenderRes: document.getElementById('btn-sender-res'),
         btnSenderNewCode: document.getElementById('btn-sender-newcode'),
+
         // Receiver Connect
         inputRoomCode: document.getElementById('input-room-code'),
         btnConnectRoom: document.getElementById('btn-connect-room'),
         receiverConnectStatus: document.getElementById('receiver-connect-status'),
-        // Local Test Bar
+
+        // Local Test
         localCamBar: document.getElementById('local-cam-bar'),
         localMiniPreview: document.getElementById('local-mini-preview'),
         btnLocalFlip: document.getElementById('btn-local-flip'),
         btnLocalMuteMic: document.getElementById('btn-local-mute-mic'),
         btnLocalRes: document.getElementById('btn-local-res'),
+
         // Player
         playerShell: document.getElementById('player-shell'),
-        delayVideo: document.getElementById('delay-video'),
+        delayVideo: document.getElementById('delayVideo'),
+        liveSink: document.getElementById('liveSink'),
         hudOffset: document.getElementById('hud-offset'),
+        hudLiveBadge: document.getElementById('hud-live-badge'),
         hudSpeed: document.getElementById('hud-speed'),
         bufferOverlay: document.getElementById('buffer-overlay'),
         bufferTitle: document.getElementById('buffer-title'),
         bufferSubtitle: document.getElementById('buffer-subtitle'),
+        bufferHint: document.getElementById('buffer-hint'),
         bufferProgressFill: document.getElementById('buffer-progress-fill'),
         autoplayOverlay: document.getElementById('autoplay-overlay'),
         btnUnlockAutoplay: document.getElementById('btn-unlock-autoplay'),
+
         timelineStart: document.getElementById('timeline-start'),
         timelineOffset: document.getElementById('timeline-offset'),
         timelineStatus: document.getElementById('timeline-status'),
         timelineSlider: document.getElementById('timeline-slider'),
+
         btnPlayPause: document.getElementById('btn-play-pause'),
         btnJumpM10: document.getElementById('btn-jump-m10'),
         btnJumpM3: document.getElementById('btn-jump-m3'),
@@ -1086,39 +1244,49 @@
         btnSyncDelay: document.getElementById('btn-sync-delay'),
         btnPlayerMute: document.getElementById('btn-player-mute'),
         volumeSlider: document.getElementById('volume-slider'),
+        btnToggleLive: document.getElementById('btn-toggle-live'),
+        btnRequestAgain: document.getElementById('btn-request-again'),
         btnFullscreen: document.getElementById('btn-fullscreen'),
         btnDisconnectPlayer: document.getElementById('btn-disconnect-player'),
         delayValueLabel: document.getElementById('delay-value-label'),
-        delaySlider: document.getElementById('delay-slider')
+        delaySlider: document.getElementById('delay-slider'),
+
+        // Diagnose
+        diagSignal: document.getElementById('diag-signal'),
+        diagIce: document.getElementById('diag-ice'),
+        diagInput: document.getElementById('diag-input'),
+        diagBuffer: document.getElementById('diag-buffer')
       };
 
       /* =========================================================
-         HILFSFUNKTIONEN: TOASTS, STATUS, ANSICHTEN
+         HILFSFUNKTIONEN: TOASTS, STATUS, DIAGNOSE
          ========================================================= */
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
       function showToast(message, type = 'info', duration = 4500) {
         const el = document.createElement('div');
         el.className = `toast ${type}`;
         el.innerHTML = `<span>${escapeHtml(message)}</span><button class="toast-close" aria-label="Schließen">&times;</button>`;
-        const closeBtn = el.querySelector('.toast-close');
-        const remove = () => {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        };
-        closeBtn.addEventListener('click', remove);
+        const remove = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+        el.querySelector('.toast-close').addEventListener('click', remove);
         els.toastContainer.appendChild(el);
         if (duration > 0) setTimeout(remove, duration);
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
       }
 
       function setConnectionPill(text, level = '') {
         els.connPill.classList.remove('hidden', 'ok', 'warn', 'err');
         if (level) els.connPill.classList.add(level);
         els.connText.textContent = text;
+      }
+
+      function setDiag(field, text, level = '') {
+        const el = els[field];
+        if (!el) return;
+        el.classList.remove('ok', 'warn', 'err');
+        if (level) el.classList.add(level);
+        el.textContent = text;
       }
 
       function showView(viewName) {
@@ -1145,7 +1313,30 @@
       }
 
       /* =========================================================
-         SCREEN WAKE LOCK API (Bildschirm draußen wachhalten)
+         AUDIO-CONTEXT & AUTOPLAY BEI USER-GESTURE ENTSPERREN
+         ========================================================= */
+      function unlockAudioAndMediaOnGesture() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!state.audioCtx) {
+              state.audioCtx = new AudioCtx();
+            }
+            if (state.audioCtx.state === 'suspended') {
+              state.audioCtx.resume().catch(() => {});
+            }
+          }
+        } catch (_) {}
+
+        // Kurzer Play-Anstoß für liveSink, damit Android Chrome es freigibt
+        try {
+          els.liveSink.muted = true;
+          els.liveSink.play().catch(() => {});
+        } catch (_) {}
+      }
+
+      /* =========================================================
+         SCREEN WAKE LOCK API
          ========================================================= */
       async function requestWakeLock() {
         if (!('wakeLock' in navigator)) {
@@ -1159,7 +1350,6 @@
           els.wakeLockPill.classList.remove('hidden', 'warn', 'err');
           els.wakeLockPill.classList.add('ok');
           els.wakeLockText.textContent = 'Bildschirm aktiv';
-
           state.wakeLock.addEventListener('release', () => {
             if (state.mode !== 'home') {
               els.wakeLockPill.classList.remove('ok');
@@ -1167,7 +1357,7 @@
               els.wakeLockText.textContent = 'Wake Lock pausiert';
             }
           });
-        } catch (err) {
+        } catch (_) {
           els.wakeLockPill.classList.remove('hidden', 'ok');
           els.wakeLockPill.classList.add('warn');
           els.wakeLockText.textContent = 'Wake Lock inaktiv';
@@ -1192,7 +1382,7 @@
          ========================================================= */
       async function startCameraStream() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Kamerazugriff wird von diesem Browser nicht unterstützt oder erfordert HTTPS.');
+          throw new Error('Kamerazugriff erfordert HTTPS oder einen aktuellen Browser.');
         }
 
         const is720 = state.resolution === '720p';
@@ -1210,9 +1400,7 @@
           }
         };
 
-        // Vorherigen Stream sauber beenden
         stopCameraStream();
-
         try {
           const stream = await navigator.mediaDevices.getUserMedia(constraints);
           state.localStream = stream;
@@ -1220,12 +1408,9 @@
           return stream;
         } catch (err) {
           if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-            throw new Error('Kamera- oder Mikrofonzugriff wurde verweigert. Bitte erlaube den Zugriff in den Browser-Einstellungen.');
+            throw new Error('Kamera-/Mikrofonzugriff verweigert. Bitte in den Browser-Einstellungen erlauben.');
           }
-          if (err.name === 'NotFoundError') {
-            throw new Error('Keine passende Kamera oder kein Mikrofon gefunden.');
-          }
-          throw new Error('Kamera konnte nicht gestartet werden: ' + err.message);
+          throw new Error('Kamera-Fehler: ' + err.message);
         }
       }
 
@@ -1243,16 +1428,17 @@
         state.localStream.getAudioTracks().forEach(track => {
           track.enabled = !state.micMuted;
         });
-        els.btnSenderMute.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        els.btnSenderMute.textContent = state.micMuted ? '🔇 Mikrofon: AUS' : '🎙️ Mikrofon: AN';
         els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Mikro: AUS' : '🎙️ Mikro: AN';
       }
 
-      async function replaceCameraTracksInCalls(newStream) {
+      async function replaceCameraTracksInViewers(newStream) {
         const videoTrack = newStream.getVideoTracks()[0];
         const audioTrack = newStream.getAudioTracks()[0];
 
-        for (const call of state.activeCalls.values()) {
-          if (!call.peerConnection) continue;
+        for (const entry of state.senderViewers.values()) {
+          const call = entry.call;
+          if (!call || !call.peerConnection) continue;
           const senders = call.peerConnection.getSenders();
           for (const sender of senders) {
             if (sender.track && sender.track.kind === 'video' && videoTrack) {
@@ -1265,8 +1451,15 @@
         }
       }
 
+      function updateResolutionLabels() {
+        els.senderResTag.textContent = `${state.resolution} · 30 fps`;
+        els.btnSenderRes.textContent = `📐 Auflösung: ${state.resolution}`;
+        els.btnLocalRes.textContent = `📐 ${state.resolution}`;
+      }
+
       /* =========================================================
          MODUS 1: SENDER (HANDY / KAMERA)
+         Host initiiert Media-Call auf Anfrage per DataConnection
          ========================================================= */
       async function startSenderMode() {
         cleanupAll();
@@ -1289,60 +1482,55 @@
       function initSenderPeer() {
         destroyPeer();
         if (typeof Peer === 'undefined') {
-          showToast('PeerJS konnte nicht geladen werden. Besteht eine Internetverbindung?', 'error', 7000);
-          setConnectionPill('PeerJS fehlt', 'err');
+          showToast('PeerJS konnte nicht geladen werden. Prüfe deine Internetverbindung.', 'error', 7000);
           return;
         }
 
         state.roomCode = generateRoomCode();
         els.senderRoomCode.textContent = state.roomCode;
         els.senderStatusText.textContent = 'Registriere Raumcode...';
+        updateSenderViewerCount();
         setConnectionPill('Verbinde...', 'warn');
 
-        const peerId = PEER_PREFIX + state.roomCode;
-        const peer = new Peer(peerId, { debug: 1 });
+        const peer = new Peer(PEER_PREFIX + state.roomCode, PEER_CONFIG);
         state.peer = peer;
 
-        peer.on('open', () => {
+        peer.on('open', (id) => {
+          state.ownPeerId = id;
           els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
           setConnectionPill('Warte auf Tablet', 'warn');
         });
 
+        // Empfänger verbindet sich ZUERST per DataConnection und fordert Stream an
         peer.on('connection', (conn) => {
-          els.senderStatusText.textContent = 'Tablet verbunden! Starte Stream...';
-          setConnectionPill('Tablet verbunden', 'ok');
-          showToast('Tablet hat sich verbunden – Stream läuft.', 'success');
+          const viewerId = conn.peer;
+          if (!state.senderViewers.has(viewerId)) {
+            state.senderViewers.set(viewerId, { conn, call: null });
+          } else {
+            state.senderViewers.get(viewerId).conn = conn;
+          }
 
-          conn.on('open', () => {
-            if (state.localStream) {
-              const call = peer.call(conn.peer, state.localStream);
-              state.activeCalls.set(conn.peer, call);
-
-              call.on('close', () => {
-                state.activeCalls.delete(conn.peer);
-                updateSenderConnectedStatus();
-              });
-              call.on('error', () => {
-                state.activeCalls.delete(conn.peer);
-                updateSenderConnectedStatus();
-              });
+          conn.on('data', (msg) => {
+            if (msg && msg.type === 'request-stream') {
+              const targetPeerId = msg.peerId || viewerId;
+              callViewerWithLocalStream(targetPeerId);
             }
           });
 
           conn.on('close', () => {
-            const call = state.activeCalls.get(conn.peer);
-            if (call) {
-              try { call.close(); } catch (_) {}
-              state.activeCalls.delete(conn.peer);
-            }
-            updateSenderConnectedStatus();
-            showToast('Tablet wurde getrennt.', 'warning');
+            removeSenderViewer(viewerId);
+            showToast('Ein Bildschirm hat die Verbindung getrennt.', 'warning');
           });
+
+          conn.on('error', () => {
+            removeSenderViewer(viewerId);
+          });
+
+          updateSenderViewerCount();
         });
 
         peer.on('error', (err) => {
           if (err.type === 'unavailable-id') {
-            // Code zufällig belegt -> automatisch neuen Code versuchen
             initSenderPeer();
             return;
           }
@@ -1351,24 +1539,62 @@
         });
       }
 
-      function updateSenderConnectedStatus() {
-        if (state.activeCalls.size > 0) {
-          els.senderStatusText.textContent = `Verbunden (${state.activeCalls.size} Tablet aktiv)`;
-          setConnectionPill('Verbunden', 'ok');
+      function callViewerWithLocalStream(viewerPeerId) {
+        if (!state.peer || !state.localStream) return;
+        const entry = state.senderViewers.get(viewerPeerId) || { conn: null, call: null };
+
+        // Vorherigen Call an denselben Viewer sauber schließen
+        if (entry.call) {
+          try { entry.call.close(); } catch (_) {}
+        }
+
+        const call = state.peer.call(viewerPeerId, state.localStream);
+        entry.call = call;
+        state.senderViewers.set(viewerPeerId, entry);
+        updateSenderViewerCount();
+        showToast('Stream an Tablet gesendet.', 'success', 3000);
+
+        call.on('close', () => {
+          if (state.senderViewers.has(viewerPeerId)) {
+            state.senderViewers.get(viewerPeerId).call = null;
+          }
+          updateSenderViewerCount();
+        });
+
+        call.on('error', () => {
+          if (state.senderViewers.has(viewerPeerId)) {
+            state.senderViewers.get(viewerPeerId).call = null;
+          }
+          updateSenderViewerCount();
+        });
+      }
+
+      function removeSenderViewer(viewerId) {
+        const entry = state.senderViewers.get(viewerId);
+        if (entry && entry.call) {
+          try { entry.call.close(); } catch (_) {}
+        }
+        state.senderViewers.delete(viewerId);
+        updateSenderViewerCount();
+      }
+
+      function updateSenderViewerCount() {
+        const count = state.senderViewers.size;
+        els.senderViewersText.textContent = count === 1 ? '1 Bildschirm verbunden' : `${count} Bildschirme verbunden`;
+        els.senderViewersPill.classList.remove('ok', 'warn');
+        if (count > 0) {
+          els.senderViewersPill.classList.add('ok');
+          els.senderStatusText.textContent = 'Übertragung aktiv';
+          setConnectionPill(`Verbunden (${count})`, 'ok');
         } else {
+          els.senderViewersPill.classList.add('warn');
           els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
           setConnectionPill('Warte auf Tablet', 'warn');
         }
       }
 
-      function updateResolutionLabels() {
-        els.senderResTag.textContent = `${state.resolution} · 30 fps`;
-        els.btnSenderRes.textContent = `📐 Auflösung: ${state.resolution}`;
-        els.btnLocalRes.textContent = `📐 ${state.resolution}`;
-      }
-
       /* =========================================================
-         MODUS 2: EMPFÄNGER (TABLET / MONITOR)
+         MODUS 2: EMPFÄNGER (TABLET / BILDSCHIRM)
          ========================================================= */
       function startReceiverConnectView() {
         cleanupAll();
@@ -1382,72 +1608,100 @@
       }
 
       function connectToSenderRoom() {
+        // User-Gesture: AudioContext & Video sofort entsperren
+        unlockAudioAndMediaOnGesture();
+
         const code = els.inputRoomCode.value.replace(/\D/g, '').trim();
         if (code.length !== 4) {
           showToast('Bitte gib einen gültigen 4-stelligen Raumcode ein.', 'warning');
           return;
         }
-
         if (typeof Peer === 'undefined') {
-          showToast('PeerJS konnte nicht geladen werden. Besteht eine Internetverbindung?', 'error', 7000);
+          showToast('PeerJS konnte nicht geladen werden.', 'error', 7000);
           return;
         }
 
         destroyPeer();
+        state.roomCode = code;
         els.btnConnectRoom.disabled = true;
         els.receiverConnectStatus.textContent = `Verbinde mit Raum ${code}...`;
         setConnectionPill('Verbinde...', 'warn');
 
-        const peer = new Peer({ debug: 1 });
+        const peer = new Peer(PEER_CONFIG);
         state.peer = peer;
 
-        peer.on('open', () => {
+        peer.on('open', (ownId) => {
+          state.ownPeerId = ownId;
           const targetId = PEER_PREFIX + code;
           const conn = peer.connect(targetId, { reliable: true });
           state.dataConn = conn;
 
-          // Timeout, falls Raumcode nicht existiert
-          const connectTimeout = setTimeout(() => {
-            if (!state.mediaCall) {
-              els.btnConnectRoom.disabled = false;
-              els.receiverConnectStatus.textContent = 'Keine Antwort vom Handy. Prüfe Raumcode & Hotspot.';
-              setConnectionPill('Zeitüberschreitung', 'err');
-              showToast('Raumcode nicht gefunden oder Handy nicht erreichbar.', 'error', 6000);
-            }
-          }, 12000);
+          // Player-Ansicht sofort öffnen, damit Diagnose sichtbar ist
+          preparePlayerShell(false);
+          setDiag('diagSignal', 'Verbinde...', 'warn');
+          setDiag('diagIce', 'Warte auf Call...', 'warn');
+          setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
+          setDiag('diagBuffer', '0 Chunks · —', '');
 
           conn.on('open', () => {
-            els.receiverConnectStatus.textContent = 'Verbunden! Warte auf Video- & Audio-Stream...';
+            els.btnConnectRoom.disabled = false;
+            setConnectionPill(`Verbunden (${code})`, 'ok');
+            setDiag('diagSignal', 'Verbunden', 'ok');
+            // Stream explizit vom Host anfordern
+            sendStreamRequest();
           });
 
           conn.on('close', () => {
-            clearTimeout(connectTimeout);
             if (state.mode === 'receiver') {
-              showToast('Verbindung zur Kamera wurde beendet.', 'warning');
               setConnectionPill('Getrennt', 'err');
+              setDiag('diagSignal', 'Getrennt', 'err');
+              showToast('Signal-Verbindung zum Handy getrennt.', 'warning');
             }
           });
 
+          conn.on('error', (err) => {
+            setDiag('diagSignal', 'Fehler', 'err');
+            showToast('Datenverbindung fehlgeschlagen: ' + (err.message || err), 'error');
+          });
+
+          // Host ruft uns per peer.call(viewerId, localStream) an
           peer.on('call', (call) => {
-            clearTimeout(connectTimeout);
+            if (state.mediaCall) {
+              try { state.mediaCall.close(); } catch (_) {}
+            }
             state.mediaCall = call;
-            call.answer(); // Empfänger sendet keinen eigenen Stream
+            call.answer(); // Ohne eigenen Stream antworten
+
+            // ICE-Status beobachten
+            const monitorIce = () => {
+              const pc = call.peerConnection;
+              if (!pc) return;
+              const updateIce = () => {
+                const st = pc.iceConnectionState || 'unknown';
+                const lvl = (st === 'connected' || st === 'completed') ? 'ok' : (st === 'failed' || st === 'disconnected' ? 'err' : 'warn');
+                setDiag('diagIce', st, lvl);
+              };
+              pc.addEventListener('iceconnectionstatechange', updateIce);
+              updateIce();
+            };
+            monitorIce();
+            setTimeout(monitorIce, 400);
 
             call.on('stream', (remoteStream) => {
-              els.btnConnectRoom.disabled = false;
-              setConnectionPill(`Verbunden (${code})`, 'ok');
-              openPlayerWithStream(remoteStream, false);
+              state.remoteStream = remoteStream;
+              attachStreamToBridge(remoteStream);
             });
 
             call.on('close', () => {
               if (state.mode === 'receiver') {
-                setConnectionPill('Stream beendet', 'err');
-                showToast('Der Video-Stream wurde beendet.', 'warning');
+                setDiag('diagIce', 'closed', 'warn');
+                showToast('Media-Stream wurde geschlossen.', 'warning');
               }
             });
 
             call.on('error', (err) => {
-              showToast('Stream-Fehler: ' + err.message, 'error');
+              setDiag('diagIce', 'error', 'err');
+              showToast('Media-Call Fehler: ' + err.message, 'error');
             });
           });
         });
@@ -1456,18 +1710,29 @@
           els.btnConnectRoom.disabled = false;
           let msg = 'Verbindungsfehler: ' + (err.message || err.type);
           if (err.type === 'peer-unavailable') {
-            msg = `Raumcode ${code} wurde nicht gefunden. Ist die Kamera auf dem Handy gestartet?`;
+            msg = `Raumcode ${code} nicht gefunden. Ist die Kamera auf dem Handy gestartet?`;
           }
           els.receiverConnectStatus.textContent = msg;
           setConnectionPill('Fehler', 'err');
+          setDiag('diagSignal', 'Fehler', 'err');
           showToast(msg, 'error', 6000);
         });
+      }
+
+      function sendStreamRequest() {
+        if (state.dataConn && state.dataConn.open && state.ownPeerId) {
+          state.dataConn.send({ type: 'request-stream', peerId: state.ownPeerId });
+          els.bufferTitle.textContent = 'Stream angefordert – warte auf 1. Bild...';
+        } else {
+          showToast('Keine aktive Signal-Verbindung zum Handy.', 'warning');
+        }
       }
 
       /* =========================================================
          MODUS 3: LOKAL TESTEN (1 GERÄT)
          ========================================================= */
       async function startLocalTestMode() {
+        unlockAudioAndMediaOnGesture();
         cleanupAll();
         state.mode = 'local';
         setConnectionPill('Lokal-Test', 'ok');
@@ -1477,7 +1742,10 @@
           const stream = await startCameraStream();
           els.localMiniPreview.srcObject = stream;
           updateResolutionLabels();
-          openPlayerWithStream(stream, true);
+          preparePlayerShell(true);
+          setDiag('diagSignal', 'Lokal (1 Gerät)', 'ok');
+          setDiag('diagIce', 'lokal', 'ok');
+          attachStreamToBridge(stream);
         } catch (err) {
           showToast(err.message, 'error', 7000);
           showView('home');
@@ -1485,41 +1753,22 @@
       }
 
       /* =========================================================
-         DELAY-ENGINE: MediaRecorder + MediaSource (SourceBuffer)
+         ANDROID-CHROME-FIX: CANVAS + WEBAUDIO BRIDGE
          ========================================================= */
-      function detectSupportedMimeType() {
-        if (typeof MediaRecorder === 'undefined' || typeof MediaSource === 'undefined') {
-          return null;
-        }
-        for (const mime of CODEC_PRIORITY) {
-          if (MediaRecorder.isTypeSupported(mime) && MediaSource.isTypeSupported(mime)) {
-            return mime;
-          }
-        }
-        return null;
-      }
-
-      function openPlayerWithStream(stream, isLocal) {
-        stopDelayEngine();
-
-        const mimeType = detectSupportedMimeType();
-        if (!mimeType) {
-          showToast('Dieser Browser unterstützt kein kompatibles WebM-Streaming (MediaRecorder + MediaSource). Bitte nutze Android Chrome.', 'error', 8000);
-          return;
-        }
-        state.selectedMimeType = mimeType;
-
-        // UI vorbereiten
+      function preparePlayerShell(isLocal) {
+        stopBridgeAndDelayEngine();
         showView('player');
         els.localCamBar.classList.toggle('hidden', !isLocal);
         els.btnDisconnectPlayer.classList.toggle('hidden', isLocal);
+        els.btnRequestAgain.classList.toggle('hidden', isLocal);
+
+        setLivePreviewMode(false);
         els.bufferOverlay.classList.remove('hidden');
         els.autoplayOverlay.classList.add('hidden');
-        els.bufferTitle.textContent = 'Puffere Stream...';
+        els.bufferTitle.textContent = 'Warte auf 1. Bild vom Handy...';
         els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
         els.bufferProgressFill.style.width = '0%';
 
-        // Video-Element zurücksetzen
         const video = els.delayVideo;
         video.pause();
         video.playbackRate = 1.0;
@@ -1530,6 +1779,124 @@
         video.volume = parseFloat(els.volumeSlider.value) || 1;
         updateSpeedButtons(1);
         updatePlayPauseButton();
+      }
+
+      function attachStreamToBridge(stream) {
+        stopBridgeAndDelayEngine();
+        state.remoteStream = stream;
+
+        // 1. Stream an echtes, gerendertes (nicht display:none) liveSink-Video hängen
+        const sink = els.liveSink;
+        sink.srcObject = stream;
+        sink.muted = true;
+        sink.play().catch(() => {});
+
+        els.bufferOverlay.classList.remove('hidden');
+        els.bufferTitle.textContent = 'Warte auf 1. dekodiertes Bild...';
+        setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
+
+        // 2. Warten bis liveSink.videoWidth > 0 && liveSink.videoHeight > 0
+        const checkFirstFrame = () => {
+          if (sink.videoWidth > 0 && sink.videoHeight > 0) {
+            clearInterval(state.waitFrameTimer);
+            state.waitFrameTimer = null;
+            const w = sink.videoWidth;
+            const h = sink.videoHeight;
+            setDiag('diagInput', `${w}×${h} aktiv`, 'ok');
+            startCanvasBridgeAndRecorder(stream, w, h, true);
+          }
+        };
+
+        sink.onloadedmetadata = checkFirstFrame;
+        sink.onplaying = checkFirstFrame;
+        state.waitFrameTimer = setInterval(checkFirstFrame, 200);
+        checkFirstFrame();
+      }
+
+      function selectMimeType(withAudio) {
+        if (typeof MediaRecorder === 'undefined' || typeof MediaSource === 'undefined') return null;
+        const list = withAudio ? MIME_WITH_AUDIO : MIME_VIDEO_ONLY;
+        for (const mime of list) {
+          if (MediaRecorder.isTypeSupported(mime) && MediaSource.isTypeSupported(mime)) {
+            return mime;
+          }
+        }
+        return null;
+      }
+
+      function startCanvasBridgeAndRecorder(sourceStream, srcWidth, srcHeight, includeAudio) {
+        stopRecorderAndMediaSourceOnly();
+
+        // Feste, geradzahlige Zielauflösung (max. 854px Breite)
+        const scale = Math.min(1, MAX_BRIDGE_WIDTH / srcWidth);
+        const targetW = Math.max(2, Math.floor((srcWidth * scale) / 2) * 2);
+        const targetH = Math.max(2, Math.floor((srcHeight * scale) / 2) * 2);
+
+        const canvas = els.bridgeCanvas;
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        // Zeichenschleife per requestAnimationFrame (~25 fps)
+        if (state.bridgeRafId) cancelAnimationFrame(state.bridgeRafId);
+        state.lastDrawTs = 0;
+        const drawLoop = (ts) => {
+          state.bridgeRafId = requestAnimationFrame(drawLoop);
+          if (ts - state.lastDrawTs < FRAME_INTERVAL_MS) return;
+          state.lastDrawTs = ts;
+          if (els.liveSink.readyState >= 2) {
+            ctx.drawImage(els.liveSink, 0, 0, targetW, targetH);
+          }
+        };
+        state.bridgeRafId = requestAnimationFrame(drawLoop);
+
+        // 100% lokaler, konstanter Videostream vom Canvas
+        const canvasStream = canvas.captureStream(TARGET_FPS);
+        state.canvasStream = canvasStream;
+        const recordTracks = [...canvasStream.getVideoTracks()];
+
+        // Audio-Spur sauber über AudioContext -> MediaStreamDestination routen
+        let audioRouted = false;
+        if (includeAudio && sourceStream.getAudioTracks().length > 0) {
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              if (!state.audioCtx) state.audioCtx = new AudioCtx();
+              if (state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume().catch(() => {});
+              }
+              if (state.audioSourceNode) {
+                try { state.audioSourceNode.disconnect(); } catch (_) {}
+              }
+              const audioOnlyStream = new MediaStream(sourceStream.getAudioTracks());
+              state.audioSourceNode = state.audioCtx.createMediaStreamSource(audioOnlyStream);
+              state.audioDestNode = state.audioCtx.createMediaStreamDestination();
+              state.audioSourceNode.connect(state.audioDestNode);
+
+              const destAudioTrack = state.audioDestNode.stream.getAudioTracks()[0];
+              if (destAudioTrack) {
+                recordTracks.push(destAudioTrack);
+                audioRouted = true;
+              }
+            }
+          } catch (_) {
+            audioRouted = false;
+          }
+        }
+
+        const recordStream = new MediaStream(recordTracks);
+        const mimeType = selectMimeType(audioRouted) || selectMimeType(false);
+        if (!mimeType) {
+          showToast('Kein kompatibler WebM-Codec in diesem Browser verfügbar.', 'error', 7000);
+          setDiag('diagBuffer', 'Codec-Fehler', 'err');
+          return;
+        }
+
+        state.selectedMimeType = mimeType;
+        state.bridgeModeLabel = audioRouted ? 'Canvas+Audio' : 'Canvas (ohne Ton)';
+        state.chunksReceived = 0;
+        els.bufferTitle.textContent = 'Puffere Stream...';
+        setDiag('diagBuffer', `0 Chunks · ${mimeType} · ${state.bridgeModeLabel}`, 'warn');
 
         // MediaSource initialisieren
         const ms = new MediaSource();
@@ -1539,8 +1906,9 @@
         state.isTrimming = false;
         state.hasStartedPlayback = false;
 
+        if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
         state.objectUrl = URL.createObjectURL(ms);
-        video.src = state.objectUrl;
+        els.delayVideo.src = state.objectUrl;
 
         ms.addEventListener('sourceopen', () => {
           try {
@@ -1559,22 +1927,34 @@
               state.isTrimming = false;
             });
 
-            startMediaRecorder(stream, mimeType);
+            startMediaRecorder(recordStream, mimeType);
             processChunkQueue();
           } catch (err) {
-            showToast('Puffer konnte nicht initialisiert werden: ' + err.message, 'error', 7000);
+            showToast('SourceBuffer-Fehler: ' + err.message, 'error', 6000);
           }
         }, { once: true });
 
-        // Regelmäßiges UI- & Puffer-Update (alle 200ms)
-        state.uiInterval = setInterval(updatePlayerUiAndBuffer, 200);
+        // Watchdog: Wenn nach 3,5 Sek. trotz Bild 0 Chunks kommen -> Fallback ohne Audio
+        if (state.watchdogTimer) clearTimeout(state.watchdogTimer);
+        if (audioRouted) {
+          state.watchdogTimer = setTimeout(() => {
+            if (state.chunksReceived === 0 && els.liveSink.videoWidth > 0 && state.remoteStream) {
+              showToast('Audio-Puffer hängt – schalte automatisch auf Video-Only-Fallback um.', 'warning', 5000);
+              startCanvasBridgeAndRecorder(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, false);
+            }
+          }, 3500);
+        }
+
+        if (!state.uiInterval) {
+          state.uiInterval = setInterval(updatePlayerUiAndBuffer, 200);
+        }
       }
 
-      function startMediaRecorder(stream, mimeType) {
+      function startMediaRecorder(recordStream, mimeType) {
         try {
-          const recorder = new MediaRecorder(stream, {
+          const recorder = new MediaRecorder(recordStream, {
             mimeType,
-            videoBitsPerSecond: 2_500_000,
+            videoBitsPerSecond: 2_000_000,
             audioBitsPerSecond: 96_000
           });
           state.mediaRecorder = recorder;
@@ -1582,20 +1962,25 @@
           recorder.ondataavailable = async (event) => {
             if (!event.data || event.data.size === 0) return;
             try {
-              const buffer = await event.data.arrayBuffer();
-              state.chunkQueue.push(buffer);
+              const buf = await event.data.arrayBuffer();
+              state.chunksReceived += 1;
+              state.chunkQueue.push(buf);
+              setDiag(
+                'diagBuffer',
+                `${state.chunksReceived} Chunks · ${state.selectedMimeType} · ${state.bridgeModeLabel}`,
+                'ok'
+              );
               processChunkQueue();
             } catch (_) {}
           };
 
           recorder.onerror = () => {
-            showToast('Aufnahmefehler im Puffer.', 'error');
+            setDiag('diagBuffer', 'Recorder-Fehler', 'err');
           };
 
-          // 500ms-Timeslice für flüssige Pufferung von Video & Ton
           recorder.start(500);
         } catch (err) {
-          showToast('MediaRecorder konnte nicht gestartet werden: ' + err.message, 'error', 7000);
+          showToast('MediaRecorder-Fehler: ' + err.message, 'error', 6000);
         }
       }
 
@@ -1613,14 +1998,12 @@
         } catch (err) {
           state.isAppending = false;
           if (err.name === 'QuotaExceededError') {
-            // Chunk zurück in die Queue und Speicher aggressiv freigeben
             state.chunkQueue.unshift(nextChunk);
             forceTrimBuffer();
           }
         }
       }
 
-      /* Automatisches Ringpuffer-Trimming: behält mind. 90s bzw. Delay + 60s */
       function trimBufferIfNeeded() {
         const sb = state.sourceBuffer;
         const video = els.delayVideo;
@@ -1629,11 +2012,10 @@
 
         const start = sb.buffered.start(0);
         const end = sb.buffered.end(sb.buffered.length - 1);
-        const keepSeconds = Math.max(90, state.delaySeconds + 60);
+        const maxKeep = Math.max(MAX_BUFFER_SECONDS, state.delaySeconds + 30);
 
-        if (end - start > keepSeconds + 5) {
-          // Niemals über currentTime hinaus löschen (2 Sek. Sicherheitsabstand)
-          const safeRemoveEnd = Math.min(end - keepSeconds, Math.max(start, video.currentTime - 2));
+        if (end - start > maxKeep) {
+          const safeRemoveEnd = Math.min(end - maxKeep + 10, Math.max(start, video.currentTime - 2));
           if (safeRemoveEnd > start + 1) {
             try {
               state.isTrimming = true;
@@ -1676,7 +2058,6 @@
         const video = els.delayVideo;
         const { start, end, duration } = getBufferRange();
 
-        // 1. Start-Pufferung prüfen
         if (!state.hasStartedPlayback) {
           const pct = Math.min(100, (duration / state.delaySeconds) * 100);
           els.bufferSubtitle.textContent = `${duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
@@ -1685,20 +2066,18 @@
           if (duration >= state.delaySeconds) {
             state.hasStartedPlayback = true;
             els.bufferOverlay.classList.add('hidden');
-            // Direkt auf den gewünschten Zeitversatz springen
             video.currentTime = Math.max(start, end - state.delaySeconds);
             attemptVideoPlay();
           }
           return;
         }
 
-        // 2. Zeitleiste & HUD aktualisieren
         if (duration > 0) {
           const offsetFromLive = Math.max(0, end - video.currentTime);
           els.hudOffset.textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
           els.timelineOffset.textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
           els.timelineStart.textContent = `Puffer: ${Math.round(duration)} Sek.`;
-          els.timelineStatus.textContent = video.paused ? 'Pausiert (Aufnahme läuft weiter)' : 'Wiedergabe läuft';
+          els.timelineStatus.textContent = video.paused ? 'Pausiert (Puffer läuft weiter)' : 'Wiedergabe läuft';
 
           if (!state.isScrubbing) {
             els.timelineSlider.min = start.toFixed(2);
@@ -1710,59 +2089,33 @@
 
       function attemptVideoPlay() {
         const video = els.delayVideo;
-        const playPromise = video.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
-              els.autoplayOverlay.classList.add('hidden');
-              updatePlayPauseButton();
-            })
-            .catch(() => {
-              // Browser hat Autoplay mit Ton blockiert -> Freigabe-Overlay zeigen
-              els.autoplayOverlay.classList.remove('hidden');
-              updatePlayPauseButton();
-            });
-        }
-      }
-
-      function stopDelayEngine() {
-        if (state.uiInterval) {
-          clearInterval(state.uiInterval);
-          state.uiInterval = null;
-        }
-        if (state.mediaRecorder) {
-          try {
-            if (state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
-          } catch (_) {}
-          state.mediaRecorder = null;
-        }
-        if (state.mediaSource) {
-          try {
-            if (state.mediaSource.readyState === 'open') state.mediaSource.endOfStream();
-          } catch (_) {}
-          state.mediaSource = null;
-        }
-        state.sourceBuffer = null;
-        state.chunkQueue = [];
-        state.isAppending = false;
-        state.isTrimming = false;
-        state.hasStartedPlayback = false;
-
-        els.delayVideo.pause();
-        els.delayVideo.removeAttribute('src');
-        els.delayVideo.load();
-        if (state.objectUrl) {
-          URL.revokeObjectURL(state.objectUrl);
-          state.objectUrl = null;
+        const p = video.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            els.autoplayOverlay.classList.add('hidden');
+            updatePlayPauseButton();
+          }).catch(() => {
+            // Autoplay mit Ton blockiert -> klaren Button zeigen
+            els.autoplayOverlay.classList.remove('hidden');
+            updatePlayPauseButton();
+          });
         }
       }
 
       /* =========================================================
-         PLAYER-STEUERUNG (PAUSE, ZEITLUPE, SPRÜNGE, DELAY)
+         LIVE-VORSCHAU TOGGLE & PLAYER-STEUERUNG
          ========================================================= */
+      function setLivePreviewMode(visible) {
+        state.livePreviewVisible = visible;
+        els.liveSink.classList.toggle('sink-visible', visible);
+        els.liveSink.classList.toggle('sink-hidden', !visible);
+        els.hudLiveBadge.classList.toggle('hidden', !visible);
+        els.btnToggleLive.classList.toggle('btn-active', visible);
+        els.btnToggleLive.textContent = visible ? '👁 Zurück zum Delay' : '👁 Live-Vorschau';
+      }
+
       function updatePlayPauseButton() {
-        const paused = els.delayVideo.paused;
-        els.btnPlayPause.textContent = paused ? '▶ Weiter' : '⏸ Pause';
+        els.btnPlayPause.textContent = els.delayVideo.paused ? '▶ Weiter' : '⏸ Pause';
       }
 
       function updateSpeedButtons(rate) {
@@ -1788,8 +2141,7 @@
         const video = els.delayVideo;
         const { start, end } = getBufferRange();
         if (end <= start) return;
-        const target = Math.min(end - 0.3, Math.max(start + 0.1, video.currentTime + deltaSec));
-        video.currentTime = target;
+        video.currentTime = Math.min(end - 0.3, Math.max(start + 0.1, video.currentTime + deltaSec));
       }
 
       function jumpToConfiguredDelay() {
@@ -1803,13 +2155,70 @@
       }
 
       /* =========================================================
-         AUFRÄUMEN (PEER, STREAM, ENGINE)
+         AUFRÄUMEN
          ========================================================= */
-      function destroyPeer() {
-        for (const call of state.activeCalls.values()) {
-          try { call.close(); } catch (_) {}
+      function stopRecorderAndMediaSourceOnly() {
+        if (state.watchdogTimer) {
+          clearTimeout(state.watchdogTimer);
+          state.watchdogTimer = null;
         }
-        state.activeCalls.clear();
+        if (state.mediaRecorder) {
+          try { if (state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop(); } catch (_) {}
+          state.mediaRecorder = null;
+        }
+        if (state.mediaSource) {
+          try { if (state.mediaSource.readyState === 'open') state.mediaSource.endOfStream(); } catch (_) {}
+          state.mediaSource = null;
+        }
+        state.sourceBuffer = null;
+        state.chunkQueue = [];
+        state.isAppending = false;
+        state.isTrimming = false;
+        state.hasStartedPlayback = false;
+      }
+
+      function stopBridgeAndDelayEngine() {
+        if (state.waitFrameTimer) {
+          clearInterval(state.waitFrameTimer);
+          state.waitFrameTimer = null;
+        }
+        if (state.uiInterval) {
+          clearInterval(state.uiInterval);
+          state.uiInterval = null;
+        }
+        if (state.bridgeRafId) {
+          cancelAnimationFrame(state.bridgeRafId);
+          state.bridgeRafId = null;
+        }
+        stopRecorderAndMediaSourceOnly();
+
+        if (state.canvasStream) {
+          state.canvasStream.getTracks().forEach(t => t.stop());
+          state.canvasStream = null;
+        }
+        if (state.audioSourceNode) {
+          try { state.audioSourceNode.disconnect(); } catch (_) {}
+          state.audioSourceNode = null;
+        }
+        state.audioDestNode = null;
+
+        els.delayVideo.pause();
+        els.delayVideo.removeAttribute('src');
+        els.delayVideo.load();
+        if (state.objectUrl) {
+          URL.revokeObjectURL(state.objectUrl);
+          state.objectUrl = null;
+        }
+        els.liveSink.srcObject = null;
+      }
+
+      function destroyPeer() {
+        for (const entry of state.senderViewers.values()) {
+          try { if (entry.call) entry.call.close(); } catch (_) {}
+          try { if (entry.conn) entry.conn.close(); } catch (_) {}
+        }
+        state.senderViewers.clear();
+
         if (state.mediaCall) {
           try { state.mediaCall.close(); } catch (_) {}
           state.mediaCall = null;
@@ -1822,10 +2231,11 @@
           try { state.peer.destroy(); } catch (_) {}
           state.peer = null;
         }
+        state.ownPeerId = null;
       }
 
       function cleanupAll() {
-        stopDelayEngine();
+        stopBridgeAndDelayEngine();
         destroyPeer();
         stopCameraStream();
         releaseWakeLock();
@@ -1833,32 +2243,29 @@
       }
 
       /* =========================================================
-         EVENT-LISTENER VERKNÜPFEN
+         EVENT-LISTENER
          ========================================================= */
-      // Startseite
       els.cardSender.addEventListener('click', startSenderMode);
       els.cardReceiver.addEventListener('click', startReceiverConnectView);
       els.cardLocal.addEventListener('click', startLocalTestMode);
 
       els.btnHome.addEventListener('click', () => {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         cleanupAll();
         state.mode = 'home';
         showView('home');
       });
 
-      // Sender-Steuerung
+      // Kamera-Steuerung (Sender & Lokal)
       async function handleCameraChange() {
         try {
           const stream = await startCameraStream();
           if (state.mode === 'sender') {
             els.senderPreview.srcObject = stream;
-            await replaceCameraTracksInCalls(stream);
+            await replaceCameraTracksInViewers(stream);
           } else if (state.mode === 'local') {
             els.localMiniPreview.srcObject = stream;
-            openPlayerWithStream(stream, true);
+            attachStreamToBridge(stream);
           }
           updateResolutionLabels();
         } catch (err) {
@@ -1870,7 +2277,6 @@
         state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
         handleCameraChange();
       });
-
       els.btnLocalFlip.addEventListener('click', () => {
         state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
         handleCameraChange();
@@ -1880,7 +2286,6 @@
         state.micMuted = !state.micMuted;
         applyMicMuteState();
       });
-
       els.btnLocalMuteMic.addEventListener('click', () => {
         state.micMuted = !state.micMuted;
         applyMicMuteState();
@@ -1890,7 +2295,6 @@
         state.resolution = state.resolution === '720p' ? '480p' : '720p';
         handleCameraChange();
       });
-
       els.btnLocalRes.addEventListener('click', () => {
         state.resolution = state.resolution === '720p' ? '480p' : '720p';
         handleCameraChange();
@@ -1898,7 +2302,7 @@
 
       els.btnSenderNewCode.addEventListener('click', () => {
         initSenderPeer();
-        showToast('Neuer Raumcode wurde erzeugt.', 'info');
+        showToast('Neuer Raumcode erzeugt.', 'info');
       });
 
       // Empfänger-Login
@@ -1912,8 +2316,19 @@
         startReceiverConnectView();
       });
 
+      els.btnRequestAgain.addEventListener('click', () => {
+        unlockAudioAndMediaOnGesture();
+        sendStreamRequest();
+        showToast('Stream erneut beim Handy angefordert.', 'info', 2500);
+      });
+
+      els.btnToggleLive.addEventListener('click', () => {
+        setLivePreviewMode(!state.livePreviewVisible);
+      });
+
       // Player-Steuerung
       els.btnUnlockAutoplay.addEventListener('click', () => {
+        unlockAudioAndMediaOnGesture();
         els.delayVideo.muted = false;
         attemptVideoPlay();
       });
@@ -1943,18 +2358,14 @@
         });
       });
 
-      // Zeitleiste (Scrubbing)
       els.timelineSlider.addEventListener('pointerdown', () => { state.isScrubbing = true; });
       els.timelineSlider.addEventListener('pointerup', () => { state.isScrubbing = false; });
       els.timelineSlider.addEventListener('change', () => { state.isScrubbing = false; });
       els.timelineSlider.addEventListener('input', () => {
         const val = parseFloat(els.timelineSlider.value);
-        if (!Number.isNaN(val)) {
-          els.delayVideo.currentTime = val;
-        }
+        if (!Number.isNaN(val)) els.delayVideo.currentTime = val;
       });
 
-      // Ton & Lautstärke
       els.btnPlayerMute.addEventListener('click', () => {
         els.delayVideo.muted = !els.delayVideo.muted;
         els.btnPlayerMute.textContent = els.delayVideo.muted ? '🔇' : '🔊';
@@ -1967,7 +2378,6 @@
         els.btnPlayerMute.textContent = vol === 0 ? '🔇' : '🔊';
       });
 
-      // Vollbildmodus (inkl. Analyse-Buttons)
       els.btnFullscreen.addEventListener('click', async () => {
         try {
           if (!document.fullscreenElement) {
@@ -1984,7 +2394,6 @@
         els.btnFullscreen.textContent = document.fullscreenElement ? '⛶ Verlassen' : '⛶ Vollbild';
       });
 
-      // Zeitversatz-Regler & Schnellwahl
       els.delaySlider.addEventListener('input', () => {
         setDelaySeconds(parseInt(els.delaySlider.value, 10));
       });
@@ -1996,13 +2405,11 @@
       });
 
       /* =========================================================
-         INITIALISIERUNG BEIM LADEN
+         INITIALISIERUNG
          ========================================================= */
       window.addEventListener('load', () => {
         const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (!isSecure) {
-          els.httpsWarning.classList.remove('hidden');
-        }
+        if (!isSecure) els.httpsWarning.classList.remove('hidden');
         setDelaySeconds(10);
         showView('home');
       });
