@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1120" />
-  <title>DelayCam – Zeitversetzte Video- &amp; Audio-Analyse</title>
+  <title>DelayCam v4.1 – Zeitversetzte Video-Analyse</title>
   <!-- PeerJS 1.5.4 für WebRTC Signaling -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -13,19 +13,19 @@
        ========================================================= */
     :root {
       --bg-app: #0b1120;
-      --bg-surface: #111827;
+      --bg-surface: #0f172a;
       --bg-card: #1e293b;
       --bg-card-hover: #273549;
-      --border: #2c3c55;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --accent: #38bdf8;
+      --accent: #06b6d4;
       --accent-2: #22d3ee;
       --accent-dark: #062129;
       --emerald: #10b981;
       --emerald-dark: #022c22;
       --amber: #f59e0b;
-      --amber-dark: #291802;
       --danger: #ef4444;
       --radius-lg: 18px;
       --radius-md: 12px;
@@ -68,20 +68,21 @@
     }
 
     /* =========================================================
-       KOPFZEILE & STATUS-PILLS
+       KOPFZEILE, VERSIONS-BADGE & STATUS-PILLS
        ========================================================= */
     .app-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      background: rgba(17, 24, 39, 0.88);
+      padding: 10px 16px;
+      background: rgba(15, 23, 42, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 50;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -103,7 +104,23 @@
       font-weight: 900;
       font-size: 0.95rem;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(34, 211, 238, 0.25);
+      box-shadow: 0 4px 12px rgba(34, 211, 238, 0.28);
+    }
+
+    /* Deutliches, kontrastreiches Versions-Badge direkt neben DelayCam */
+    .version-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent-2);
+      background: rgba(6, 182, 212, 0.16);
+      border: 1.5px solid var(--accent-2);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.2);
+      line-height: 1.2;
     }
 
     .header-actions {
@@ -125,7 +142,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      white-space: nowrap;
+      max-width: 100%;
     }
 
     .pill .dot {
@@ -133,26 +150,27 @@
       height: 8px;
       border-radius: 50%;
       background: var(--text-muted);
+      flex-shrink: 0;
     }
 
     .pill.ok {
       color: #a7f3d0;
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.48);
+      background: rgba(16, 185, 129, 0.15);
     }
     .pill.ok .dot { background: var(--emerald); }
 
     .pill.warn {
       color: #fde68a;
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.48);
+      background: rgba(245, 158, 11, 0.15);
     }
     .pill.warn .dot { background: var(--amber); }
 
     .pill.err {
       color: #fecaca;
-      border-color: rgba(239, 68, 68, 0.5);
-      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.18);
     }
     .pill.err .dot { background: var(--danger); }
 
@@ -175,8 +193,8 @@
     .toast {
       pointer-events: auto;
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--accent-2);
       color: var(--text-main);
       padding: 12px 14px;
       border-radius: var(--radius-md);
@@ -216,7 +234,7 @@
     }
 
     .panel {
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(15, 23, 42, 0.86);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -235,7 +253,7 @@
       font-size: 0.9rem;
       font-weight: 700;
       background: var(--bg-card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       color: var(--text-main);
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
     }
@@ -246,7 +264,7 @@
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      border-color: var(--accent);
+      border-color: var(--accent-2);
       color: var(--accent-dark);
     }
     .btn-primary:hover { filter: brightness(1.08); }
@@ -266,7 +284,7 @@
 
     .btn-seek {
       background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.4);
+      border-color: rgba(245, 158, 11, 0.42);
       color: #fde68a;
     }
     .btn-seek:hover { background: rgba(245, 158, 11, 0.24); }
@@ -296,14 +314,14 @@
       padding: 8px 12px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       color: var(--text-main);
       font-size: 0.9rem;
       font-weight: 600;
       outline: none;
       width: 100%;
     }
-    .select-input:focus { border-color: var(--accent); }
+    .select-input:focus { border-color: var(--accent-2); }
 
     .field-group {
       display: flex;
@@ -364,14 +382,14 @@
       gap: 12px;
       padding: 22px;
       border-radius: var(--radius-lg);
-      background: rgba(17, 24, 39, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .mode-card:hover, .mode-card:focus-visible {
-      border-color: var(--accent);
+      border-color: var(--accent-2);
       background: var(--bg-card);
       transform: translateY(-2px);
       outline: none;
@@ -386,8 +404,8 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
+      background: rgba(6, 182, 212, 0.16);
+      color: var(--accent-2);
     }
 
     .mode-card h2 {
@@ -420,6 +438,13 @@
       border-radius: var(--radius-lg);
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .home-footer-version {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
     }
 
     /* =========================================================
@@ -460,7 +485,7 @@
       padding: 16px 14px;
       border-radius: var(--radius-md);
       background: var(--bg-app);
-      border: 2px dashed var(--accent);
+      border: 2px dashed var(--accent-2);
       margin-bottom: 14px;
     }
 
@@ -472,12 +497,20 @@
       font-weight: 700;
     }
 
+    .room-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 4px 0;
+      flex-wrap: wrap;
+    }
+
     .room-code-value {
       font-size: clamp(2.4rem, 8vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 0.18em;
       color: var(--accent-2);
-      margin: 4px 0;
       font-variant-numeric: tabular-nums;
     }
 
@@ -486,7 +519,7 @@
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .settings-grid-2 {
@@ -498,7 +531,7 @@
 
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
     }
 
@@ -506,7 +539,7 @@
        EMPFÄNGER-LOGIN (TABLET)
        ========================================================= */
     .connect-card {
-      max-width: 520px;
+      max-width: 540px;
       margin: 12px auto;
       text-align: center;
     }
@@ -528,12 +561,43 @@
       letter-spacing: 0.2em;
       border-radius: var(--radius-md);
       background: var(--bg-app);
-      border: 2px solid var(--border);
+      border: 2px solid var(--border-strong);
       color: var(--text-main);
       outline: none;
     }
 
-    .code-input:focus { border-color: var(--accent); }
+    .code-input:focus { border-color: var(--accent-2); }
+
+    /* =========================================================
+       SIGNAL-FEHLER-BANNER (IM PLAYER)
+       ========================================================= */
+    .signal-error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+      font-size: 0.9rem;
+    }
+
+    .version-mismatch-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 0.88rem;
+    }
 
     /* =========================================================
        DELAY-PLAYER & ANALYSE-STEUERUNG
@@ -542,7 +606,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(15, 23, 42, 0.9);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 12px;
@@ -586,14 +650,14 @@
       background: #000;
     }
 
-    /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix) */
+    /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix: 2px x 2px, opacity 0.001, NICHT display:none) */
     #liveSink.sink-hidden {
       position: fixed;
       bottom: 0;
       right: 0;
-      width: 1px;
-      height: 1px;
-      opacity: 0.01;
+      width: 2px;
+      height: 2px;
+      opacity: 0.001;
       pointer-events: none;
       z-index: -1;
     }
@@ -624,7 +688,7 @@
     }
 
     .hud-tag {
-      background: rgba(11, 17, 32, 0.84);
+      background: rgba(11, 17, 32, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 5px 10px;
@@ -636,13 +700,13 @@
     }
 
     .hud-tag.accent {
-      border-color: var(--accent);
+      border-color: var(--accent-2);
       color: var(--accent-2);
     }
 
     .hud-tag.live-badge {
       border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.88);
+      background: rgba(239, 68, 68, 0.9);
       color: #fff;
     }
 
@@ -675,7 +739,7 @@
       border-radius: 999px;
       background: var(--bg-card);
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
     }
 
     .progress-fill {
@@ -719,7 +783,7 @@
       height: 10px;
       border-radius: 999px;
       background: var(--bg-app);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       outline: none;
     }
 
@@ -760,7 +824,7 @@
       align-items: center;
       gap: 8px;
       background: var(--bg-card);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 4px 10px;
       min-height: 44px;
@@ -791,13 +855,13 @@
       font-weight: 700;
     }
 
-    /* Diagnose-Zeile */
+    /* Diagnose-Kacheln (5 Kacheln, mehrzeilig lesbar) */
     .diag-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 8px;
       padding: 10px;
-      background: #090f1d;
+      background: #080d1a;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       font-size: 0.8rem;
@@ -806,11 +870,11 @@
     .diag-item {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      padding: 6px 8px;
+      gap: 3px;
+      padding: 8px 10px;
       background: var(--bg-surface);
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(44, 60, 85, 0.75);
+      border: 1px solid var(--border);
     }
 
     .diag-label {
@@ -825,7 +889,9 @@
       color: var(--text-main);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      white-space: normal;
       word-break: break-word;
+      line-height: 1.3;
     }
 
     .diag-val.ok { color: var(--emerald); }
@@ -882,7 +948,7 @@
       max-height: 94vh;
       overflow-y: auto;
       background: var(--bg-surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -918,7 +984,7 @@
     }
 
     .clip-card:hover {
-      border-color: var(--accent);
+      border-color: var(--accent-2);
       background: var(--bg-card-hover);
       transform: translateY(-1px);
     }
@@ -965,7 +1031,7 @@
 
     .clip-player-panel {
       background: var(--bg-app);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
       padding: 12px;
       display: flex;
@@ -1008,7 +1074,7 @@
 
     .rename-input {
       background: var(--bg-surface);
-      border: 1px solid var(--accent);
+      border: 1px solid var(--accent-2);
       border-radius: var(--radius-sm);
       padding: 6px 10px;
       font-size: 0.95rem;
@@ -1022,23 +1088,24 @@
 <body>
 
   <!-- =========================================================
-       KOPFZEILE
+       KOPFZEILE (IMMER SICHTBAR MIT VERSIONS-BADGE v4.1)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
+      <span id="app-version-badge" class="version-badge">v4.1</span>
     </div>
     <div class="header-actions">
-      <span id="wakelock-pill" class="pill hidden">
+      <span id="mode-pill" class="pill hidden">
         <span class="dot"></span>
-        <span id="wakelock-text">Bildschirm aktiv</span>
+        <span id="mode-pill-text">Bildschirm aktiv</span>
       </span>
       <span id="connection-pill" class="pill hidden">
         <span class="dot"></span>
         <span id="connection-text">Bereit</span>
       </span>
-      <button id="btn-header-clips" class="btn btn-sm" type="button">📁 Clips (<span id="header-clips-count">0</span>)</button>
+      <button id="btn-header-clips" class="btn btn-sm" type="button">📁 Clips ( <span id="header-clips-count">0</span> )</button>
       <button id="btn-home" class="btn btn-sm hidden" type="button">← Startseite</button>
     </div>
   </header>
@@ -1058,7 +1125,6 @@
       <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Zeitlupe und Clip-Speicher auf dem Tablet.</p>
     </section>
 
-    <!-- HTTPS-Warnung: standardmäßig versteckt, nur per JS bei unsicherem Kontext eingeblendet -->
     <div id="https-warning" class="https-warning hidden">
       <strong>Hinweis zu HTTPS:</strong> Diese Seite wird nicht über <code>https://</code> (oder <code>localhost</code>) geladen. Android Chrome blockiert Kamera &amp; Mikrofon ohne sichere Verbindung.
     </div>
@@ -1066,14 +1132,14 @@
     <section class="mode-grid">
       <button id="card-sender" class="mode-card" type="button">
         <span class="mode-badge">📱 Handy / Sender</span>
-        <h2>Kamera (Handy / Sender)</h2>
+        <h2>Als Kamera starten (Handy)</h2>
         <p>Startet Kamera &amp; Mikrofon (360p bis 4K, 15 bis 120 fps) und sendet per 4-stelligem Raumcode über WLAN oder Hotspot ans Tablet.</p>
         <span class="mode-cta">Kamera-Modus öffnen →</span>
       </button>
 
       <button id="card-receiver" class="mode-card" type="button">
         <span class="mode-badge">📺 Tablet / Empfänger</span>
-        <h2>Bildschirm (Tablet / Empfänger)</h2>
+        <h2>Als Bildschirm starten (Tablet)</h2>
         <p>Verbindet sich per Raumcode mit dem Handy, puffert Bild &amp; Ton stabil und bietet Pause, Stop, Zeitlupe und Rolling-Clip-Speicher.</p>
         <span class="mode-cta">Monitor-Modus öffnen →</span>
       </button>
@@ -1093,8 +1159,12 @@
           Gespeicherte Videos jederzeit auch ohne aktive Kamera-Verbindung ansehen, in Zeitlupe analysieren oder herunterladen.
         </div>
       </div>
-      <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips öffnen →</button>
+      <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
+
+    <div class="home-footer-version">
+      DelayCam <strong style="color: var(--accent-2);">v4.1</strong> · WebRTC Peer-to-Peer (PeerJS) · Optimiert für Android Chrome
+    </div>
   </main>
 
   <!-- =========================================================
@@ -1115,15 +1185,22 @@
       <div class="panel">
         <div class="room-code-box">
           <div class="room-code-label">Raumcode fürs Tablet</div>
-          <div id="sender-room-code" class="room-code-value">----</div>
-          <div id="sender-status-text" style="color: var(--text-muted); font-size: 0.92rem;">
-            Initialisiere Verbindung...
+          <div class="room-code-row">
+            <div id="sender-room-code" class="room-code-value">----</div>
+            <button id="btn-copy-code" class="btn btn-sm" type="button" title="Code kopieren">📋 Kopieren</button>
           </div>
           <div class="sender-stats">
+            <span id="sender-signal-pill" class="pill warn">
+              <span class="dot"></span>
+              <span id="sender-signal-text">Initialisiere...</span>
+            </span>
             <span id="sender-viewers-pill" class="pill">
               <span class="dot"></span>
               <span id="sender-viewers-text">0 Bildschirme verbunden</span>
             </span>
+          </div>
+          <div style="margin-top: 10px;">
+            <button id="btn-sender-reconnect" class="btn btn-sm btn-warn" type="button">↻ Neu verbinden</button>
           </div>
         </div>
 
@@ -1134,10 +1211,10 @@
             <select id="sender-res-select" class="select-input">
               <option value="360p">360p (640×360)</option>
               <option value="480p">480p (854×480)</option>
-              <option value="720p" selected>720p (1280×720)</option>
-              <option value="1080p">1080p (1920×1080)</option>
-              <option value="1440p">1440p (2560×1440)</option>
-              <option value="2160p">4K (3840×2160)</option>
+              <option value="720p" selected>720p HD (1280×720)</option>
+              <option value="1080p">1080p Full HD (1920×1080)</option>
+              <option value="1440p">1440p QHD (2560×1440)</option>
+              <option value="2160p">2160p 4K (3840×2160)</option>
             </select>
           </div>
           <div class="field-group">
@@ -1160,7 +1237,7 @@
         </div>
 
         <p style="margin: 12px 0 0; font-size: 0.82rem; color: var(--text-muted);">
-          Änderungen an Auflösung, FPS oder Kamera werden live ohne Verbindungsabbruch ans Tablet übertragen.
+          Tipp: Achte darauf, dass Handy und Tablet beide <strong>v4.1</strong> anzeigen. Änderungen an Kamera, Auflösung, FPS oder Ton werden live übertragen.
         </p>
       </div>
     </div>
@@ -1189,7 +1266,20 @@
           Verbinden
         </button>
       </div>
-      <div id="receiver-connect-status" style="color: var(--text-muted); font-size: 0.9rem; min-height: 24px;"></div>
+
+      <!-- Zeitversatz-Vorauswahl -->
+      <div style="margin: 14px 0 10px;">
+        <div class="field-label" style="margin-bottom: 8px;">Zeitversatz-Vorauswahl</div>
+        <div class="control-group" style="justify-content: center;">
+          <button class="btn btn-sm pre-delay-btn" data-delay="3" type="button">3s</button>
+          <button class="btn btn-sm pre-delay-btn" data-delay="5" type="button">5s</button>
+          <button class="btn btn-sm pre-delay-btn btn-active" data-delay="10" type="button">10s</button>
+          <button class="btn btn-sm pre-delay-btn" data-delay="15" type="button">15s</button>
+          <button class="btn btn-sm pre-delay-btn" data-delay="30" type="button">30s</button>
+        </div>
+      </div>
+
+      <div id="receiver-connect-status" style="color: var(--text-muted); font-size: 0.9rem; min-height: 24px; margin-top: 8px;"></div>
     </div>
   </section>
 
@@ -1230,6 +1320,17 @@
 
     <!-- Haupt-Player -->
     <div id="player-shell" class="player-shell">
+      <!-- Hinweisbanner bei Versionsunterschied -->
+      <div id="version-mismatch-banner" class="version-mismatch-banner hidden">
+        <span id="version-mismatch-text">Hinweis: Handy hat eine andere Version – bitte Seite auf beiden Geräten neu laden.</span>
+      </div>
+
+      <!-- Fehlerbanner mit direktem Reconnect-Button -->
+      <div id="signal-error-banner" class="signal-error-banner hidden">
+        <span id="signal-error-banner-text">Verbindungsfehler</span>
+        <button id="btn-banner-reconnect" class="btn btn-sm btn-warn" type="button">↻ Erneut verbinden</button>
+      </div>
+
       <div id="player-video-wrap" class="player-video-wrap">
         <video id="delayVideo" playsinline webkit-playsinline></video>
         <video id="liveSink" class="sink-hidden" autoplay playsinline webkit-playsinline muted></video>
@@ -1237,7 +1338,7 @@
         <!-- HUD oben im Video -->
         <div class="video-hud">
           <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
-          <span id="hud-live-badge" class="hud-tag live-badge hidden">● LIVE-VORSCHAU (DIREKT)</span>
+          <span id="hud-live-badge" class="hud-tag live-badge hidden">● LIVE-VORSCHAU</span>
           <span id="hud-speed" class="hud-tag">1x</span>
         </div>
 
@@ -1248,19 +1349,19 @@
           <div class="progress-track">
             <div id="buffer-progress-fill" class="progress-fill"></div>
           </div>
-          <div style="font-size: 0.82rem; color: var(--text-muted);">
+          <div style="font-size: 0.82rem; color: var(--text-muted);" id="buffer-hint">
             Wiedergabe startet automatisch, sobald genug Material gepuffert ist.
           </div>
         </div>
 
-        <!-- Gestoppt-Overlay (NEU: bei Klick auf ⏹ Stop) -->
+        <!-- Gestoppt-Overlay -->
         <div id="stopped-overlay" class="stage-overlay hidden">
-          <div style="font-size: 1.3rem; font-weight: 800;">⏹ Pufferung gestoppt</div>
-          <p style="margin: 0; color: var(--text-muted); max-width: 400px; font-size: 0.9rem;">
+          <div style="font-size: 1.25rem; font-weight: 800;">⏹ Pufferung gestoppt – tippe auf ▶ Starten</div>
+          <p style="margin: 0; color: var(--text-muted); max-width: 420px; font-size: 0.9rem;">
             Verbindung bleibt aktiv. Beim Fortsetzen wird der Puffer neu aufgebaut. Bereits gepuffertes Material kann noch als Clip gespeichert werden.
           </p>
           <button id="btn-overlay-resume" class="btn btn-emerald" type="button" style="min-width: 190px; font-size: 1rem;">
-            ▶ Puffer starten
+            ▶ Starten
           </button>
         </div>
 
@@ -1282,23 +1383,23 @@
 
       <!-- Analyse-Steuerung -->
       <div class="control-rows">
-        <!-- Zeile 1: Pause, Stop/Starten, Sprünge & Clip speichern -->
-        <div class="control-row" style="justify-content: space-between;">
-          <div class="control-group">
-            <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 108px;">⏸ Pause</button>
-            <button id="btn-stop-buffer" class="btn btn-danger" type="button" style="min-width: 108px;">⏹ Stop</button>
-            <button id="btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
-            <button id="btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
-            <button id="btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
-            <button id="btn-sync-delay" class="btn" type="button">↺ Auf Zeitversatz (-10s)</button>
-          </div>
-          <div class="control-group">
-            <button id="btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
-            <button id="btn-player-clips" class="btn" type="button">📁 Clips (<span id="player-clips-count">0</span>)</button>
-          </div>
+        <!-- Zeile 1: Pause, Stop/Starten, Sprünge & Auf Zeitversatz -->
+        <div class="control-row">
+          <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 108px;">⏸ Pause</button>
+          <button id="btn-stop-buffer" class="btn btn-danger" type="button" style="min-width: 108px;">⏹ Stop</button>
+          <button id="btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
+          <button id="btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
+          <button id="btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
+          <button id="btn-sync-delay" class="btn" type="button">↻ Auf Zeitversatz (-10s)</button>
         </div>
 
-        <!-- Zeile 2: Tempo -->
+        <!-- Zeile 2: Clip speichern & Clips -->
+        <div class="control-row">
+          <button id="btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
+          <button id="btn-player-clips" class="btn" type="button">📁 Clips ( <span id="player-clips-count">0</span> )</button>
+        </div>
+
+        <!-- Zeile 3: Tempo -->
         <div class="control-row">
           <div class="control-group">
             <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-right: 4px;">Tempo:</span>
@@ -1309,7 +1410,7 @@
           </div>
         </div>
 
-        <!-- Zeile 3: Werkzeuge -->
+        <!-- Zeile 4: Werkzeuge -->
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
             <div class="volume-wrap">
@@ -1321,30 +1422,6 @@
             <button id="btn-request-again" class="btn btn-sm btn-warn hidden" type="button">↻ Neu anfordern</button>
           </div>
           <button id="btn-disconnect-player" class="btn btn-sm btn-danger hidden" type="button">✕ Trennen</button>
-        </div>
-
-        <!-- Kompakte Live-Diagnose -->
-        <div class="diag-bar">
-          <div class="diag-item">
-            <span class="diag-label">Signal</span>
-            <span id="diag-signal" class="diag-val warn">Getrennt</span>
-          </div>
-          <div class="diag-item">
-            <span class="diag-label">ICE</span>
-            <span id="diag-ice" class="diag-val">—</span>
-          </div>
-          <div class="diag-item">
-            <span class="diag-label">Eingang</span>
-            <span id="diag-input" class="diag-val warn">Warte auf 1. Bild...</span>
-          </div>
-          <div class="diag-item">
-            <span class="diag-label">Puffer-Status</span>
-            <span id="diag-buffer" class="diag-val">0 Chunks · —</span>
-          </div>
-          <div class="diag-item">
-            <span class="diag-label">Video-Info</span>
-            <span id="diag-video" class="diag-val">—</span>
-          </div>
         </div>
 
         <!-- Karte: Zeitversatz einstellen -->
@@ -1360,7 +1437,7 @@
               <button class="btn btn-sm delay-preset" data-delay="60" type="button">60s</button>
             </div>
           </div>
-          <input id="delay-slider" type="range" min="1" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
+          <input id="delay-slider" type="range" min="2" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
         </div>
 
         <!-- Karte: Clip-Speicher (Puffer davor) -->
@@ -1382,6 +1459,30 @@
             <strong id="clip-ready-label" style="color: var(--emerald);">Bereit zum Speichern: 0.0 Sek.</strong>
           </div>
         </div>
+
+        <!-- Diagnose-Kacheln ganz unten (5 Kacheln) -->
+        <div class="diag-bar">
+          <div class="diag-item">
+            <span class="diag-label">SIGNAL</span>
+            <span id="diag-signal" class="diag-val warn">Getrennt</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">ICE</span>
+            <span id="diag-ice" class="diag-val">—</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">EINGANG</span>
+            <span id="diag-input" class="diag-val warn">Warte auf 1. Bild...</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">PUFFER-STATUS</span>
+            <span id="diag-buffer" class="diag-val">0 Chunks · —</span>
+          </div>
+          <div class="diag-item">
+            <span class="diag-label">VIDEO-INFO</span>
+            <span id="diag-video" class="diag-val">—</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1396,7 +1497,7 @@
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
 
-      <!-- Integrierter Clip-Player (sichtbar sobald ein Clip gewählt wurde) -->
+      <!-- Integrierter Clip-Player -->
       <div id="clip-player-panel" class="clip-player-panel hidden">
         <div class="modal-header">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1415,11 +1516,9 @@
             <span id="cp-hud-time" class="hud-tag accent">00:00.0 / 00:00.0</span>
             <span id="cp-hud-speed" class="hud-tag">1.0x</span>
           </div>
-          <!-- Zentriertes Play-Overlay zum synchronen Start per Tippen -->
           <div id="cp-play-overlay" class="clip-play-center hidden">
             <div class="clip-play-circle">▶</div>
           </div>
-          <!-- Floating Unmute-Button falls Browser Autoplay mit Ton blockiert -->
           <button id="cp-unmute-float" class="btn btn-warn unmute-float-btn hidden" type="button">
             🔇 Tippen für Ton
           </button>
@@ -1449,7 +1548,7 @@
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
             <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
-            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button">📥 Download (.webm)</button>
+            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button">📥 .webm herunterladen</button>
           </div>
           <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑 Löschen</button>
         </div>
@@ -1465,11 +1564,13 @@
       'use strict';
 
       /* =========================================================
-         KONSTANTEN & KONFIGURATION
+         KONSTANTEN & KONFIGURATION (v4.1)
          ========================================================= */
-      const PEER_PREFIX = 'delaycam-';
+      const APP_VERSION = 'v4.1';
+      const PEER_PREFIX = 'delaycam-room-';
       const PEER_CONFIG = {
         debug: 1,
+        pingInterval: 5000,
         config: {
           iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
@@ -1488,7 +1589,6 @@
         '2160p': { w: 3840, h: 2160 }
       };
 
-      // VP8 zuerst für maximale Android-Tablet-Kompatibilität
       const MIME_WITH_AUDIO = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp9,opus',
@@ -1506,7 +1606,7 @@
       const DB_STORE = 'clips';
 
       /* =========================================================
-         WEBM CLUSTER RING PARSER & IN-PLACE TIMESTAMP REBASER
+         WEBM CLUSTER RING PARSER & EBML TIMECODE REWRITER
          ========================================================= */
       class WebmClusterRing {
         constructor() {
@@ -1515,9 +1615,9 @@
 
         reset() {
           this.initHeader = null;
-          this.completedClusters = []; // { bytes: Uint8Array, tcRelOffset, tcByteLen, timecodeMs }
-          this.activeClusterBuf = null; // Uint8Array
-          this.activeMeta = null;       // { tcRelOffset, tcByteLen, timecodeMs }
+          this.completedClusters = [];
+          this.activeClusterBuf = null;
+          this.activeMeta = null;
           this.preHeaderBuf = new Uint8Array(0);
           this.lastTimecodeMs = -1;
         }
@@ -1542,24 +1642,21 @@
           return len <= 8 ? len : -1;
         }
 
-        // Validiert einen echten WebM-Cluster-Header an Position idx
         static parseClusterHeaderAt(buf, idx, minTimecodeMs) {
           if (idx + 12 >= buf.length) return null;
-          // 1) Cluster ID: 0x1F 0x43 0xB6 0x75
+          // Cluster Marker: 0x1F 0x43 0xB6 0x75
           if (buf[idx] !== 0x1F || buf[idx + 1] !== 0x43 || buf[idx + 2] !== 0xB6 || buf[idx + 3] !== 0x75) {
             return null;
           }
-          // 2) EBML VINT Größe des Clusters
           const sizeStart = idx + 4;
           const vintLen = WebmClusterRing.readVintLength(buf[sizeStart]);
           if (vintLen < 1 || vintLen > 8) return null;
 
-          // 3) Direkt danach Timecode-Element (ID 0xE7)
+          // Timecode-Element (ID 0xE7)
           const tcElPos = sizeStart + vintLen;
           if (tcElPos + 3 >= buf.length) return null;
           if (buf[tcElPos] !== 0xE7) return null;
 
-          // 4) 1-Byte-VINT-Größe (0x81..0x88 -> 1..8 Bytes)
           const tcSizeByte = buf[tcElPos + 1];
           if (tcSizeByte < 0x81 || tcSizeByte > 0x88) return null;
           const tcByteLen = tcSizeByte & 0x7F;
@@ -1567,13 +1664,11 @@
           const nextElPos = tcValPos + tcByteLen;
           if (nextElPos >= buf.length) return null;
 
-          // 5) Gültiges Folge-Element im Cluster
           const nextId = buf[nextElPos];
           if (nextId !== 0xA3 && nextId !== 0xA0 && nextId !== 0xA7 && nextId !== 0xAB && nextId !== 0x58) {
             return null;
           }
 
-          // 6) Big-Endian Unsigned Integer Timecode auslesen
           let tc = 0;
           for (let k = 0; k < tcByteLen; k++) {
             tc = tc * 256 + buf[tcValPos + k];
@@ -1590,7 +1685,6 @@
         appendChunk(chunkBytes, maxKeepSeconds) {
           if (!chunkBytes || chunkBytes.length === 0) return;
 
-          // Phase 1: Noch kein erster Cluster gefunden -> InitHeader sammeln
           if (!this.initHeader) {
             this.preHeaderBuf = WebmClusterRing.concat(this.preHeaderBuf, chunkBytes);
             const buf = this.preHeaderBuf;
@@ -1602,7 +1696,6 @@
                 this.activeMeta = parsed;
                 this.lastTimecodeMs = parsed.timecodeMs;
                 this.preHeaderBuf = new Uint8Array(0);
-                // Prüfen, ob im Rest bereits weitere Cluster liegen
                 this._splitExtraClustersInActive(12);
                 this.trim(maxKeepSeconds);
                 return;
@@ -1611,7 +1704,6 @@
             return;
           }
 
-          // Phase 2: An activeClusterBuf anhängen und ab (prevLen - 24) nach neuen Clustern scannen
           const prevLen = this.activeClusterBuf.length;
           this.activeClusterBuf = WebmClusterRing.concat(this.activeClusterBuf, chunkBytes);
           const scanStart = Math.max(12, prevLen - 24);
@@ -1625,14 +1717,12 @@
           while (i <= buf.length - 12) {
             const parsed = WebmClusterRing.parseClusterHeaderAt(buf, i, this.lastTimecodeMs);
             if (parsed) {
-              // Bisherigen Cluster abschließen
               this.completedClusters.push({
                 bytes: buf.slice(0, i),
                 tcRelOffset: this.activeMeta.tcRelOffset,
                 tcByteLen: this.activeMeta.tcByteLen,
                 timecodeMs: this.activeMeta.timecodeMs
               });
-              // Neuen aktiven Cluster starten
               buf = buf.slice(i);
               this.activeClusterBuf = buf;
               this.activeMeta = parsed;
@@ -1661,11 +1751,8 @@
         }
 
         buildClip(targetSeconds, mimeType) {
-          if (!this.initHeader || !this.activeClusterBuf || !this.activeMeta) {
-            return null;
-          }
+          if (!this.initHeader || !this.activeClusterBuf || !this.activeMeta) return null;
 
-          // Alle verfügbaren Cluster (abgeschlossene + Kopie des aktuellen)
           const all = [
             ...this.completedClusters,
             {
@@ -1679,7 +1766,6 @@
           const latestTc = all[all.length - 1].timecodeMs;
           const targetStartMs = latestTc - targetSeconds * 1000;
 
-          // Start-Index bestimmen (immer mindestens 1 Cluster)
           let startIdx = 0;
           for (let i = all.length - 1; i >= 0; i--) {
             startIdx = i;
@@ -1689,7 +1775,6 @@
           const selected = all.slice(startIdx);
           const baseTc = selected[0].timecodeMs;
 
-          // In-Place Timecode-Rebasing (gleiche Byte-Breite, big-endian zero-padded)
           const parts = [this.initHeader];
           for (const cluster of selected) {
             const cloned = cluster.bytes.slice();
@@ -1706,7 +1791,7 @@
             (selected[selected.length - 1].timecodeMs - baseTc) / 1000 + TIMESLICE_MS / 1000
           );
           const blob = new Blob(parts, { type: mimeType || 'video/webm' });
-          return { blob, durationSec, clusterCount: selected.length };
+          return { blob, durationSec };
         }
       }
 
@@ -1724,14 +1809,18 @@
         micMuted: false,
         localStream: null,
 
-        // PeerJS
+        // PeerJS & Signaling
         peer: null,
         ownPeerId: null,
         roomCode: null,
         dataConn: null,
         mediaCall: null,
+        hasSignalError: false,
+        connectTimeoutTimer: null,
+        fallbackReqTimer: null,
+        fallbackCallTimer: null,
         senderViewers: new Map(), // peerId -> { conn, call }
-        remoteMeta: { width: 1280, height: 720, fps: 30 },
+        remoteMeta: { width: 1280, height: 720, fps: 30, audio: true, version: APP_VERSION },
 
         // Wake Lock
         wakeLock: null,
@@ -1785,11 +1874,12 @@
         btnHeaderClips: document.getElementById('btn-header-clips'),
         headerClipsCount: document.getElementById('header-clips-count'),
         homeClipsCount: document.getElementById('home-clips-count'),
+        homeClipsBtnCount: document.getElementById('home-clips-btn-count'),
         playerClipsCount: document.getElementById('player-clips-count'),
         modalClipsCount: document.getElementById('modal-clips-count'),
         btnHomeOpenClips: document.getElementById('btn-home-open-clips'),
-        wakeLockPill: document.getElementById('wakelock-pill'),
-        wakeLockText: document.getElementById('wakelock-text'),
+        modePill: document.getElementById('mode-pill'),
+        modePillText: document.getElementById('mode-pill-text'),
         connPill: document.getElementById('connection-pill'),
         connText: document.getElementById('connection-text'),
         toastContainer: document.getElementById('toast-container'),
@@ -1809,9 +1899,12 @@
         senderPreview: document.getElementById('sender-preview'),
         senderActualBadge: document.getElementById('sender-actual-badge'),
         senderRoomCode: document.getElementById('sender-room-code'),
-        senderStatusText: document.getElementById('sender-status-text'),
+        btnCopyCode: document.getElementById('btn-copy-code'),
+        senderSignalPill: document.getElementById('sender-signal-pill'),
+        senderSignalText: document.getElementById('sender-signal-text'),
         senderViewersPill: document.getElementById('sender-viewers-pill'),
         senderViewersText: document.getElementById('sender-viewers-text'),
+        btnSenderReconnect: document.getElementById('btn-sender-reconnect'),
         senderResSelect: document.getElementById('sender-res-select'),
         senderFpsSelect: document.getElementById('sender-fps-select'),
         btnSenderFlip: document.getElementById('btn-sender-flip'),
@@ -1834,6 +1927,11 @@
 
         // Player
         playerShell: document.getElementById('player-shell'),
+        versionMismatchBanner: document.getElementById('version-mismatch-banner'),
+        versionMismatchText: document.getElementById('version-mismatch-text'),
+        signalErrorBanner: document.getElementById('signal-error-banner'),
+        signalErrorBannerText: document.getElementById('signal-error-banner-text'),
+        btnBannerReconnect: document.getElementById('btn-banner-reconnect'),
         delayVideo: document.getElementById('delayVideo'),
         liveSink: document.getElementById('liveSink'),
         hudOffset: document.getElementById('hud-offset'),
@@ -1907,7 +2005,7 @@
       };
 
       /* =========================================================
-         HILFSFUNKTIONEN: TOASTS, STATUS, BITRATE, FORMATIERUNG
+         HILFSFUNKTIONEN: TOASTS, STATUS, FEHLERTEXTE, KOPIEREN
          ========================================================= */
       function escapeHtml(str) {
         return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1923,10 +2021,22 @@
         if (duration > 0) setTimeout(remove, duration);
       }
 
+      function setModePill(text, level = 'ok') {
+        els.modePill.classList.remove('hidden', 'ok', 'warn', 'err');
+        if (level) els.modePill.classList.add(level);
+        els.modePillText.textContent = text;
+      }
+
       function setConnectionPill(text, level = '') {
         els.connPill.classList.remove('hidden', 'ok', 'warn', 'err');
         if (level) els.connPill.classList.add(level);
         els.connText.textContent = text;
+      }
+
+      function setSenderSignalPill(text, level = 'warn') {
+        els.senderSignalPill.classList.remove('ok', 'warn', 'err');
+        if (level) els.senderSignalPill.classList.add(level);
+        els.senderSignalText.textContent = text;
       }
 
       function setDiag(field, text, level = '') {
@@ -1935,6 +2045,55 @@
         el.classList.remove('ok', 'warn', 'err');
         if (level) el.classList.add(level);
         el.textContent = text;
+      }
+
+      function showSignalErrorBanner(text) {
+        state.hasSignalError = true;
+        els.signalErrorBannerText.textContent = text;
+        els.signalErrorBanner.classList.remove('hidden');
+      }
+
+      function hideSignalErrorBanner() {
+        state.hasSignalError = false;
+        els.signalErrorBanner.classList.add('hidden');
+      }
+
+      // Deutsche, verständliche PeerJS-Fehlerdiagnose
+      function translatePeerError(err, code = '') {
+        const type = (err && err.type) ? err.type : '';
+        if (type === 'peer-unavailable') {
+          return `Raum ${code || '----'} nicht gefunden (Handy aktiv & Version ${APP_VERSION}?)`;
+        }
+        if (type === 'network' || type === 'socket-error' || type === 'socket-closed') {
+          return 'Signaling-Netzwerk getrennt';
+        }
+        if (type === 'server-error') {
+          return 'PeerJS-Server nicht erreichbar';
+        }
+        if (type === 'unavailable-id') {
+          return 'Code belegt – erzeuge neuen Code...';
+        }
+        if (type === 'timeout') {
+          return 'Keine Antwort vom Handy (Timeout)';
+        }
+        return `Verbindungsfehler (${type || (err && err.message) || 'Unbekannt'})`;
+      }
+
+      // Kopieren über execCommand (iFrame- & Mobile-sicher)
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
       }
 
       function computeTargetBitrate(width, height, fps) {
@@ -1971,7 +2130,7 @@
           els.viewHome.classList.remove('hidden');
           els.btnHome.classList.add('hidden');
           els.connPill.classList.add('hidden');
-          els.wakeLockPill.classList.add('hidden');
+          els.modePill.classList.add('hidden');
         } else {
           els.btnHome.classList.remove('hidden');
           if (viewName === 'sender') els.viewSender.classList.remove('hidden');
@@ -1999,32 +2158,52 @@
       }
 
       /* =========================================================
-         SCREEN WAKE LOCK API
+         PROMISE-ABGESICHERTE PEERJS-INITIALISIERUNG
          ========================================================= */
-      async function requestWakeLock(label = 'Bildschirm aktiv') {
-        if (!('wakeLock' in navigator)) {
-          els.wakeLockPill.classList.remove('hidden', 'ok', 'err');
-          els.wakeLockPill.classList.add('warn');
-          els.wakeLockText.textContent = 'Wake Lock n. v.';
-          return;
-        }
-        try {
-          state.wakeLock = await navigator.wakeLock.request('screen');
-          els.wakeLockPill.classList.remove('hidden', 'warn', 'err');
-          els.wakeLockPill.classList.add('ok');
-          els.wakeLockText.textContent = label;
-          state.wakeLock.addEventListener('release', () => {
-            if (state.mode !== 'home') {
-              els.wakeLockPill.classList.remove('ok');
-              els.wakeLockPill.classList.add('warn');
-              els.wakeLockText.textContent = 'Wake Lock pausiert';
+      function createAndOpenPeer(requestedId = null, timeoutMs = 10000) {
+        return new Promise((resolve, reject) => {
+          if (typeof Peer === 'undefined') {
+            return reject({ type: 'server-error', message: 'PeerJS-Bibliothek nicht geladen.' });
+          }
+
+          let settled = false;
+          const peer = requestedId ? new Peer(requestedId, PEER_CONFIG) : new Peer(PEER_CONFIG);
+
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              try { peer.destroy(); } catch (_) {}
+              reject({ type: 'timeout', message: 'Zeitüberschreitung beim Öffnen der Signaling-Verbindung.' });
+            }
+          }, timeoutMs);
+
+          peer.once('open', (id) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              resolve({ peer, id });
             }
           });
-        } catch (_) {
-          els.wakeLockPill.classList.remove('hidden', 'ok');
-          els.wakeLockPill.classList.add('warn');
-          els.wakeLockText.textContent = 'Wake Lock inaktiv';
-        }
+
+          peer.once('error', (err) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              try { peer.destroy(); } catch (_) {}
+              reject(err);
+            }
+          });
+        });
+      }
+
+      /* =========================================================
+         SCREEN WAKE LOCK & VISIBILITY AUTO-RECONNECT
+         ========================================================= */
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+        } catch (_) {}
       }
 
       async function releaseWakeLock() {
@@ -2036,7 +2215,16 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && state.mode !== 'home') {
-          requestWakeLock('Bildschirm aktiv');
+          requestWakeLock();
+          // Sender-Signaling beim Zurückkehren in den Tab automatisch wiederherstellen
+          if (state.mode === 'sender' && state.roomCode) {
+            if (!state.peer || state.peer.destroyed) {
+              initSenderPeer(state.roomCode);
+            } else if (state.peer.disconnected) {
+              setSenderSignalPill('Getrennt – verbinde neu...', 'warn');
+              try { state.peer.reconnect(); } catch (_) { initSenderPeer(state.roomCode); }
+            }
+          }
         }
       });
 
@@ -2082,10 +2270,7 @@
             state.actualFps = state.requestedFps;
           }
 
-          const badgeText = `Aktiv: ${state.actualWidth}×${state.actualHeight} @ ${state.actualFps} fps`;
-          els.senderActualBadge.textContent = badgeText;
-          els.localActualBadge.textContent = badgeText;
-
+          updateActualCameraBadges();
           return stream;
         } catch (err) {
           if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -2093,6 +2278,13 @@
           }
           throw new Error('Kamera-Fehler: ' + err.message);
         }
+      }
+
+      function updateActualCameraBadges() {
+        const audioTxt = state.micMuted ? 'Ton aus' : 'Ton an';
+        const badgeText = `Aktiv: ${state.actualWidth}×${state.actualHeight} @ ${state.actualFps} fps · ${audioTxt}`;
+        els.senderActualBadge.textContent = badgeText;
+        els.localActualBadge.textContent = badgeText;
       }
 
       function stopCameraStream() {
@@ -2109,10 +2301,35 @@
         state.localStream.getAudioTracks().forEach(t => { t.enabled = !state.micMuted; });
         els.btnSenderMute.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
         els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        updateActualCameraBadges();
+        // Aktualisierte Ton-Info an verbundene Tablets senden
+        if (state.mode === 'sender') {
+          broadcastMetaToViewers();
+        }
       }
 
       function updateFacingButtonLabel() {
         els.btnSenderFlip.textContent = state.facingMode === 'environment' ? '🔄 Rückkamera' : '🔄 Frontkamera';
+      }
+
+      function buildSenderMetaPayload() {
+        return {
+          type: 'stream-meta',
+          version: APP_VERSION,
+          width: state.actualWidth,
+          height: state.actualHeight,
+          fps: state.actualFps,
+          audio: !state.micMuted
+        };
+      }
+
+      function broadcastMetaToViewers() {
+        const payload = buildSenderMetaPayload();
+        for (const entry of state.senderViewers.values()) {
+          if (entry.conn && entry.conn.open) {
+            try { entry.conn.send(payload); } catch (_) {}
+          }
+        }
       }
 
       async function applySenderMaxBitrate(peerConnection) {
@@ -2134,16 +2351,9 @@
         const videoTrack = newStream.getVideoTracks()[0];
         const audioTrack = newStream.getAudioTracks()[0];
 
-        for (const [viewerId, entry] of state.senderViewers.entries()) {
-          if (entry.conn && entry.conn.open) {
-            entry.conn.send({
-              type: 'stream-meta',
-              width: state.actualWidth,
-              height: state.actualHeight,
-              fps: state.actualFps
-            });
-          }
+        broadcastMetaToViewers();
 
+        for (const [viewerId, entry] of state.senderViewers.entries()) {
           const call = entry.call;
           if (call && call.peerConnection) {
             let replaced = false;
@@ -2171,82 +2381,121 @@
         cleanupAll();
         state.mode = 'sender';
         showView('sender');
+        setModePill('Kamera aktiv', 'ok');
         setConnectionPill('Starte Kamera...', 'warn');
-        await requestWakeLock('Bildschirm aktiv');
+        await requestWakeLock();
 
         try {
           const stream = await startCameraStream();
           els.senderPreview.srcObject = stream;
-          initSenderPeer();
+          await initSenderPeer();
         } catch (err) {
           showToast(err.message, 'error', 7000);
           setConnectionPill('Kamera-Fehler', 'err');
+          setSenderSignalPill('Kamera-Fehler', 'err');
         }
       }
 
-      function initSenderPeer() {
+      async function initSenderPeer(keepCode = null) {
         destroyPeer();
-        if (typeof Peer === 'undefined') {
-          showToast('PeerJS konnte nicht geladen werden.', 'error', 7000);
-          return;
-        }
-
-        state.roomCode = generateRoomCode();
+        state.roomCode = keepCode || generateRoomCode();
         els.senderRoomCode.textContent = state.roomCode;
-        els.senderStatusText.textContent = 'Registriere Raumcode...';
-        updateSenderViewerCount();
+        setSenderSignalPill('Verbinde mit Signaling...', 'warn');
         setConnectionPill('Verbinde...', 'warn');
+        updateSenderViewerCount();
 
-        const peer = new Peer(PEER_PREFIX + state.roomCode, PEER_CONFIG);
-        state.peer = peer;
-
-        peer.on('open', (id) => {
+        try {
+          const { peer, id } = await createAndOpenPeer(PEER_PREFIX + state.roomCode, 10000);
+          state.peer = peer;
           state.ownPeerId = id;
-          els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
-          setConnectionPill('Warte auf Tablet', 'warn');
-        });
 
-        peer.on('connection', (conn) => {
-          const viewerId = conn.peer;
-          if (!state.senderViewers.has(viewerId)) {
-            state.senderViewers.set(viewerId, { conn, call: null });
-          } else {
-            state.senderViewers.get(viewerId).conn = conn;
-          }
+          setSenderSignalPill(`Bereit (Code ${state.roomCode})`, 'ok');
+          setConnectionPill(`Bereit (${state.roomCode})`, 'ok');
 
-          conn.on('data', (msg) => {
-            if (msg && (msg.type === 'hello' || msg.type === 'request-stream')) {
-              const targetId = msg.peerId || viewerId;
-              conn.send({
-                type: 'stream-meta',
-                width: state.actualWidth,
-                height: state.actualHeight,
-                fps: state.actualFps
-              });
-              callViewerWithLocalStream(targetId);
+          // Eingehende DataConnection vom Tablet
+          peer.on('connection', (conn) => {
+            const viewerId = conn.peer;
+            if (!state.senderViewers.has(viewerId)) {
+              state.senderViewers.set(viewerId, { conn, call: null });
+            } else {
+              state.senderViewers.get(viewerId).conn = conn;
             }
+
+            conn.on('open', () => {
+              // Sofort Metadaten senden & Stream-Call starten
+              try { conn.send(buildSenderMetaPayload()); } catch (_) {}
+              callViewerWithLocalStream(viewerId);
+            });
+
+            conn.on('data', (msg) => {
+              if (!msg || typeof msg !== 'object') return;
+              if (msg.type === 'hello' || msg.type === 'request-stream') {
+                if (msg.version && msg.version !== APP_VERSION) {
+                  showToast(`Hinweis: Tablet nutzt Version ${msg.version} (Handy: ${APP_VERSION}).`, 'warning', 5000);
+                }
+                try { conn.send(buildSenderMetaPayload()); } catch (_) {}
+                callViewerWithLocalStream(msg.peerId || viewerId);
+              }
+            });
+
+            conn.on('close', () => {
+              removeSenderViewer(viewerId);
+              showToast('Ein Bildschirm hat die Verbindung getrennt.', 'warning');
+            });
+            conn.on('error', () => removeSenderViewer(viewerId));
+            updateSenderViewerCount();
           });
 
-          conn.on('close', () => {
-            removeSenderViewer(viewerId);
-            showToast('Ein Bildschirm hat die Verbindung getrennt.', 'warning');
+          // Fallback: Falls Tablet selbst einen Call initiiert
+          peer.on('call', (incomingCall) => {
+            if (!state.localStream) return;
+            const viewerId = incomingCall.peer;
+            incomingCall.answer(state.localStream);
+            const entry = state.senderViewers.get(viewerId) || { conn: null, call: null };
+            entry.call = incomingCall;
+            state.senderViewers.set(viewerId, entry);
+            setTimeout(() => applySenderMaxBitrate(incomingCall.peerConnection), 500);
+            updateSenderViewerCount();
           });
-          conn.on('error', () => removeSenderViewer(viewerId));
-          updateSenderViewerCount();
-        });
 
-        peer.on('error', (err) => {
-          if (err.type === 'unavailable-id') {
-            initSenderPeer();
+          // Auto-Reconnect bei Signaling-Trennung
+          peer.on('disconnected', () => {
+            if (state.mode !== 'sender') return;
+            setSenderSignalPill('Getrennt – verbinde neu...', 'warn');
+            setConnectionPill('Verbinde neu...', 'warn');
+            setTimeout(() => {
+              if (state.mode === 'sender' && state.peer && !state.peer.destroyed && state.peer.disconnected) {
+                try { state.peer.reconnect(); } catch (_) { initSenderPeer(state.roomCode); }
+              }
+            }, 1500);
+          });
+
+          peer.on('error', (err) => {
+            if (err && err.type === 'unavailable-id') {
+              setSenderSignalPill('Code belegt – erzeuge neuen Code...', 'warn');
+              setTimeout(() => initSenderPeer(null), 600);
+              return;
+            }
+            const msg = translatePeerError(err, state.roomCode);
+            setSenderSignalPill(`Fehler: ${msg}`, 'err');
+            setConnectionPill('Signal-Fehler', 'err');
+            showToast(msg, 'error', 5000);
+          });
+        } catch (err) {
+          if (err && err.type === 'unavailable-id') {
+            setSenderSignalPill('Code belegt – erzeuge neuen Code...', 'warn');
+            setTimeout(() => initSenderPeer(null), 600);
             return;
           }
-          showToast('Netzwerkfehler: ' + (err.message || err.type), 'error', 6000);
-          setConnectionPill('Netzwerkfehler', 'err');
-        });
+          const msg = translatePeerError(err, state.roomCode);
+          setSenderSignalPill(`Fehler: ${msg}`, 'err');
+          setConnectionPill('Signal-Fehler', 'err');
+          showToast(msg, 'error', 6000);
+        }
       }
 
       function callViewerWithLocalStream(viewerPeerId) {
-        if (!state.peer || !state.localStream) return;
+        if (!state.peer || state.peer.destroyed || !state.localStream) return;
         const entry = state.senderViewers.get(viewerPeerId) || { conn: null, call: null };
         if (entry.call) {
           try { entry.call.close(); } catch (_) {}
@@ -2256,7 +2505,7 @@
         entry.call = call;
         state.senderViewers.set(viewerPeerId, entry);
         updateSenderViewerCount();
-        showToast(`Stream (${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps) gesendet.`, 'success', 2800);
+        showToast(`Stream (${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps) gesendet.`, 'success', 2600);
 
         setTimeout(() => applySenderMaxBitrate(call.peerConnection), 500);
 
@@ -2285,12 +2534,12 @@
         els.senderViewersPill.classList.remove('ok', 'warn');
         if (count > 0) {
           els.senderViewersPill.classList.add('ok');
-          els.senderStatusText.textContent = 'Übertragung aktiv';
+          setSenderSignalPill(`Verbunden (${count})`, 'ok');
           setConnectionPill(`Verbunden (${count})`, 'ok');
-        } else {
+        } else if (state.peer && !state.peer.destroyed && !state.peer.disconnected) {
           els.senderViewersPill.classList.add('warn');
-          els.senderStatusText.textContent = 'Bereit – warte auf Tablet...';
-          setConnectionPill('Warte auf Tablet', 'warn');
+          setSenderSignalPill(`Bereit (Code ${state.roomCode})`, 'ok');
+          setConnectionPill(`Bereit (${state.roomCode})`, 'ok');
         }
       }
 
@@ -2302,89 +2551,72 @@
         state.mode = 'receiver';
         showView('receiver-connect');
         els.receiverConnectStatus.textContent = '';
-        els.inputRoomCode.value = '';
+        els.inputRoomCode.value = state.roomCode || '';
+        setModePill('Bildschirm aktiv', 'ok');
         setConnectionPill('Nicht verbunden', 'warn');
-        requestWakeLock('Bildschirm aktiv');
+        requestWakeLock();
         setTimeout(() => els.inputRoomCode.focus(), 100);
       }
 
-      function connectToSenderRoom() {
+      function clearReceiverHandshakeTimers() {
+        if (state.connectTimeoutTimer) { clearTimeout(state.connectTimeoutTimer); state.connectTimeoutTimer = null; }
+        if (state.fallbackReqTimer) { clearTimeout(state.fallbackReqTimer); state.fallbackReqTimer = null; }
+        if (state.fallbackCallTimer) { clearTimeout(state.fallbackCallTimer); state.fallbackCallTimer = null; }
+      }
+
+      async function connectToSenderRoom(overrideCode = null) {
         unlockAudioOnGesture();
-        const code = els.inputRoomCode.value.replace(/\D/g, '').trim();
+        const raw = overrideCode !== null ? String(overrideCode) : els.inputRoomCode.value;
+        const code = raw.replace(/\D/g, '').trim();
         if (code.length !== 4) {
           showToast('Bitte gib einen gültigen 4-stelligen Raumcode ein.', 'warning');
           return;
         }
-        if (typeof Peer === 'undefined') {
-          showToast('PeerJS konnte nicht geladen werden.', 'error', 7000);
-          return;
-        }
 
+        clearReceiverHandshakeTimers();
         destroyPeer();
         state.roomCode = code;
         els.btnConnectRoom.disabled = true;
-        els.receiverConnectStatus.textContent = `Verbinde mit Raum ${code}...`;
+        els.btnConnectRoom.textContent = 'Verbinde...';
+        els.receiverConnectStatus.textContent = `Öffne Signaling-Verbindung für Raum ${code}...`;
         setConnectionPill('Verbinde...', 'warn');
 
-        const peer = new Peer(PEER_CONFIG);
-        state.peer = peer;
+        preparePlayerShell(false);
+        hideSignalErrorBanner();
+        els.versionMismatchBanner.classList.add('hidden');
+        setDiag('diagSignal', `Verbinde mit Raum ${code}...`, 'warn');
+        setDiag('diagIce', 'Warte auf Call...', 'warn');
+        setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
+        setDiag('diagBuffer', '0 Chunks · —', '');
+        setDiag('diagVideo', '—', '');
 
-        peer.on('open', (ownId) => {
-          state.ownPeerId = ownId;
-          const targetId = PEER_PREFIX + code;
-          const conn = peer.connect(targetId, { reliable: true });
-          state.dataConn = conn;
+        try {
+          // 1) PeerJS sauber per Promise öffnen (NIE connect() vor open!)
+          const { peer, id } = await createAndOpenPeer(null, 10000);
+          state.peer = peer;
+          state.ownPeerId = id;
 
-          preparePlayerShell(false);
-          setDiag('diagSignal', 'Verbinde...', 'warn');
-          setDiag('diagIce', 'Warte auf Call...', 'warn');
-          setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
-          setDiag('diagBuffer', '0 Chunks · —', '');
-          setDiag('diagVideo', '—', '');
-
-          conn.on('open', () => {
+          // Fehler-Handler für laufende Peer-Verbindung
+          peer.on('error', (err) => {
+            clearReceiverHandshakeTimers();
             els.btnConnectRoom.disabled = false;
-            setConnectionPill(`Verbunden (${code})`, 'ok');
-            setDiag('diagSignal', 'Verbunden', 'ok');
-            sendStreamRequest('hello');
+            els.btnConnectRoom.textContent = 'Verbinden';
+            const msg = translatePeerError(err, code);
+            setDiag('diagSignal', msg, 'err');
+            setConnectionPill(`Fehler: ${err.type === 'peer-unavailable' ? 'Raum nicht gefunden' : 'Signal'}`, 'err');
+            showSignalErrorBanner(msg);
+            showToast(msg, 'error', 6000);
           });
 
-          conn.on('data', (msg) => {
-            if (msg && msg.type === 'stream-meta') {
-              const prevFps = state.remoteMeta.fps;
-              const prevW = state.remoteMeta.width;
-              state.remoteMeta = {
-                width: msg.width || 1280,
-                height: msg.height || 720,
-                fps: msg.fps || 30
-              };
-              setDiag('diagInput', `${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps} fps`, 'ok');
-              // Bei laufender Pufferung Brücke an neue Auflösung/FPS anpassen
-              if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0 && (prevFps !== state.remoteMeta.fps || prevW !== state.remoteMeta.width)) {
-                showToast(`Kamera umgestellt auf ${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps} fps`, 'info', 3000);
-                setTimeout(() => {
-                  if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0) {
-                    startCanvasBridgeAndRecorder(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, state.remoteMeta.fps, true);
-                  }
-                }, 400);
-              }
-            }
+          peer.on('disconnected', () => {
+            if (state.mode !== 'receiver') return;
+            setDiag('diagSignal', 'Signaling-Netzwerk getrennt', 'warn');
+            setConnectionPill('Signaling getrennt', 'warn');
           });
 
-          conn.on('close', () => {
-            if (state.mode === 'receiver') {
-              setConnectionPill('Getrennt', 'err');
-              setDiag('diagSignal', 'Getrennt', 'err');
-              showToast('Signal-Verbindung zum Handy getrennt.', 'warning');
-            }
-          });
-
-          conn.on('error', (err) => {
-            setDiag('diagSignal', 'Fehler', 'err');
-            showToast('Datenverbindung fehlgeschlagen: ' + (err.message || err), 'error');
-          });
-
+          // Eingehenden MediaCall vom Handy annehmen
           peer.on('call', (call) => {
+            clearReceiverHandshakeTimers();
             if (state.mediaCall) {
               try { state.mediaCall.close(); } catch (_) {}
             }
@@ -2406,6 +2638,8 @@
             setTimeout(monitorIce, 400);
 
             call.on('stream', (remoteStream) => {
+              clearReceiverHandshakeTimers();
+              hideSignalErrorBanner();
               state.remoteStream = remoteStream;
               attachStreamToBridge(remoteStream);
             });
@@ -2414,30 +2648,147 @@
               if (state.mode === 'receiver') setDiag('diagIce', 'closed', 'warn');
             });
           });
-        });
 
-        peer.on('error', (err) => {
+          // 2) DataConnection zum Handy-Raum aufbauen
+          const targetId = PEER_PREFIX + code;
+          const conn = peer.connect(targetId, { reliable: true });
+          state.dataConn = conn;
+
+          // 10-Sekunden-Timeout falls Handy nicht antwortet
+          state.connectTimeoutTimer = setTimeout(() => {
+            if (state.mode === 'receiver' && (!conn || !conn.open) && !state.remoteStream) {
+              const msg = translatePeerError({ type: 'timeout' }, code);
+              setDiag('diagSignal', msg, 'err');
+              setConnectionPill('Fehler: Timeout', 'err');
+              showSignalErrorBanner(msg);
+              els.btnConnectRoom.disabled = false;
+              els.btnConnectRoom.textContent = 'Verbinden';
+            }
+          }, 10000);
+
+          conn.on('open', () => {
+            clearTimeout(state.connectTimeoutTimer);
+            els.btnConnectRoom.disabled = false;
+            els.btnConnectRoom.textContent = 'Verbinden';
+            hideSignalErrorBanner();
+            setConnectionPill(`Verbunden (${code})`, 'ok');
+            setDiag('diagSignal', `Verbunden (Raum ${code})`, 'ok');
+
+            // Hello mit Version senden
+            conn.send({ type: 'hello', version: APP_VERSION, peerId: state.ownPeerId });
+
+            // Dual-Handshake Fallback 1: Nach 2,5 Sek. ohne MediaCall erneut anfordern
+            state.fallbackReqTimer = setTimeout(() => {
+              if (state.mode === 'receiver' && !state.remoteStream && state.dataConn && state.dataConn.open) {
+                setDiag('diagIce', 'Fordere Stream erneut an...', 'warn');
+                state.dataConn.send({ type: 'request-stream', version: APP_VERSION, peerId: state.ownPeerId });
+              }
+            }, 2500);
+
+            // Dual-Handshake Fallback 2: Nach 5 Sek. ohne MediaCall selbst Call initiieren
+            state.fallbackCallTimer = setTimeout(() => {
+              if (state.mode === 'receiver' && !state.remoteStream && state.peer && !state.peer.destroyed) {
+                setDiag('diagIce', 'Fallback-Call wird gestartet...', 'warn');
+                initiateReceiverFallbackCall(targetId);
+              }
+            }, 5000);
+          });
+
+          conn.on('data', (msg) => {
+            if (msg && msg.type === 'stream-meta') {
+              const prevFps = state.remoteMeta.fps;
+              const prevW = state.remoteMeta.width;
+              state.remoteMeta = {
+                width: msg.width || 1280,
+                height: msg.height || 720,
+                fps: msg.fps || 30,
+                audio: msg.audio !== false,
+                version: msg.version || 'unbekannt'
+              };
+
+              // Versionsvergleich
+              if (msg.version && msg.version !== APP_VERSION) {
+                els.versionMismatchText.textContent = `Hinweis: Handy hat Version ${msg.version} (Tablet: ${APP_VERSION}) – bitte Seite neu laden.`;
+                els.versionMismatchBanner.classList.remove('hidden');
+              } else {
+                els.versionMismatchBanner.classList.add('hidden');
+              }
+
+              const audioLbl = state.remoteMeta.audio ? 'Ton an' : 'Ton aus';
+              setDiag('diagVideo', `${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps}fps · ${audioLbl} · ${state.remoteMeta.version}`, 'ok');
+
+              if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0 && (prevFps !== state.remoteMeta.fps || prevW !== state.remoteMeta.width)) {
+                showToast(`Kamera umgestellt auf ${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps} fps`, 'info', 3000);
+                setTimeout(() => {
+                  if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0) {
+                    startCanvasBridgeAndRecorder(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, state.remoteMeta.fps, true);
+                  }
+                }, 400);
+              }
+            }
+          });
+
+          conn.on('close', () => {
+            if (state.mode === 'receiver') {
+              setConnectionPill('Getrennt', 'err');
+              setDiag('diagSignal', 'Verbindung vom Handy getrennt', 'err');
+              showSignalErrorBanner('Verbindung zum Handy wurde getrennt.');
+            }
+          });
+
+          conn.on('error', (err) => {
+            const msg = translatePeerError(err, code);
+            setDiag('diagSignal', msg, 'err');
+            showSignalErrorBanner(msg);
+          });
+        } catch (err) {
+          clearReceiverHandshakeTimers();
           els.btnConnectRoom.disabled = false;
-          let msg = 'Verbindungsfehler: ' + (err.message || err.type);
-          if (err.type === 'peer-unavailable') {
-            msg = `Raumcode ${code} nicht gefunden. Ist die Kamera auf dem Handy gestartet?`;
-          }
+          els.btnConnectRoom.textContent = 'Verbinden';
+          const msg = translatePeerError(err, code);
           els.receiverConnectStatus.textContent = msg;
-          setConnectionPill('Fehler', 'err');
-          setDiag('diagSignal', 'Fehler', 'err');
+          setConnectionPill('Signal-Fehler', 'err');
+          setDiag('diagSignal', msg, 'err');
+          showSignalErrorBanner(msg);
           showToast(msg, 'error', 6000);
-        });
+        }
       }
 
-      function sendStreamRequest(type = 'request-stream') {
-        if (state.dataConn && state.dataConn.open && state.ownPeerId) {
-          state.dataConn.send({ type, peerId: state.ownPeerId });
-          if (!state.isBufferingStopped) {
-            els.bufferTitle.textContent = 'Puffere Stream...';
+      // Fallback-Call vom Tablet zum Handy (mit winzigem Dummy-Canvas-Track)
+      function initiateReceiverFallbackCall(targetId) {
+        try {
+          const dummyCanvas = document.createElement('canvas');
+          dummyCanvas.width = 2;
+          dummyCanvas.height = 2;
+          const dummyStream = dummyCanvas.captureStream(1);
+          const call = state.peer.call(targetId, dummyStream);
+          state.mediaCall = call;
+          call.on('stream', (remoteStream) => {
+            dummyStream.getTracks().forEach(t => t.stop());
+            clearReceiverHandshakeTimers();
+            hideSignalErrorBanner();
+            state.remoteStream = remoteStream;
+            attachStreamToBridge(remoteStream);
+          });
+          call.on('error', () => {
+            dummyStream.getTracks().forEach(t => t.stop());
+          });
+        } catch (_) {}
+      }
+
+      function handleRequestAgainOrReconnect() {
+        unlockAudioOnGesture();
+        if (state.hasSignalError || !state.dataConn || !state.dataConn.open || !state.peer || state.peer.destroyed) {
+          if (state.roomCode) {
+            showToast(`Verbinde neu mit Raum ${state.roomCode}...`, 'info', 2500);
+            connectToSenderRoom(state.roomCode);
+          } else {
+            startReceiverConnectView();
           }
-        } else {
-          showToast('Keine aktive Signal-Verbindung zum Handy.', 'warning');
+          return;
         }
+        state.dataConn.send({ type: 'request-stream', version: APP_VERSION, peerId: state.ownPeerId });
+        showToast('Videostream erneut angefordert.', 'info', 2500);
       }
 
       /* =========================================================
@@ -2447,8 +2798,9 @@
         unlockAudioOnGesture();
         cleanupAll();
         state.mode = 'local';
-        setConnectionPill('Lokal-Test', 'ok');
-        await requestWakeLock('Bildschirm aktiv');
+        setModePill('Lokal-Test', 'ok');
+        setConnectionPill('Lokal aktiv', 'ok');
+        await requestWakeLock();
 
         try {
           const stream = await startCameraStream();
@@ -2456,11 +2808,16 @@
           state.remoteMeta = {
             width: state.actualWidth,
             height: state.actualHeight,
-            fps: state.actualFps
+            fps: state.actualFps,
+            audio: !state.micMuted,
+            version: APP_VERSION
           };
           preparePlayerShell(true);
+          hideSignalErrorBanner();
+          els.versionMismatchBanner.classList.add('hidden');
           setDiag('diagSignal', 'Lokal (1 Gerät)', 'ok');
           setDiag('diagIce', 'lokal', 'ok');
+          setDiag('diagVideo', `${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps · ${APP_VERSION}`, 'ok');
           attachStreamToBridge(stream);
         } catch (err) {
           showToast(err.message, 'error', 7000);
@@ -2537,25 +2894,23 @@
         checkFirstFrame();
       }
 
-      // NEU: Pufferung komplett stoppen (WebRTC-Verbindung & ClusterRing bleiben erhalten!)
       function stopBufferingCompletely() {
         if (state.isBufferingStopped) return;
         state.isBufferingStopped = true;
         updateStopButtonUI();
 
-        // Canvas-Pump, MediaRecorder und MediaSource sauber beenden, aber clusterRing NICHT löschen!
         stopBridgeAndDelayEngine(false);
 
         els.bufferOverlay.classList.add('hidden');
         els.btnUnmuteFloat.classList.add('hidden');
         els.stoppedOverlay.classList.remove('hidden');
-        els.timelineStatus.textContent = '⏹ Gestoppt';
+        els.hudOffset.textContent = 'GESTOPPT';
+        els.timelineStatus.textContent = 'Gestoppt';
         setDiag('diagBuffer', 'Gestoppt (Verbindung aktiv)', 'warn');
         updatePlayPauseButton();
-        showToast('Pufferung gestoppt. Verbindung bleibt aktiv.', 'info', 2800);
+        showToast('Pufferung gestoppt. Verbindung & Clip-Puffer bleiben erhalten.', 'info', 2800);
       }
 
-      // NEU: Pufferung nach Stop frisch neu starten
       function resumeBufferingFresh() {
         unlockAudioOnGesture();
         if (!state.remoteStream) {
@@ -2565,7 +2920,6 @@
         state.isBufferingStopped = false;
         updateStopButtonUI();
 
-        // Alten ClusterRing & MediaSource leeren und frisch starten
         state.clusterRing.reset();
         els.clipReadyLabel.textContent = 'Bereit zum Speichern: 0.0 Sek.';
         els.stoppedOverlay.classList.add('hidden');
@@ -2689,7 +3043,6 @@
         state.chunksReceived = 0;
         state.clusterRing.reset();
         setDiag('diagBuffer', `0 Chunks · ${state.bridgeModeLabel}`, 'warn');
-        setDiag('diagVideo', `${targetW}×${targetH} · ${fps}fps`, 'ok');
 
         const ms = new MediaSource();
         state.mediaSource = ms;
@@ -2759,10 +3112,7 @@
               const bytes = new Uint8Array(buf);
               state.chunksReceived += 1;
 
-              // 1) In den WebmClusterRing für saubere Clips einspeisen
               state.clusterRing.appendChunk(bytes, state.clipDurationSec);
-
-              // 2) In die MediaSource-Queue für den Delay-Player einspeisen
               state.chunkQueue.push(buf);
               setDiag('diagBuffer', `${state.chunksReceived} Chunks · ${state.bridgeModeLabel}`, 'ok');
               processChunkQueue();
@@ -2865,14 +3215,15 @@
           return;
         }
 
-        // Schutz gegen SourceBuffer-Eviction-Stall
         if (duration > 0 && video.currentTime < start) {
           video.currentTime = start + 0.1;
         }
 
         if (duration > 0) {
           const offsetFromLive = Math.max(0, end - video.currentTime);
-          els.hudOffset.textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+          if (!state.livePreviewVisible) {
+            els.hudOffset.textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+          }
           els.timelineOffset.textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
           els.timelineStart.textContent = `Puffer: ${Math.round(duration)} Sek.`;
           els.timelineStatus.textContent = video.paused ? 'Pausiert (Aufnahme läuft)' : 'Aufnahme läuft';
@@ -2885,7 +3236,6 @@
         }
       }
 
-      // Zuverlässiger Autoplay-Start (Fallback auf muted + Floating Unmute-Button)
       function attemptDelayVideoPlay() {
         const video = els.delayVideo;
         const p = video.play();
@@ -2903,7 +3253,7 @@
       }
 
       /* =========================================================
-         CLIP SPEICHERN (WebmClusterRing -> ArrayBuffer -> IndexedDB)
+         CLIP SPEICHERN & INDEXEDDB
          ========================================================= */
       async function saveCurrentClip() {
         const result = state.clusterRing.buildClip(state.clipDurationSec, state.selectedMimeType);
@@ -2935,20 +3285,16 @@
           await refreshClipsFromDB();
 
           els.btnSaveClip.textContent = '✓ Gespeichert!';
-          setTimeout(() => {
-            els.btnSaveClip.textContent = '💾 Clip speichern';
-          }, 1800);
+          setTimeout(() => { els.btnSaveClip.textContent = '💾 Clip speichern'; }, 1800);
           showToast(`"${clipRecord.name}" (${clipRecord.durationSec}s · ${formatBytes(clipRecord.sizeBytes)}) gespeichert.`, 'success');
         } catch (err) {
           showToast('Speichern fehlgeschlagen: ' + err.message, 'error', 6000);
         }
       }
 
-      /* =========================================================
-         INDEXEDDB (DelayCamDB -> Store "clips")
-         ========================================================= */
       function initDB() {
         return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB nicht verfügbar'));
           const req = indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = (e) => {
             const db = e.target.result;
@@ -2956,10 +3302,7 @@
               db.createObjectStore(DB_STORE, { keyPath: 'id' });
             }
           };
-          req.onsuccess = (e) => {
-            state.db = e.target.result;
-            resolve(state.db);
-          };
+          req.onsuccess = (e) => { state.db = e.target.result; resolve(state.db); };
           req.onerror = () => reject(req.error);
         });
       }
@@ -2989,10 +3332,7 @@
           if (!state.db) return resolve([]);
           const tx = state.db.transaction(DB_STORE, 'readonly');
           const req = tx.objectStore(DB_STORE).getAll();
-          req.onsuccess = () => {
-            const list = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            resolve(list);
-          };
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
           req.onerror = () => reject(req.error);
         });
       }
@@ -3003,6 +3343,7 @@
           const count = state.clipsList.length;
           els.headerClipsCount.textContent = count;
           els.homeClipsCount.textContent = count;
+          els.homeClipsBtnCount.textContent = count;
           els.playerClipsCount.textContent = count;
           els.modalClipsCount.textContent = count;
           renderClipsList();
@@ -3046,7 +3387,7 @@
       }
 
       /* =========================================================
-         INTEGRIERTER CLIP-PLAYER (SYNC PLAY, FALLBACKS, ERROR-UI)
+         INTEGRIERTER CLIP-PLAYER (SYNC PLAY, FALLBACKS)
          ========================================================= */
       function getActiveClipDuration() {
         const v = els.clipVideo;
@@ -3071,7 +3412,6 @@
         const size = clip.sizeBytes || clip.size || 0;
         els.cpMetaBadge.textContent = `${dur}s · ${clip.width || 1280}×${clip.height || 720} @ ${clip.fps || 30}fps · ${formatBytes(size)}`;
 
-        // Blob aus ArrayBuffer rekonstruieren (Fallback: Legacy clip.blob)
         let blob = null;
         if (clip.buffer instanceof ArrayBuffer) {
           blob = new Blob([clip.buffer], { type: clip.mimeType || 'video/webm' });
@@ -3108,34 +3448,27 @@
         els.clipPlayerPanel.classList.remove('hidden');
         renderClipsList();
 
-        // Auto-Start bei canplay (mit Muted-Fallback, falls Browser unmuted Autoplay blockiert)
-        const onCanPlay = () => {
-          v.removeEventListener('canplay', onCanPlay);
-          if (v.paused) {
-            const p = v.play();
-            if (p && typeof p.then === 'function') {
-              p.then(() => {
-                els.cpPlayOverlay.classList.add('hidden');
-                els.cpBtnPlay.textContent = '⏸ Pause';
-              }).catch(() => {
-                v.muted = true;
-                els.cpBtnMute.textContent = '🔇 Stumm';
-                els.cpUnmuteFloat.classList.remove('hidden');
-                v.play().then(() => {
-                  els.cpPlayOverlay.classList.add('hidden');
-                  els.cpBtnPlay.textContent = '⏸ Pause';
-                }).catch(() => {
-                  els.cpPlayOverlay.classList.remove('hidden');
-                  els.cpBtnPlay.textContent = '▶ Abspielen';
-                });
-              });
-            }
-          }
-        };
-        v.addEventListener('canplay', onCanPlay);
+        // Synchroner Startversuch im Click-Handler (mit Muted-Fallback)
+        const p = v.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            els.cpPlayOverlay.classList.add('hidden');
+            els.cpBtnPlay.textContent = '⏸ Pause';
+          }).catch(() => {
+            v.muted = true;
+            els.cpBtnMute.textContent = '🔇 Stumm';
+            els.cpUnmuteFloat.classList.remove('hidden');
+            v.play().then(() => {
+              els.cpPlayOverlay.classList.add('hidden');
+              els.cpBtnPlay.textContent = '⏸ Pause';
+            }).catch(() => {
+              els.cpPlayOverlay.classList.remove('hidden');
+              els.cpBtnPlay.textContent = '▶ Abspielen';
+            });
+          });
+        }
       }
 
-      // Synchrones Play/Pause direkt im Click-Handler (kein await davor!)
       function toggleClipPlaySync() {
         const v = els.clipVideo;
         if (!v.src) return;
@@ -3193,6 +3526,7 @@
         els.hudLiveBadge.classList.toggle('hidden', !visible);
         els.btnToggleLive.classList.toggle('btn-active', visible);
         els.btnToggleLive.textContent = visible ? '👁 Zurück zum Delay' : '👁 Live-Vorschau';
+        if (visible) els.hudOffset.textContent = 'LIVE-VORSCHAU';
       }
 
       function updatePlayPauseButton() {
@@ -3207,12 +3541,12 @@
       }
 
       function setDelaySeconds(sec) {
-        const clamped = Math.max(1, Math.min(60, Math.round(sec)));
+        const clamped = Math.max(2, Math.min(60, Math.round(sec)));
         state.delaySeconds = clamped;
         els.delaySlider.value = clamped;
         els.delayValueLabel.textContent = `${clamped} Sek.`;
-        els.btnSyncDelay.textContent = `↺ Auf Zeitversatz (-${clamped}s)`;
-        document.querySelectorAll('.delay-preset').forEach(btn => {
+        els.btnSyncDelay.textContent = `↻ Auf Zeitversatz (-${clamped}s)`;
+        document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
           btn.classList.toggle('btn-active', parseInt(btn.dataset.delay, 10) === clamped);
         });
       }
@@ -3317,6 +3651,7 @@
       }
 
       function destroyPeer() {
+        clearReceiverHandshakeTimers();
         for (const entry of state.senderViewers.values()) {
           try { if (entry.call) entry.call.close(); } catch (_) {}
           try { if (entry.conn) entry.conn.close(); } catch (_) {}
@@ -3336,6 +3671,7 @@
           state.peer = null;
         }
         state.ownPeerId = null;
+        state.remoteStream = null;
       }
 
       function cleanupAll() {
@@ -3344,6 +3680,7 @@
         stopCameraStream();
         releaseWakeLock();
         els.btnConnectRoom.disabled = false;
+        els.btnConnectRoom.textContent = 'Verbinden';
       }
 
       /* =========================================================
@@ -3360,7 +3697,7 @@
         showView('home');
       });
 
-      // Clips-Modal öffnen/schließen
+      // Clips-Modal
       els.btnHeaderClips.addEventListener('click', openClipsModal);
       els.btnHomeOpenClips.addEventListener('click', openClipsModal);
       els.btnPlayerClips.addEventListener('click', openClipsModal);
@@ -3369,7 +3706,23 @@
         if (e.target === els.modalClips) closeClipsModal();
       });
 
-      // Kamera-Einstellungen live ändern (Sender & Lokal)
+      // Sender Buttons
+      els.btnCopyCode.addEventListener('click', () => {
+        if (!state.roomCode) return;
+        const ok = copyTextToClipboard(state.roomCode);
+        showToast(ok ? `Raumcode ${state.roomCode} kopiert!` : `Raumcode: ${state.roomCode}`, 'success', 2000);
+      });
+
+      els.btnSenderReconnect.addEventListener('click', () => {
+        initSenderPeer(state.roomCode);
+        showToast(`Verbinde Raum ${state.roomCode} neu...`, 'info', 2500);
+      });
+
+      els.btnSenderNewCode.addEventListener('click', () => {
+        initSenderPeer(null);
+        showToast('Neuer Raumcode wird erzeugt...', 'info', 2000);
+      });
+
       async function handleCameraSettingChange() {
         try {
           const stream = await startCameraStream();
@@ -3378,7 +3731,14 @@
             await updateActiveViewersWithNewStream(stream);
           } else if (state.mode === 'local') {
             els.localMiniPreview.srcObject = stream;
-            state.remoteMeta = { width: state.actualWidth, height: state.actualHeight, fps: state.actualFps };
+            state.remoteMeta = {
+              width: state.actualWidth,
+              height: state.actualHeight,
+              fps: state.actualFps,
+              audio: !state.micMuted,
+              version: APP_VERSION
+            };
+            setDiag('diagVideo', `${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps · ${APP_VERSION}`, 'ok');
             attachStreamToBridge(stream);
           }
         } catch (err) {
@@ -3425,22 +3785,14 @@
         applyMicMuteState();
       });
 
-      els.btnSenderNewCode.addEventListener('click', () => {
-        initSenderPeer();
-        showToast('Neuer Raumcode erzeugt.', 'info');
-      });
-
-      // Empfänger-Login
-      els.btnConnectRoom.addEventListener('click', connectToSenderRoom);
+      // Empfänger-Login & Reconnect
+      els.btnConnectRoom.addEventListener('click', () => connectToSenderRoom());
       els.inputRoomCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') connectToSenderRoom(); });
+      els.btnBannerReconnect.addEventListener('click', handleRequestAgainOrReconnect);
+      els.btnRequestAgain.addEventListener('click', handleRequestAgainOrReconnect);
       els.btnDisconnectPlayer.addEventListener('click', () => {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         startReceiverConnectView();
-      });
-      els.btnRequestAgain.addEventListener('click', () => {
-        unlockAudioOnGesture();
-        sendStreamRequest('request-stream');
-        showToast('Stream erneut angefordert.', 'info', 2500);
       });
       els.btnToggleLive.addEventListener('click', () => setLivePreviewMode(!state.livePreviewVisible));
 
@@ -3460,7 +3812,6 @@
       els.delayVideo.addEventListener('play', updatePlayPauseButton);
       els.delayVideo.addEventListener('pause', updatePlayPauseButton);
 
-      // NEU: Stop / Starten Button & Overlay-Button
       els.btnStopBuffer.addEventListener('click', () => {
         if (state.isBufferingStopped) resumeBufferingFresh();
         else stopBufferingCompletely();
@@ -3514,7 +3865,7 @@
       });
 
       els.delaySlider.addEventListener('input', () => setDelaySeconds(parseInt(els.delaySlider.value, 10)));
-      document.querySelectorAll('.delay-preset').forEach(btn => {
+      document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
         btn.addEventListener('click', () => setDelaySeconds(parseInt(btn.dataset.delay, 10)));
       });
 
@@ -3523,7 +3874,7 @@
         btn.addEventListener('click', () => setClipDurationSeconds(parseInt(btn.dataset.clip, 10)));
       });
 
-      // Clip-Player Events (synchrones Play/Pause)
+      // Clip-Player Events
       els.cpBtnPlay.addEventListener('click', toggleClipPlaySync);
       els.cpPlayOverlay.addEventListener('click', toggleClipPlaySync);
       els.clipVideo.addEventListener('click', toggleClipPlaySync);
@@ -3560,7 +3911,7 @@
         const isLegacy = state.activeClip && !state.activeClip.formatVersion;
         const detail = err ? `Code ${err.code}` : 'Unbekannter Wiedergabefehler';
         els.cpErrorBox.textContent = isLegacy
-          ? `Dieser ältere Clip (${detail}) stammt aus einer früheren Version und ist nicht mehr abspielbar. Bitte lösche ihn und nimm einen neuen Clip auf.`
+          ? `Dieser ältere Clip (${detail}) stammt aus einer früheren Version. Bitte lösche ihn und nimm einen neuen Clip auf.`
           : `Video konnte nicht dekodiert werden (${detail}).`;
         els.cpErrorBox.classList.remove('hidden');
       });
@@ -3658,7 +4009,6 @@
          INITIALISIERUNG
          ========================================================= */
       window.addEventListener('load', async () => {
-        // HTTPS-Warnung nur bei echtem unsicherem Kontext einblenden
         if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
           els.httpsWarning.classList.remove('hidden');
         }
