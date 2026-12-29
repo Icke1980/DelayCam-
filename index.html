@@ -3,33 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1220" />
+  <meta name="theme-color" content="#0b1120" />
   <title>DelayCam – Zeitversetzte Video- &amp; Audio-Analyse</title>
-  <!-- PeerJS über CDN für WebRTC Signaling -->
+  <!-- PeerJS 1.5.4 für WebRTC Signaling -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     /* =========================================================
-       DESIGN-TOKENS (Dunkles Slate-Glassmorphism mit Cyan-Akzent)
+       DESIGN-TOKENS (Dunkles Navy/Slate-Glassmorphism)
        ========================================================= */
     :root {
-      --bg-app: #0b1220;
-      --bg-surface: #0f172a;
-      --bg-card: #162032;
-      --bg-card-hover: #1e2c44;
-      --border: #24344d;
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --border: #2c3c55;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
-      --accent: #22d3ee;
-      --accent-2: #38bdf8;
+      --accent: #38bdf8;
+      --accent-2: #22d3ee;
       --accent-dark: #062129;
-      --success: #10b981;
-      --success-dark: #052e20;
-      --warning: #f59e0b;
+      --emerald: #10b981;
+      --emerald-dark: #022c22;
+      --amber: #f59e0b;
+      --amber-dark: #291802;
       --danger: #ef4444;
       --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -43,7 +44,7 @@
       padding: 0;
       width: 100%;
       min-height: 100%;
-      background: radial-gradient(circle at top right, #132038 0%, var(--bg-app) 55%);
+      background: radial-gradient(circle at top right, #16233b 0%, var(--bg-app) 58%);
       color: var(--text-main);
       font-family: var(--font-sans);
       line-height: 1.45;
@@ -75,7 +76,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(17, 24, 39, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -95,13 +96,14 @@
       width: 36px;
       height: 36px;
       border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
       color: var(--accent-dark);
       display: grid;
       place-items: center;
       font-weight: 900;
       font-size: 0.95rem;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(34, 211, 238, 0.25);
     }
 
     .header-actions {
@@ -138,14 +140,14 @@
       border-color: rgba(16, 185, 129, 0.45);
       background: rgba(16, 185, 129, 0.14);
     }
-    .pill.ok .dot { background: var(--success); }
+    .pill.ok .dot { background: var(--emerald); }
 
     .pill.warn {
       color: #fde68a;
       border-color: rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.14);
     }
-    .pill.warn .dot { background: var(--warning); }
+    .pill.warn .dot { background: var(--amber); }
 
     .pill.err {
       color: #fecaca;
@@ -162,7 +164,7 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 200;
+      z-index: 300;
       width: min(92vw, 540px);
       display: flex;
       flex-direction: column;
@@ -188,8 +190,8 @@
     }
 
     .toast.error { border-left-color: var(--danger); background: #26141a; }
-    .toast.success { border-left-color: var(--success); background: #0f261c; }
-    .toast.warning { border-left-color: var(--warning); background: #271e10; }
+    .toast.success { border-left-color: var(--emerald); background: #0f261c; }
+    .toast.warning { border-left-color: var(--amber); background: #271e10; }
 
     .toast-close {
       color: var(--text-muted);
@@ -214,7 +216,7 @@
     }
 
     .panel {
-      background: rgba(22, 32, 50, 0.85);
+      background: rgba(17, 24, 39, 0.85);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
@@ -227,15 +229,15 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      min-height: 46px;
-      padding: 10px 15px;
+      min-height: 44px;
+      padding: 9px 14px;
       border-radius: var(--radius-md);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--text-main);
-      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
     }
 
     .btn:active { transform: scale(0.97); }
@@ -243,24 +245,31 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
       border-color: var(--accent);
       color: var(--accent-dark);
     }
     .btn-primary:hover { filter: brightness(1.08); }
 
     .btn-active {
-      background: var(--accent);
-      border-color: var(--accent-2);
+      background: var(--accent-2);
+      border-color: var(--accent);
       color: var(--accent-dark);
     }
 
-    .btn-save {
+    .btn-emerald {
       background: linear-gradient(135deg, #10b981, #059669);
       border-color: #34d399;
-      color: #022c22;
+      color: var(--emerald-dark);
     }
-    .btn-save:hover { filter: brightness(1.08); }
+    .btn-emerald:hover { filter: brightness(1.08); }
+
+    .btn-seek {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+    .btn-seek:hover { background: rgba(245, 158, 11, 0.24); }
 
     .btn-warn {
       background: rgba(245, 158, 11, 0.18);
@@ -277,7 +286,7 @@
 
     .btn-sm {
       min-height: 38px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-size: 0.84rem;
       border-radius: var(--radius-sm);
     }
@@ -294,9 +303,7 @@
       outline: none;
       width: 100%;
     }
-    .select-input:focus {
-      border-color: var(--accent);
-    }
+    .select-input:focus { border-color: var(--accent); }
 
     .field-group {
       display: flex;
@@ -357,7 +364,7 @@
       gap: 12px;
       padding: 22px;
       border-radius: var(--radius-lg);
-      background: rgba(22, 32, 50, 0.85);
+      background: rgba(17, 24, 39, 0.85);
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
@@ -365,7 +372,7 @@
 
     .mode-card:hover, .mode-card:focus-visible {
       border-color: var(--accent);
-      background: var(--bg-card-hover);
+      background: var(--bg-card);
       transform: translateY(-2px);
       outline: none;
     }
@@ -379,7 +386,7 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
-      background: rgba(34, 211, 238, 0.14);
+      background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
     }
 
@@ -398,7 +405,7 @@
 
     .mode-cta {
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent-2);
       font-size: 0.94rem;
     }
 
@@ -452,7 +459,7 @@
       text-align: center;
       padding: 16px 14px;
       border-radius: var(--radius-md);
-      background: var(--bg-surface);
+      background: var(--bg-app);
       border: 2px dashed var(--accent);
       margin-bottom: 14px;
     }
@@ -469,7 +476,7 @@
       font-size: clamp(2.4rem, 8vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 0.18em;
-      color: var(--accent);
+      color: var(--accent-2);
       margin: 4px 0;
       font-variant-numeric: tabular-nums;
     }
@@ -526,9 +533,7 @@
       outline: none;
     }
 
-    .code-input:focus {
-      border-color: var(--accent);
-    }
+    .code-input:focus { border-color: var(--accent); }
 
     /* =========================================================
        DELAY-PLAYER & ANALYSE-STEUERUNG
@@ -537,7 +542,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(17, 24, 39, 0.9);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 12px;
@@ -581,7 +586,7 @@
       background: #000;
     }
 
-    /* Verstecktes, aber aktiv gerendertes Live-Sink-Video (Android-Chrome-Fix) */
+    /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix) */
     #liveSink.sink-hidden {
       position: fixed;
       bottom: 0;
@@ -619,7 +624,7 @@
     }
 
     .hud-tag {
-      background: rgba(11, 18, 32, 0.84);
+      background: rgba(11, 17, 32, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #fff;
       padding: 5px 10px;
@@ -632,7 +637,7 @@
 
     .hud-tag.accent {
       border-color: var(--accent);
-      color: var(--accent);
+      color: var(--accent-2);
     }
 
     .hud-tag.live-badge {
@@ -641,10 +646,10 @@
       color: #fff;
     }
 
-    .buffer-overlay, .autoplay-overlay {
+    .stage-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(11, 18, 32, 0.9);
+      background: rgba(11, 17, 32, 0.9);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -652,12 +657,16 @@
       gap: 12px;
       padding: 20px;
       text-align: center;
-      z-index: 12;
+      z-index: 14;
     }
 
-    .autoplay-overlay {
-      background: rgba(11, 18, 32, 0.82);
-      z-index: 14;
+    .unmute-float-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
     .progress-track {
@@ -672,7 +681,7 @@
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
       transition: width 0.25s linear;
     }
 
@@ -699,7 +708,7 @@
     }
 
     .timeline-meta strong {
-      color: var(--accent);
+      color: var(--accent-2);
       font-size: 0.92rem;
     }
 
@@ -720,7 +729,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--accent-2);
       border: 3px solid var(--accent-dark);
       cursor: pointer;
     }
@@ -785,10 +794,10 @@
     /* Diagnose-Zeile */
     .diag-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
       padding: 10px;
-      background: #0a101d;
+      background: #090f1d;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       font-size: 0.8rem;
@@ -801,12 +810,12 @@
       padding: 6px 8px;
       background: var(--bg-surface);
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(36, 52, 77, 0.75);
+      border: 1px solid rgba(44, 60, 85, 0.75);
     }
 
     .diag-label {
       color: var(--text-muted);
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       font-weight: 700;
@@ -819,8 +828,8 @@
       word-break: break-word;
     }
 
-    .diag-val.ok { color: var(--success); }
-    .diag-val.warn { color: var(--warning); }
+    .diag-val.ok { color: var(--emerald); }
+    .diag-val.warn { color: var(--amber); }
     .diag-val.err { color: var(--danger); }
 
     /* Lokal-Test Kamera-Leiste */
@@ -853,102 +862,23 @@
     }
 
     /* =========================================================
-       CLIP-GALERIE & MODAL-PLAYER
+       CLIP-GALERIE & INTEGRIERTER CLIP-PLAYER (MODAL)
        ========================================================= */
-    .clips-section {
-      margin-top: 16px;
-    }
-
-    .clips-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .clip-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-      cursor: pointer;
-    }
-
-    .clip-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .clip-thumb-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      overflow: hidden;
-    }
-
-    .clip-thumb-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .clip-duration-badge {
-      position: absolute;
-      bottom: 6px;
-      right: 6px;
-      background: rgba(11, 18, 32, 0.85);
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .clip-meta {
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .clip-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .clip-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 10, 20, 0.84);
+      background: rgba(5, 10, 20, 0.86);
       backdrop-filter: blur(6px);
       z-index: 150;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
       overflow-y: auto;
     }
 
     .modal-box {
-      width: min(100%, 960px);
+      width: min(100%, 1020px);
       max-height: 94vh;
       overflow-y: auto;
       background: var(--bg-surface);
@@ -958,7 +888,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .modal-header {
@@ -969,8 +899,115 @@
       flex-wrap: wrap;
     }
 
-    .rename-input {
+    .clips-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .clip-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .clip-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .clip-card.selected {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .clip-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .clip-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clip-legacy-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      flex-shrink: 0;
+    }
+
+    .clip-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .clip-player-panel {
       background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clip-play-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 17, 32, 0.45);
+      z-index: 16;
+      cursor: pointer;
+    }
+
+    .clip-play-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: var(--accent-dark);
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .clip-error-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      font-size: 0.85rem;
+    }
+
+    .rename-input {
+      background: var(--bg-surface);
       border: 1px solid var(--accent);
       border-radius: var(--radius-sm);
       padding: 6px 10px;
@@ -1009,7 +1046,7 @@
   <!-- Toast-Container -->
   <div id="toast-container" aria-live="polite"></div>
 
-  <!-- Verstecktes Canvas für die Android-Chrome-Brücke -->
+  <!-- Offscreen-Canvas für die Android-Chrome-Brücke -->
   <canvas id="bridgeCanvas" style="display: none;"></canvas>
 
   <!-- =========================================================
@@ -1018,9 +1055,10 @@
   <main id="view-home" class="view">
     <section class="hero">
       <h1>Zeitversetzte Video- &amp; Audio-Analyse</h1>
-      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Zeitlupe und Clip-Speicher auf dem Tablet.</p>
+      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Zeitlupe und Clip-Speicher auf dem Tablet.</p>
     </section>
 
+    <!-- HTTPS-Warnung: standardmäßig versteckt, nur per JS bei unsicherem Kontext eingeblendet -->
     <div id="https-warning" class="https-warning hidden">
       <strong>Hinweis zu HTTPS:</strong> Diese Seite wird nicht über <code>https://</code> (oder <code>localhost</code>) geladen. Android Chrome blockiert Kamera &amp; Mikrofon ohne sichere Verbindung.
     </div>
@@ -1028,27 +1066,26 @@
     <section class="mode-grid">
       <button id="card-sender" class="mode-card" type="button">
         <span class="mode-badge">📱 Handy / Sender</span>
-        <h2>Als Kamera starten (Handy / Sender)</h2>
-        <p>Startet Kamera &amp; Mikrofon mit wählbarer Auflösung bis 4K und bis zu 120 fps und sendet per 4-stelligem Raumcode ans Tablet.</p>
+        <h2>Kamera (Handy / Sender)</h2>
+        <p>Startet Kamera &amp; Mikrofon (360p bis 4K, 15 bis 120 fps) und sendet per 4-stelligem Raumcode über WLAN oder Hotspot ans Tablet.</p>
         <span class="mode-cta">Kamera-Modus öffnen →</span>
       </button>
 
       <button id="card-receiver" class="mode-card" type="button">
         <span class="mode-badge">📺 Tablet / Empfänger</span>
-        <h2>Als Bildschirm starten (Tablet / Empfänger)</h2>
-        <p>Verbindet sich per Raumcode mit dem Handy, puffert Bild &amp; Ton stabil und bietet Pause, Zeitlupe und Rolling-Clip-Speicher.</p>
+        <h2>Bildschirm (Tablet / Empfänger)</h2>
+        <p>Verbindet sich per Raumcode mit dem Handy, puffert Bild &amp; Ton stabil und bietet Pause, Stop, Zeitlupe und Rolling-Clip-Speicher.</p>
         <span class="mode-cta">Monitor-Modus öffnen →</span>
       </button>
 
       <button id="card-local" class="mode-card" type="button">
         <span class="mode-badge">🧪 Einzelgerät</span>
         <h2>Lokal testen (1 Gerät)</h2>
-        <p>Teste Kamera, Auflösung, FPS, Zeitversatz, Zeitlupe und Clip-Speicher direkt auf diesem Gerät – komplett ohne Netzwerk.</p>
+        <p>Teste Kamera, Auflösung, FPS, Zeitversatz, Stop-Button, Zeitlupe und Clip-Speicher direkt auf diesem Gerät – ohne Netzwerk.</p>
         <span class="mode-cta">Lokal-Test starten →</span>
       </button>
     </section>
 
-    <!-- Kompakter Zugang zu gespeicherten Clips auf der Startseite -->
     <section class="home-clips-banner">
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
@@ -1056,7 +1093,7 @@
           Gespeicherte Videos jederzeit auch ohne aktive Kamera-Verbindung ansehen, in Zeitlupe analysieren oder herunterladen.
         </div>
       </div>
-      <button id="btn-home-open-clips" class="btn btn-save btn-sm" type="button">Clips öffnen →</button>
+      <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips öffnen →</button>
     </section>
   </main>
 
@@ -1097,19 +1134,19 @@
             <select id="sender-res-select" class="select-input">
               <option value="360p">360p (640×360)</option>
               <option value="480p">480p (854×480)</option>
-              <option value="720p" selected>720p HD (1280×720)</option>
-              <option value="1080p">1080p Full HD (1920×1080)</option>
-              <option value="1440p">1440p QHD (2560×1440)</option>
-              <option value="2160p">2160p 4K UHD (3840×2160)</option>
+              <option value="720p" selected>720p (1280×720)</option>
+              <option value="1080p">1080p (1920×1080)</option>
+              <option value="1440p">1440p (2560×1440)</option>
+              <option value="2160p">4K (3840×2160)</option>
             </select>
           </div>
           <div class="field-group">
             <label class="field-label" for="sender-fps-select">Bildrate (FPS)</label>
             <select id="sender-fps-select" class="select-input">
-              <option value="15">15 fps (Datensparsam)</option>
-              <option value="24">24 fps (Kino)</option>
+              <option value="15">15 fps</option>
+              <option value="24">24 fps</option>
               <option value="30" selected>30 fps (Standard)</option>
-              <option value="50">50 fps (Flüssig)</option>
+              <option value="50">50 fps</option>
               <option value="60">60 fps (Sport)</option>
               <option value="120">120 fps (High-Speed)</option>
             </select>
@@ -1117,13 +1154,13 @@
         </div>
 
         <div class="controls-grid">
-          <button id="btn-sender-flip" class="btn" type="button">🔄 Kamera wechseln</button>
-          <button id="btn-sender-mute" class="btn" type="button">🎙️ Mikrofon: AN</button>
+          <button id="btn-sender-flip" class="btn" type="button">🔄 Rückkamera</button>
+          <button id="btn-sender-mute" class="btn" type="button">🎙️ Ton: AN</button>
           <button id="btn-sender-newcode" class="btn" type="button">🔑 Neuer Code</button>
         </div>
 
         <p style="margin: 12px 0 0; font-size: 0.82rem; color: var(--text-muted);">
-          Änderungen an Auflösung oder FPS werden live an verbundene Tablets übertragen. Die Badge oben im Bild zeigt die tatsächlich von deiner Hardware gelieferten Werte.
+          Änderungen an Auflösung, FPS oder Kamera werden live ohne Verbindungsabbruch ans Tablet übertragen.
         </p>
       </div>
     </div>
@@ -1166,17 +1203,17 @@
         <video id="local-mini-preview" class="mini-preview" autoplay playsinline muted></video>
         <div>
           <strong style="font-size: 0.92rem;">Lokal-Test aktiv</strong>
-          <div id="local-actual-badge" style="font-size: 0.8rem; color: var(--accent);">Aktiv: —</div>
+          <div id="local-actual-badge" style="font-size: 0.8rem; color: var(--accent-2);">Aktiv: —</div>
         </div>
       </div>
       <div class="control-group">
         <select id="local-res-select" class="select-input" style="width: auto; min-height: 38px; padding: 4px 8px; font-size: 0.82rem;">
           <option value="360p">360p</option>
           <option value="480p">480p</option>
-          <option value="720p" selected>720p HD</option>
-          <option value="1080p">1080p FHD</option>
-          <option value="1440p">1440p QHD</option>
-          <option value="2160p">2160p 4K</option>
+          <option value="720p" selected>720p</option>
+          <option value="1080p">1080p</option>
+          <option value="1440p">1440p</option>
+          <option value="2160p">4K</option>
         </select>
         <select id="local-fps-select" class="select-input" style="width: auto; min-height: 38px; padding: 4px 8px; font-size: 0.82rem;">
           <option value="15">15 fps</option>
@@ -1187,15 +1224,15 @@
           <option value="120">120 fps</option>
         </select>
         <button id="btn-local-flip" class="btn btn-sm" type="button">🔄 Kamera</button>
-        <button id="btn-local-mute-mic" class="btn btn-sm" type="button">🎙️ Mikro: AN</button>
+        <button id="btn-local-mute-mic" class="btn btn-sm" type="button">🎙️ Ton: AN</button>
       </div>
     </div>
 
     <!-- Haupt-Player -->
     <div id="player-shell" class="player-shell">
       <div id="player-video-wrap" class="player-video-wrap">
-        <video id="delayVideo" playsinline></video>
-        <video id="liveSink" class="sink-hidden" autoplay playsinline muted></video>
+        <video id="delayVideo" playsinline webkit-playsinline></video>
+        <video id="liveSink" class="sink-hidden" autoplay playsinline webkit-playsinline muted></video>
 
         <!-- HUD oben im Video -->
         <div class="video-hud">
@@ -1205,7 +1242,7 @@
         </div>
 
         <!-- Puffer-Overlay -->
-        <div id="buffer-overlay" class="buffer-overlay">
+        <div id="buffer-overlay" class="stage-overlay">
           <div style="font-size: 1.2rem; font-weight: 800;" id="buffer-title">Puffere Stream...</div>
           <div id="buffer-subtitle" style="color: var(--text-muted); font-size: 0.98rem;">0.0 / 10 Sek.</div>
           <div class="progress-track">
@@ -1216,14 +1253,21 @@
           </div>
         </div>
 
-        <!-- Autoplay-Freigabe -->
-        <div id="autoplay-overlay" class="autoplay-overlay hidden">
-          <div style="font-size: 1.15rem; font-weight: 800;">Tippen für Ton / Start</div>
-          <p style="margin: 0; color: var(--text-muted); max-width: 360px; font-size: 0.9rem;">
-            Chrome hat den automatischen Start mit Ton blockiert. Tippe auf den Button, um Bild &amp; Ton zu starten.
+        <!-- Gestoppt-Overlay (NEU: bei Klick auf ⏹ Stop) -->
+        <div id="stopped-overlay" class="stage-overlay hidden">
+          <div style="font-size: 1.3rem; font-weight: 800;">⏹ Pufferung gestoppt</div>
+          <p style="margin: 0; color: var(--text-muted); max-width: 400px; font-size: 0.9rem;">
+            Verbindung bleibt aktiv. Beim Fortsetzen wird der Puffer neu aufgebaut. Bereits gepuffertes Material kann noch als Clip gespeichert werden.
           </p>
-          <button id="btn-unlock-autoplay" class="btn btn-primary" type="button">▶ Tippen für Ton / Start</button>
+          <button id="btn-overlay-resume" class="btn btn-emerald" type="button" style="min-width: 190px; font-size: 1rem;">
+            ▶ Puffer starten
+          </button>
         </div>
+
+        <!-- Floating Unmute-Button bei blockiertem Autoplay mit Ton -->
+        <button id="btn-unmute-float" class="btn btn-warn unmute-float-btn hidden" type="button">
+          🔇 Tippen für Ton
+        </button>
       </div>
 
       <!-- Zeitleiste -->
@@ -1238,16 +1282,20 @@
 
       <!-- Analyse-Steuerung -->
       <div class="control-rows">
-        <!-- Zeile 1: Wiedergabe, Sprünge & Clip speichern -->
+        <!-- Zeile 1: Pause, Stop/Starten, Sprünge & Clip speichern -->
         <div class="control-row" style="justify-content: space-between;">
           <div class="control-group">
-            <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 112px;">⏸ Pause</button>
-            <button id="btn-jump-m10" class="btn" type="button">⏪ -10s</button>
-            <button id="btn-jump-m3" class="btn" type="button">⏪ -3s</button>
-            <button id="btn-jump-p3" class="btn" type="button">+3s ⏩</button>
+            <button id="btn-play-pause" class="btn btn-primary" type="button" style="min-width: 108px;">⏸ Pause</button>
+            <button id="btn-stop-buffer" class="btn btn-danger" type="button" style="min-width: 108px;">⏹ Stop</button>
+            <button id="btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
+            <button id="btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
+            <button id="btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
             <button id="btn-sync-delay" class="btn" type="button">↺ Auf Zeitversatz (-10s)</button>
           </div>
-          <button id="btn-save-clip" class="btn btn-save" type="button">💾 Clip speichern (15s)</button>
+          <div class="control-group">
+            <button id="btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
+            <button id="btn-player-clips" class="btn" type="button">📁 Clips (<span id="player-clips-count">0</span>)</button>
+          </div>
         </div>
 
         <!-- Zeile 2: Tempo -->
@@ -1293,12 +1341,16 @@
             <span class="diag-label">Puffer-Status</span>
             <span id="diag-buffer" class="diag-val">0 Chunks · —</span>
           </div>
+          <div class="diag-item">
+            <span class="diag-label">Video-Info</span>
+            <span id="diag-video" class="diag-val">—</span>
+          </div>
         </div>
 
         <!-- Karte: Zeitversatz einstellen -->
         <div class="setting-card">
           <div class="setting-card-header">
-            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent);">10 Sek.</strong></span>
+            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--accent-2);">10 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
               <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
@@ -1308,106 +1360,103 @@
               <button class="btn btn-sm delay-preset" data-delay="60" type="button">60s</button>
             </div>
           </div>
-          <input id="delay-slider" type="range" min="1" max="90" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
+          <input id="delay-slider" type="range" min="1" max="60" step="1" value="10" aria-label="Zeitversatz in Sekunden" />
         </div>
 
         <!-- Karte: Clip-Speicher (Puffer davor) -->
         <div class="setting-card">
           <div class="setting-card-header">
-            <span>Clip-Speicher (Puffer davor): <strong id="clip-dur-label" style="color: var(--success);">15 Sek.</strong></span>
+            <span>Clip-Speicher (Puffer davor): <strong id="clip-dur-label" style="color: var(--emerald);">15 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm clip-preset" data-clip="5" type="button">5s</button>
               <button class="btn btn-sm clip-preset" data-clip="10" type="button">10s</button>
               <button class="btn btn-sm clip-preset btn-active" data-clip="15" type="button">15s</button>
-              <button class="btn btn-sm clip-preset" data-clip="20" type="button">20s</button>
               <button class="btn btn-sm clip-preset" data-clip="30" type="button">30s</button>
               <button class="btn btn-sm clip-preset" data-clip="60" type="button">60s</button>
+              <button class="btn btn-sm clip-preset" data-clip="120" type="button">120s</button>
             </div>
           </div>
           <input id="clip-dur-slider" type="range" min="3" max="120" step="1" value="15" aria-label="Clip-Länge in Sekunden" />
-          <div style="font-size: 0.8rem; color: var(--text-muted);">
-            Legt fest, wie viele Sekunden vor dem Speicherzeitpunkt zwischengespeichert und als Clip gesichert werden.
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
+            <span>Speichert die letzten eingestellten Sekunden bis zum Speicherzeitpunkt.</span>
+            <strong id="clip-ready-label" style="color: var(--emerald);">Bereit zum Speichern: 0.0 Sek.</strong>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Inline Clip-Galerie unter dem Player -->
-    <div class="panel clips-section">
-      <div class="modal-header">
-        <h3 style="margin: 0; font-size: 1.05rem;">📁 Gespeicherte Clips (<span id="inline-clips-count">0</span>)</h3>
-        <span style="font-size: 0.82rem; color: var(--text-muted);">Klicke auf einen Clip zur Zeitlupen-Analyse</span>
-      </div>
-      <div id="inline-clips-grid" class="clips-grid"></div>
     </div>
   </section>
 
   <!-- =========================================================
-       MODAL 1: CLIP-GALERIE (ÜBER HEADER / STARTSEITE)
+       MODAL: CLIP-GALERIE & INTEGRIERTER CLIP-PLAYER
        ========================================================= -->
-  <div id="modal-gallery" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
+  <div id="modal-clips" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="clips-modal-box" class="modal-box">
       <div class="modal-header">
-        <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips</h2>
-        <button id="btn-close-gallery" class="btn btn-sm" type="button">✕ Schließen</button>
-      </div>
-      <div id="modal-clips-grid" class="clips-grid"></div>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL 2: INTEGRIERTER CLIP-ANALYSE-PLAYER
-       ========================================================= -->
-  <div id="modal-clip-player" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div id="clip-player-box" class="modal-box">
-      <div class="modal-header">
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <h2 id="cp-title" style="margin: 0; font-size: 1.15rem;">Clip</h2>
-          <input id="cp-rename-input" class="rename-input hidden" type="text" maxlength="60" />
-          <button id="cp-btn-rename" class="btn btn-sm" type="button">✏️ Umbenennen</button>
-          <span id="cp-meta-badge" class="pill">—</span>
-        </div>
-        <button id="cp-btn-close" class="btn btn-sm" type="button">✕ Schließen</button>
+        <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
+        <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
 
-      <div class="player-video-wrap" style="max-height: 55vh;">
-        <video id="cp-video" playsinline></video>
-        <div class="video-hud">
-          <span id="cp-hud-time" class="hud-tag accent">00:00.0 / 00:00.0</span>
-          <span id="cp-hud-speed" class="hud-tag">1.0x</span>
-        </div>
-      </div>
-
-      <div class="timeline-box">
-        <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
-      </div>
-
-      <div class="control-row" style="justify-content: space-between;">
-        <div class="control-group">
-          <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 108px;">▶ Start</button>
-          <button id="cp-btn-m3" class="btn btn-sm" type="button">⏪ -3s</button>
-          <button id="cp-btn-fprev" class="btn btn-sm" type="button">⏮ -1 Frame</button>
-          <button id="cp-btn-fnext" class="btn btn-sm" type="button">+1 Frame ⏭</button>
-          <button id="cp-btn-p3" class="btn btn-sm" type="button">+3s ⏩</button>
+      <!-- Integrierter Clip-Player (sichtbar sobald ein Clip gewählt wurde) -->
+      <div id="clip-player-panel" class="clip-player-panel hidden">
+        <div class="modal-header">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong id="cp-title" style="font-size: 1.05rem;">Clip</strong>
+            <input id="cp-rename-input" class="rename-input hidden" type="text" maxlength="60" />
+            <button id="cp-btn-rename" class="btn btn-sm" type="button">✏️ Umbenennen</button>
+            <span id="cp-meta-badge" class="pill">—</span>
+          </div>
         </div>
 
-        <div class="control-group">
-          <button class="btn btn-sm cp-speed-btn" data-rate="0.25" type="button">0.25x</button>
-          <button class="btn btn-sm cp-speed-btn" data-rate="0.5" type="button">0.5x</button>
-          <button class="btn btn-sm cp-speed-btn" data-rate="0.75" type="button">0.75x</button>
-          <button class="btn btn-sm cp-speed-btn btn-active" data-rate="1" type="button">1.0x</button>
-        </div>
-      </div>
+        <div id="cp-error-box" class="clip-error-box hidden"></div>
 
-      <div class="control-row" style="justify-content: space-between;">
-        <div class="control-group">
-          <button id="cp-btn-fullscreen" class="btn btn-sm" type="button">⛶ Vollbild</button>
-          <button id="cp-btn-download" class="btn btn-save btn-sm" type="button">⬇ Herunterladen (.webm)</button>
+        <div class="player-video-wrap" style="max-height: 48vh;">
+          <video id="clipVideo" playsinline webkit-playsinline preload="auto"></video>
+          <div class="video-hud">
+            <span id="cp-hud-time" class="hud-tag accent">00:00.0 / 00:00.0</span>
+            <span id="cp-hud-speed" class="hud-tag">1.0x</span>
+          </div>
+          <!-- Zentriertes Play-Overlay zum synchronen Start per Tippen -->
+          <div id="cp-play-overlay" class="clip-play-center hidden">
+            <div class="clip-play-circle">▶</div>
+          </div>
+          <!-- Floating Unmute-Button falls Browser Autoplay mit Ton blockiert -->
+          <button id="cp-unmute-float" class="btn btn-warn unmute-float-btn hidden" type="button">
+            🔇 Tippen für Ton
+          </button>
         </div>
-        <div class="control-group">
+
+        <div class="timeline-box">
+          <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
+        </div>
+
+        <div class="control-row" style="justify-content: space-between;">
+          <div class="control-group">
+            <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 122px;">▶ Abspielen</button>
+            <button id="cp-btn-m3" class="btn btn-seek btn-sm" type="button">⏪ -3s</button>
+            <button id="cp-btn-fprev" class="btn btn-sm" type="button">⏮ -1 Frame</button>
+            <button id="cp-btn-fnext" class="btn btn-sm" type="button">+1 Frame ⏭</button>
+            <button id="cp-btn-p3" class="btn btn-seek btn-sm" type="button">+3s ⏩</button>
+          </div>
+
+          <div class="control-group">
+            <button class="btn btn-sm cp-speed-btn" data-rate="0.25" type="button">0.25x</button>
+            <button class="btn btn-sm cp-speed-btn" data-rate="0.5" type="button">0.5x</button>
+            <button class="btn btn-sm cp-speed-btn" data-rate="0.75" type="button">0.75x</button>
+            <button class="btn btn-sm cp-speed-btn btn-active" data-rate="1" type="button">1.0x</button>
+          </div>
+        </div>
+
+        <div class="control-row" style="justify-content: space-between;">
+          <div class="control-group">
+            <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
+            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button">📥 Download (.webm)</button>
+          </div>
           <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑 Löschen</button>
         </div>
       </div>
+
+      <!-- Liste aller gespeicherten Clips -->
+      <div id="modal-clips-list" class="clips-list"></div>
     </div>
   </div>
 
@@ -1418,7 +1467,7 @@
       /* =========================================================
          KONSTANTEN & KONFIGURATION
          ========================================================= */
-      const PEER_PREFIX = 'delaycam-v3-';
+      const PEER_PREFIX = 'delaycam-';
       const PEER_CONFIG = {
         debug: 1,
         config: {
@@ -1439,6 +1488,7 @@
         '2160p': { w: 3840, h: 2160 }
       };
 
+      // VP8 zuerst für maximale Android-Tablet-Kompatibilität
       const MIME_WITH_AUDIO = [
         'video/webm;codecs=vp8,opus',
         'video/webm;codecs=vp9,opus',
@@ -1446,13 +1496,219 @@
       ];
       const MIME_VIDEO_ONLY = [
         'video/webm;codecs=vp8',
+        'video/webm;codecs=vp9',
         'video/webm'
       ];
 
       const TIMESLICE_MS = 500;
-      const MAX_RING_SECONDS = 180; // RAM-Schutz
-      const DB_NAME = 'DelayCamClipsDB';
+      const MAX_MSE_SECONDS = 180;
+      const DB_NAME = 'DelayCamDB';
       const DB_STORE = 'clips';
+
+      /* =========================================================
+         WEBM CLUSTER RING PARSER & IN-PLACE TIMESTAMP REBASER
+         ========================================================= */
+      class WebmClusterRing {
+        constructor() {
+          this.reset();
+        }
+
+        reset() {
+          this.initHeader = null;
+          this.completedClusters = []; // { bytes: Uint8Array, tcRelOffset, tcByteLen, timecodeMs }
+          this.activeClusterBuf = null; // Uint8Array
+          this.activeMeta = null;       // { tcRelOffset, tcByteLen, timecodeMs }
+          this.preHeaderBuf = new Uint8Array(0);
+          this.lastTimecodeMs = -1;
+        }
+
+        static concat(a, b) {
+          if (!a || a.length === 0) return b;
+          if (!b || b.length === 0) return a;
+          const out = new Uint8Array(a.length + b.length);
+          out.set(a, 0);
+          out.set(b, a.length);
+          return out;
+        }
+
+        static readVintLength(firstByte) {
+          if (firstByte === 0) return -1;
+          let mask = 0x80;
+          let len = 1;
+          while (len <= 8 && (firstByte & mask) === 0) {
+            mask >>= 1;
+            len++;
+          }
+          return len <= 8 ? len : -1;
+        }
+
+        // Validiert einen echten WebM-Cluster-Header an Position idx
+        static parseClusterHeaderAt(buf, idx, minTimecodeMs) {
+          if (idx + 12 >= buf.length) return null;
+          // 1) Cluster ID: 0x1F 0x43 0xB6 0x75
+          if (buf[idx] !== 0x1F || buf[idx + 1] !== 0x43 || buf[idx + 2] !== 0xB6 || buf[idx + 3] !== 0x75) {
+            return null;
+          }
+          // 2) EBML VINT Größe des Clusters
+          const sizeStart = idx + 4;
+          const vintLen = WebmClusterRing.readVintLength(buf[sizeStart]);
+          if (vintLen < 1 || vintLen > 8) return null;
+
+          // 3) Direkt danach Timecode-Element (ID 0xE7)
+          const tcElPos = sizeStart + vintLen;
+          if (tcElPos + 3 >= buf.length) return null;
+          if (buf[tcElPos] !== 0xE7) return null;
+
+          // 4) 1-Byte-VINT-Größe (0x81..0x88 -> 1..8 Bytes)
+          const tcSizeByte = buf[tcElPos + 1];
+          if (tcSizeByte < 0x81 || tcSizeByte > 0x88) return null;
+          const tcByteLen = tcSizeByte & 0x7F;
+          const tcValPos = tcElPos + 2;
+          const nextElPos = tcValPos + tcByteLen;
+          if (nextElPos >= buf.length) return null;
+
+          // 5) Gültiges Folge-Element im Cluster
+          const nextId = buf[nextElPos];
+          if (nextId !== 0xA3 && nextId !== 0xA0 && nextId !== 0xA7 && nextId !== 0xAB && nextId !== 0x58) {
+            return null;
+          }
+
+          // 6) Big-Endian Unsigned Integer Timecode auslesen
+          let tc = 0;
+          for (let k = 0; k < tcByteLen; k++) {
+            tc = tc * 256 + buf[tcValPos + k];
+          }
+          if (minTimecodeMs >= 0 && tc < minTimecodeMs) return null;
+
+          return {
+            tcRelOffset: tcValPos - idx,
+            tcByteLen,
+            timecodeMs: tc
+          };
+        }
+
+        appendChunk(chunkBytes, maxKeepSeconds) {
+          if (!chunkBytes || chunkBytes.length === 0) return;
+
+          // Phase 1: Noch kein erster Cluster gefunden -> InitHeader sammeln
+          if (!this.initHeader) {
+            this.preHeaderBuf = WebmClusterRing.concat(this.preHeaderBuf, chunkBytes);
+            const buf = this.preHeaderBuf;
+            for (let i = 0; i <= buf.length - 12; i++) {
+              const parsed = WebmClusterRing.parseClusterHeaderAt(buf, i, -1);
+              if (parsed) {
+                this.initHeader = buf.slice(0, i);
+                this.activeClusterBuf = buf.slice(i);
+                this.activeMeta = parsed;
+                this.lastTimecodeMs = parsed.timecodeMs;
+                this.preHeaderBuf = new Uint8Array(0);
+                // Prüfen, ob im Rest bereits weitere Cluster liegen
+                this._splitExtraClustersInActive(12);
+                this.trim(maxKeepSeconds);
+                return;
+              }
+            }
+            return;
+          }
+
+          // Phase 2: An activeClusterBuf anhängen und ab (prevLen - 24) nach neuen Clustern scannen
+          const prevLen = this.activeClusterBuf.length;
+          this.activeClusterBuf = WebmClusterRing.concat(this.activeClusterBuf, chunkBytes);
+          const scanStart = Math.max(12, prevLen - 24);
+          this._splitExtraClustersInActive(scanStart);
+          this.trim(maxKeepSeconds);
+        }
+
+        _splitExtraClustersInActive(scanStart) {
+          let buf = this.activeClusterBuf;
+          let i = scanStart;
+          while (i <= buf.length - 12) {
+            const parsed = WebmClusterRing.parseClusterHeaderAt(buf, i, this.lastTimecodeMs);
+            if (parsed) {
+              // Bisherigen Cluster abschließen
+              this.completedClusters.push({
+                bytes: buf.slice(0, i),
+                tcRelOffset: this.activeMeta.tcRelOffset,
+                tcByteLen: this.activeMeta.tcByteLen,
+                timecodeMs: this.activeMeta.timecodeMs
+              });
+              // Neuen aktiven Cluster starten
+              buf = buf.slice(i);
+              this.activeClusterBuf = buf;
+              this.activeMeta = parsed;
+              this.lastTimecodeMs = parsed.timecodeMs;
+              i = 12;
+            } else {
+              i++;
+            }
+          }
+        }
+
+        trim(maxKeepSeconds) {
+          if (this.completedClusters.length <= 1 || !this.activeMeta) return;
+          const cutoffMs = this.activeMeta.timecodeMs - (maxKeepSeconds + 10) * 1000;
+          while (this.completedClusters.length > 1 && this.completedClusters[0].timecodeMs < cutoffMs) {
+            this.completedClusters.shift();
+          }
+        }
+
+        getBufferedSeconds() {
+          if (!this.initHeader || !this.activeMeta) return 0;
+          const firstTc = this.completedClusters.length > 0
+            ? this.completedClusters[0].timecodeMs
+            : this.activeMeta.timecodeMs;
+          return Math.max(0, (this.activeMeta.timecodeMs - firstTc) / 1000 + TIMESLICE_MS / 1000);
+        }
+
+        buildClip(targetSeconds, mimeType) {
+          if (!this.initHeader || !this.activeClusterBuf || !this.activeMeta) {
+            return null;
+          }
+
+          // Alle verfügbaren Cluster (abgeschlossene + Kopie des aktuellen)
+          const all = [
+            ...this.completedClusters,
+            {
+              bytes: this.activeClusterBuf.slice(),
+              tcRelOffset: this.activeMeta.tcRelOffset,
+              tcByteLen: this.activeMeta.tcByteLen,
+              timecodeMs: this.activeMeta.timecodeMs
+            }
+          ];
+
+          const latestTc = all[all.length - 1].timecodeMs;
+          const targetStartMs = latestTc - targetSeconds * 1000;
+
+          // Start-Index bestimmen (immer mindestens 1 Cluster)
+          let startIdx = 0;
+          for (let i = all.length - 1; i >= 0; i--) {
+            startIdx = i;
+            if (all[i].timecodeMs <= targetStartMs) break;
+          }
+
+          const selected = all.slice(startIdx);
+          const baseTc = selected[0].timecodeMs;
+
+          // In-Place Timecode-Rebasing (gleiche Byte-Breite, big-endian zero-padded)
+          const parts = [this.initHeader];
+          for (const cluster of selected) {
+            const cloned = cluster.bytes.slice();
+            let newTc = Math.max(0, cluster.timecodeMs - baseTc);
+            for (let k = cluster.tcByteLen - 1; k >= 0; k--) {
+              cloned[cluster.tcRelOffset + k] = newTc & 0xFF;
+              newTc = Math.floor(newTc / 256);
+            }
+            parts.push(cloned);
+          }
+
+          const durationSec = Math.max(
+            0.5,
+            (selected[selected.length - 1].timecodeMs - baseTc) / 1000 + TIMESLICE_MS / 1000
+          );
+          const blob = new Blob(parts, { type: mimeType || 'video/webm' });
+          return { blob, durationSec, clusterCount: selected.length };
+        }
+      }
 
       /* =========================================================
          GLOBALER ANWENDUNGSZUSTAND
@@ -1475,15 +1731,14 @@
         dataConn: null,
         mediaCall: null,
         senderViewers: new Map(), // peerId -> { conn, call }
-
-        // Remote Meta (vom Sender gemeldet)
         remoteMeta: { width: 1280, height: 720, fps: 30 },
 
         // Wake Lock
         wakeLock: null,
 
-        // Canvas + WebAudio Bridge
+        // Android-Chrome-Brücke & Stop-Status
         remoteStream: null,
+        isBufferingStopped: false,
         audioCtx: null,
         audioSourceNode: null,
         audioDestNode: null,
@@ -1503,18 +1758,16 @@
         sourceBuffer: null,
         chunkQueue: [],
         chunksReceived: 0,
-        totalRecordedSec: 0,
         isAppending: false,
         isTrimming: false,
         hasStartedPlayback: false,
         isScrubbing: false,
-        selectedMimeType: null,
+        selectedMimeType: 'video/webm',
         uiInterval: null,
         objectUrl: null,
 
-        // Rolling Clip Ring Buffer
-        webmInitSegment: null,
-        clipChunkRing: [], // { data: Uint8Array, startSec, endSec }
+        // Rolling Clip Ring
+        clusterRing: new WebmClusterRing(),
 
         // IndexedDB & Clip Player
         db: null,
@@ -1532,7 +1785,8 @@
         btnHeaderClips: document.getElementById('btn-header-clips'),
         headerClipsCount: document.getElementById('header-clips-count'),
         homeClipsCount: document.getElementById('home-clips-count'),
-        inlineClipsCount: document.getElementById('inline-clips-count'),
+        playerClipsCount: document.getElementById('player-clips-count'),
+        modalClipsCount: document.getElementById('modal-clips-count'),
         btnHomeOpenClips: document.getElementById('btn-home-open-clips'),
         wakeLockPill: document.getElementById('wakelock-pill'),
         wakeLockText: document.getElementById('wakelock-text'),
@@ -1589,8 +1843,9 @@
         bufferTitle: document.getElementById('buffer-title'),
         bufferSubtitle: document.getElementById('buffer-subtitle'),
         bufferProgressFill: document.getElementById('buffer-progress-fill'),
-        autoplayOverlay: document.getElementById('autoplay-overlay'),
-        btnUnlockAutoplay: document.getElementById('btn-unlock-autoplay'),
+        stoppedOverlay: document.getElementById('stopped-overlay'),
+        btnOverlayResume: document.getElementById('btn-overlay-resume'),
+        btnUnmuteFloat: document.getElementById('btn-unmute-float'),
 
         timelineStart: document.getElementById('timeline-start'),
         timelineOffset: document.getElementById('timeline-offset'),
@@ -1598,11 +1853,13 @@
         timelineSlider: document.getElementById('timeline-slider'),
 
         btnPlayPause: document.getElementById('btn-play-pause'),
+        btnStopBuffer: document.getElementById('btn-stop-buffer'),
         btnJumpM10: document.getElementById('btn-jump-m10'),
         btnJumpM3: document.getElementById('btn-jump-m3'),
         btnJumpP3: document.getElementById('btn-jump-p3'),
         btnSyncDelay: document.getElementById('btn-sync-delay'),
         btnSaveClip: document.getElementById('btn-save-clip'),
+        btnPlayerClips: document.getElementById('btn-player-clips'),
         btnPlayerMute: document.getElementById('btn-player-mute'),
         volumeSlider: document.getElementById('volume-slider'),
         btnToggleLive: document.getElementById('btn-toggle-live'),
@@ -1614,36 +1871,37 @@
         delaySlider: document.getElementById('delay-slider'),
         clipDurLabel: document.getElementById('clip-dur-label'),
         clipDurSlider: document.getElementById('clip-dur-slider'),
+        clipReadyLabel: document.getElementById('clip-ready-label'),
 
         // Diagnose
         diagSignal: document.getElementById('diag-signal'),
         diagIce: document.getElementById('diag-ice'),
         diagInput: document.getElementById('diag-input'),
         diagBuffer: document.getElementById('diag-buffer'),
+        diagVideo: document.getElementById('diag-video'),
 
-        // Galerie & Clip Player
-        inlineClipsGrid: document.getElementById('inline-clips-grid'),
-        modalGallery: document.getElementById('modal-gallery'),
-        modalClipsGrid: document.getElementById('modal-clips-grid'),
-        btnCloseGallery: document.getElementById('btn-close-gallery'),
-
-        modalClipPlayer: document.getElementById('modal-clip-player'),
-        clipPlayerBox: document.getElementById('clip-player-box'),
+        // Clips Modal & Player
+        modalClips: document.getElementById('modal-clips'),
+        btnCloseClipsModal: document.getElementById('btn-close-clips-modal'),
+        modalClipsList: document.getElementById('modal-clips-list'),
+        clipPlayerPanel: document.getElementById('clip-player-panel'),
         cpTitle: document.getElementById('cp-title'),
         cpRenameInput: document.getElementById('cp-rename-input'),
         cpBtnRename: document.getElementById('cp-btn-rename'),
         cpMetaBadge: document.getElementById('cp-meta-badge'),
-        cpBtnClose: document.getElementById('cp-btn-close'),
-        cpVideo: document.getElementById('cp-video'),
+        cpErrorBox: document.getElementById('cp-error-box'),
+        clipVideo: document.getElementById('clipVideo'),
         cpHudTime: document.getElementById('cp-hud-time'),
         cpHudSpeed: document.getElementById('cp-hud-speed'),
+        cpPlayOverlay: document.getElementById('cp-play-overlay'),
+        cpUnmuteFloat: document.getElementById('cp-unmute-float'),
         cpSlider: document.getElementById('cp-slider'),
         cpBtnPlay: document.getElementById('cp-btn-play'),
         cpBtnM3: document.getElementById('cp-btn-m3'),
         cpBtnFprev: document.getElementById('cp-btn-fprev'),
         cpBtnFnext: document.getElementById('cp-btn-fnext'),
         cpBtnP3: document.getElementById('cp-btn-p3'),
-        cpBtnFullscreen: document.getElementById('cp-btn-fullscreen'),
+        cpBtnMute: document.getElementById('cp-btn-mute'),
         cpBtnDownload: document.getElementById('cp-btn-download'),
         cpBtnDelete: document.getElementById('cp-btn-delete')
       };
@@ -1726,7 +1984,7 @@
         return String(Math.floor(1000 + Math.random() * 9000));
       }
 
-      function unlockAudioAndMediaOnGesture() {
+      function unlockAudioOnGesture() {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {
@@ -1778,12 +2036,12 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && state.mode !== 'home') {
-          requestWakeLock(state.mode === 'sender' ? 'Kamera aktiv' : 'Bildschirm aktiv');
+          requestWakeLock('Bildschirm aktiv');
         }
       });
 
       /* =========================================================
-         KAMERA & MIKROFON (ERWEITERTE AUFLÖSUNGEN & FPS)
+         KAMERA & MIKROFON (360p–4K, 15–120 FPS)
          ========================================================= */
       async function startCameraStream() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -1810,6 +2068,7 @@
           const stream = await navigator.mediaDevices.getUserMedia(constraints);
           state.localStream = stream;
           applyMicMuteState();
+          updateFacingButtonLabel();
 
           const vTrack = stream.getVideoTracks()[0];
           if (vTrack && typeof vTrack.getSettings === 'function') {
@@ -1848,8 +2107,12 @@
       function applyMicMuteState() {
         if (!state.localStream) return;
         state.localStream.getAudioTracks().forEach(t => { t.enabled = !state.micMuted; });
-        els.btnSenderMute.textContent = state.micMuted ? '🔇 Mikrofon: AUS' : '🎙️ Mikrofon: AN';
-        els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Mikro: AUS' : '🎙️ Mikro: AN';
+        els.btnSenderMute.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+        els.btnLocalMuteMic.textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
+      }
+
+      function updateFacingButtonLabel() {
+        els.btnSenderFlip.textContent = state.facingMode === 'environment' ? '🔄 Rückkamera' : '🔄 Frontkamera';
       }
 
       async function applySenderMaxBitrate(peerConnection) {
@@ -1872,7 +2135,6 @@
         const audioTrack = newStream.getAudioTracks()[0];
 
         for (const [viewerId, entry] of state.senderViewers.entries()) {
-          // Neue Metadaten ans Tablet senden
           if (entry.conn && entry.conn.open) {
             entry.conn.send({
               type: 'stream-meta',
@@ -1910,7 +2172,7 @@
         state.mode = 'sender';
         showView('sender');
         setConnectionPill('Starte Kamera...', 'warn');
-        await requestWakeLock('Kamera aktiv');
+        await requestWakeLock('Bildschirm aktiv');
 
         try {
           const stream = await startCameraStream();
@@ -1953,9 +2215,8 @@
           }
 
           conn.on('data', (msg) => {
-            if (msg && msg.type === 'request-stream') {
+            if (msg && (msg.type === 'hello' || msg.type === 'request-stream')) {
               const targetId = msg.peerId || viewerId;
-              // Zuerst Metadaten schicken, dann Media-Call starten
               conn.send({
                 type: 'stream-meta',
                 width: state.actualWidth,
@@ -1995,7 +2256,7 @@
         entry.call = call;
         state.senderViewers.set(viewerPeerId, entry);
         updateSenderViewerCount();
-        showToast(`Stream (${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps) gesendet.`, 'success', 3000);
+        showToast(`Stream (${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps) gesendet.`, 'success', 2800);
 
         setTimeout(() => applySenderMaxBitrate(call.peerConnection), 500);
 
@@ -2048,7 +2309,7 @@
       }
 
       function connectToSenderRoom() {
-        unlockAudioAndMediaOnGesture();
+        unlockAudioOnGesture();
         const code = els.inputRoomCode.value.replace(/\D/g, '').trim();
         if (code.length !== 4) {
           showToast('Bitte gib einen gültigen 4-stelligen Raumcode ein.', 'warning');
@@ -2079,12 +2340,13 @@
           setDiag('diagIce', 'Warte auf Call...', 'warn');
           setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
           setDiag('diagBuffer', '0 Chunks · —', '');
+          setDiag('diagVideo', '—', '');
 
           conn.on('open', () => {
             els.btnConnectRoom.disabled = false;
             setConnectionPill(`Verbunden (${code})`, 'ok');
             setDiag('diagSignal', 'Verbunden', 'ok');
-            sendStreamRequest();
+            sendStreamRequest('hello');
           });
 
           conn.on('data', (msg) => {
@@ -2097,11 +2359,11 @@
                 fps: msg.fps || 30
               };
               setDiag('diagInput', `${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps} fps`, 'ok');
-              // Wenn sich Auflösung/FPS im laufenden Betrieb ändert, Brücke neu starten
-              if (state.remoteStream && els.liveSink.videoWidth > 0 && (prevFps !== state.remoteMeta.fps || prevW !== state.remoteMeta.width)) {
+              // Bei laufender Pufferung Brücke an neue Auflösung/FPS anpassen
+              if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0 && (prevFps !== state.remoteMeta.fps || prevW !== state.remoteMeta.width)) {
                 showToast(`Kamera umgestellt auf ${state.remoteMeta.width}×${state.remoteMeta.height} @ ${state.remoteMeta.fps} fps`, 'info', 3000);
                 setTimeout(() => {
-                  if (state.remoteStream && els.liveSink.videoWidth > 0) {
+                  if (!state.isBufferingStopped && state.remoteStream && els.liveSink.videoWidth > 0) {
                     startCanvasBridgeAndRecorder(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, state.remoteMeta.fps, true);
                   }
                 }, 400);
@@ -2167,10 +2429,12 @@
         });
       }
 
-      function sendStreamRequest() {
+      function sendStreamRequest(type = 'request-stream') {
         if (state.dataConn && state.dataConn.open && state.ownPeerId) {
-          state.dataConn.send({ type: 'request-stream', peerId: state.ownPeerId });
-          els.bufferTitle.textContent = 'Puffere Stream...';
+          state.dataConn.send({ type, peerId: state.ownPeerId });
+          if (!state.isBufferingStopped) {
+            els.bufferTitle.textContent = 'Puffere Stream...';
+          }
         } else {
           showToast('Keine aktive Signal-Verbindung zum Handy.', 'warning');
         }
@@ -2180,7 +2444,7 @@
          MODUS 3: LOKAL TESTEN (1 GERÄT)
          ========================================================= */
       async function startLocalTestMode() {
-        unlockAudioAndMediaOnGesture();
+        unlockAudioOnGesture();
         cleanupAll();
         state.mode = 'local';
         setConnectionPill('Lokal-Test', 'ok');
@@ -2205,21 +2469,26 @@
       }
 
       /* =========================================================
-         ANDROID-CHROME-BRÜCKE (liveSink -> Canvas + WebAudio -> MediaRecorder -> MSE)
+         ANDROID-CHROME-BRÜCKE & STOP/START PUFFER-STEUERUNG
          ========================================================= */
       function preparePlayerShell(isLocal) {
-        stopBridgeAndDelayEngine();
+        stopBridgeAndDelayEngine(true);
+        state.isBufferingStopped = false;
+        updateStopButtonUI();
+
         showView('player');
         els.localCamBar.classList.toggle('hidden', !isLocal);
         els.btnDisconnectPlayer.classList.toggle('hidden', isLocal);
         els.btnRequestAgain.classList.toggle('hidden', isLocal);
 
         setLivePreviewMode(false);
+        els.stoppedOverlay.classList.add('hidden');
         els.bufferOverlay.classList.remove('hidden');
-        els.autoplayOverlay.classList.add('hidden');
+        els.btnUnmuteFloat.classList.add('hidden');
         els.bufferTitle.textContent = 'Puffere Stream...';
         els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
         els.bufferProgressFill.style.width = '0%';
+        els.timelineStatus.textContent = 'Aufnahme läuft';
 
         const video = els.delayVideo;
         video.pause();
@@ -2234,19 +2503,23 @@
       }
 
       function attachStreamToBridge(stream) {
-        stopBridgeAndDelayEngine();
+        stopBridgeAndDelayEngine(true);
         state.remoteStream = stream;
+        state.isBufferingStopped = false;
+        updateStopButtonUI();
 
         const sink = els.liveSink;
         sink.srcObject = stream;
         sink.muted = true;
         sink.play().catch(() => {});
 
+        els.stoppedOverlay.classList.add('hidden');
         els.bufferOverlay.classList.remove('hidden');
         els.bufferTitle.textContent = 'Puffere Stream...';
         setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
 
         const checkFirstFrame = () => {
+          if (state.isBufferingStopped) return;
           if (sink.videoWidth > 0 && sink.videoHeight > 0) {
             clearInterval(state.waitFrameTimer);
             state.waitFrameTimer = null;
@@ -2264,6 +2537,67 @@
         checkFirstFrame();
       }
 
+      // NEU: Pufferung komplett stoppen (WebRTC-Verbindung & ClusterRing bleiben erhalten!)
+      function stopBufferingCompletely() {
+        if (state.isBufferingStopped) return;
+        state.isBufferingStopped = true;
+        updateStopButtonUI();
+
+        // Canvas-Pump, MediaRecorder und MediaSource sauber beenden, aber clusterRing NICHT löschen!
+        stopBridgeAndDelayEngine(false);
+
+        els.bufferOverlay.classList.add('hidden');
+        els.btnUnmuteFloat.classList.add('hidden');
+        els.stoppedOverlay.classList.remove('hidden');
+        els.timelineStatus.textContent = '⏹ Gestoppt';
+        setDiag('diagBuffer', 'Gestoppt (Verbindung aktiv)', 'warn');
+        updatePlayPauseButton();
+        showToast('Pufferung gestoppt. Verbindung bleibt aktiv.', 'info', 2800);
+      }
+
+      // NEU: Pufferung nach Stop frisch neu starten
+      function resumeBufferingFresh() {
+        unlockAudioOnGesture();
+        if (!state.remoteStream) {
+          showToast('Kein aktiver Kamera-Stream vorhanden.', 'warning');
+          return;
+        }
+        state.isBufferingStopped = false;
+        updateStopButtonUI();
+
+        // Alten ClusterRing & MediaSource leeren und frisch starten
+        state.clusterRing.reset();
+        els.clipReadyLabel.textContent = 'Bereit zum Speichern: 0.0 Sek.';
+        els.stoppedOverlay.classList.add('hidden');
+        els.bufferOverlay.classList.remove('hidden');
+        els.bufferTitle.textContent = 'Puffere Stream...';
+        els.bufferSubtitle.textContent = `0.0 / ${state.delaySeconds} Sek.`;
+        els.bufferProgressFill.style.width = '0%';
+        els.timelineStatus.textContent = 'Aufnahme läuft';
+
+        const sink = els.liveSink;
+        sink.srcObject = state.remoteStream;
+        sink.muted = true;
+        sink.play().catch(() => {});
+
+        const w = sink.videoWidth || state.remoteMeta.width || 1280;
+        const h = sink.videoHeight || state.remoteMeta.height || 720;
+        const fps = state.remoteMeta.fps || 30;
+        startCanvasBridgeAndRecorder(state.remoteStream, w, h, fps, true);
+      }
+
+      function updateStopButtonUI() {
+        if (state.isBufferingStopped) {
+          els.btnStopBuffer.textContent = '▶ Starten';
+          els.btnStopBuffer.classList.remove('btn-danger');
+          els.btnStopBuffer.classList.add('btn-emerald');
+        } else {
+          els.btnStopBuffer.textContent = '⏹ Stop';
+          els.btnStopBuffer.classList.remove('btn-emerald');
+          els.btnStopBuffer.classList.add('btn-danger');
+        }
+      }
+
       function selectMimeType(withAudio) {
         if (typeof MediaRecorder === 'undefined' || typeof MediaSource === 'undefined') return null;
         const list = withAudio ? MIME_WITH_AUDIO : MIME_VIDEO_ONLY;
@@ -2279,8 +2613,10 @@
         stopRecorderAndMediaSourceOnly();
         stopCanvasDrawLoop();
 
-        const targetW = Math.max(2, Math.floor(srcWidth / 2) * 2);
-        const targetH = Math.max(2, Math.floor(srcHeight / 2) * 2);
+        const safeW = srcWidth > 0 ? srcWidth : 1280;
+        const safeH = srcHeight > 0 ? srcHeight : 720;
+        const targetW = Math.max(2, Math.floor(safeW / 2) * 2);
+        const targetH = Math.max(2, Math.floor(safeH / 2) * 2);
         const fps = Math.max(15, Math.min(120, targetFps || 30));
 
         const canvas = els.bridgeCanvas;
@@ -2288,10 +2624,10 @@
         canvas.height = targetH;
         const ctx = canvas.getContext('2d', { alpha: false });
 
-        // Flüssiges Zeichnen per requestVideoFrameCallback (Fallback: requestAnimationFrame)
         const sink = els.liveSink;
         if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
           const onVideoFrame = () => {
+            if (state.isBufferingStopped) return;
             if (sink.readyState >= 2) {
               ctx.drawImage(sink, 0, 0, targetW, targetH);
             }
@@ -2300,6 +2636,7 @@
           state.bridgeVfcId = sink.requestVideoFrameCallback(onVideoFrame);
         } else {
           const drawRaf = () => {
+            if (state.isBufferingStopped) return;
             state.bridgeRafId = requestAnimationFrame(drawRaf);
             if (sink.readyState >= 2) {
               ctx.drawImage(sink, 0, 0, targetW, targetH);
@@ -2350,10 +2687,9 @@
         state.selectedMimeType = mimeType;
         state.bridgeModeLabel = audioRouted ? 'Canvas+Audio' : 'Canvas (ohne Ton)';
         state.chunksReceived = 0;
-        state.totalRecordedSec = 0;
-        state.webmInitSegment = null;
-        state.clipChunkRing = [];
+        state.clusterRing.reset();
         setDiag('diagBuffer', `0 Chunks · ${state.bridgeModeLabel}`, 'warn');
+        setDiag('diagVideo', `${targetW}×${targetH} · ${fps}fps`, 'ok');
 
         const ms = new MediaSource();
         state.mediaSource = ms;
@@ -2391,11 +2727,11 @@
           }
         }, { once: true });
 
-        // 3,5-Sekunden-Audio-Watchdog
+        // 3,5-Sekunden-Watchdog: Video-Only-Fallback falls Audio-Puffer hängt
         if (state.watchdogTimer) clearTimeout(state.watchdogTimer);
         if (audioRouted) {
           state.watchdogTimer = setTimeout(() => {
-            if (state.chunksReceived === 0 && els.liveSink.videoWidth > 0 && state.remoteStream) {
+            if (!state.isBufferingStopped && state.chunksReceived === 0 && els.liveSink.videoWidth > 0 && state.remoteStream) {
               showToast('Audio-Puffer hängt – automatischer Video-Only-Fallback aktiv.', 'warning', 5000);
               startCanvasBridgeAndRecorder(state.remoteStream, els.liveSink.videoWidth, els.liveSink.videoHeight, fps, false);
             }
@@ -2405,73 +2741,6 @@
         if (!state.uiInterval) {
           state.uiInterval = setInterval(updatePlayerUiAndBuffer, 200);
         }
-      }
-
-      /* =========================================================
-         WEBM CLUSTER-ANALYSE & ROLLING CLIP RING BUFFER
-         ========================================================= */
-      function findClusterMarker(bytes, fromIndex = 0) {
-        const limit = bytes.length - 4;
-        for (let i = fromIndex; i <= limit; i++) {
-          if (bytes[i] === 0x1F && bytes[i + 1] === 0x43 && bytes[i + 2] === 0xB6 && bytes[i + 3] === 0x75) {
-            return i;
-          }
-        }
-        return -1;
-      }
-
-      function readEbmlVintLength(firstByte) {
-        let mask = 0x80;
-        let len = 1;
-        while (len <= 8 && (firstByte & mask) === 0) {
-          mask >>= 1;
-          len++;
-        }
-        return len;
-      }
-
-      function rebaseWebmClusterTimecodes(clusterBytes) {
-        const out = new Uint8Array(clusterBytes);
-        let pos = 0;
-        let firstClusterTs = null;
-
-        while (pos < out.length - 8) {
-          const clusterIdx = findClusterMarker(out, pos);
-          if (clusterIdx === -1) break;
-
-          // Cluster-Header überspringen: 4 Bytes ID + VINT Größe
-          const sizeStart = clusterIdx + 4;
-          if (sizeStart >= out.length) break;
-          const vintLen = readEbmlVintLength(out[sizeStart]);
-          const bodyStart = sizeStart + vintLen;
-
-          // Direkt im Cluster-Anfang nach Timecode-Element (ID 0xE7) suchen
-          const searchEnd = Math.min(out.length - 2, bodyStart + 20);
-          for (let j = bodyStart; j < searchEnd; j++) {
-            if (out[j] === 0xE7) {
-              const tcSizeByte = out[j + 1];
-              // Übliche 1-Byte-VINT-Größe (0x81..0x88 -> 1..8 Bytes Payload)
-              if ((tcSizeByte & 0x80) !== 0) {
-                const payloadLen = tcSizeByte & 0x7F;
-                if (payloadLen >= 1 && payloadLen <= 8 && j + 2 + payloadLen <= out.length) {
-                  let ts = 0;
-                  for (let k = 0; k < payloadLen; k++) {
-                    ts = ts * 256 + out[j + 2 + k];
-                  }
-                  if (firstClusterTs === null) firstClusterTs = ts;
-                  let newTs = Math.max(0, ts - firstClusterTs);
-                  for (let k = payloadLen - 1; k >= 0; k--) {
-                    out[j + 2 + k] = newTs & 0xFF;
-                    newTs = Math.floor(newTs / 256);
-                  }
-                }
-              }
-              break;
-            }
-          }
-          pos = bodyStart + 1;
-        }
-        return out;
       }
 
       function startMediaRecorder(recordStream, mimeType, videoBitsPerSecond) {
@@ -2484,35 +2753,18 @@
           state.mediaRecorder = recorder;
 
           recorder.ondataavailable = async (event) => {
-            if (!event.data || event.data.size === 0) return;
+            if (state.isBufferingStopped || !event.data || event.data.size === 0) return;
             try {
               const buf = await event.data.arrayBuffer();
               const bytes = new Uint8Array(buf);
-              const chunkDur = TIMESLICE_MS / 1000;
-              const startSec = state.totalRecordedSec;
-              const endSec = startSec + chunkDur;
-              state.totalRecordedSec = endSec;
               state.chunksReceived += 1;
 
-              // Einmalig reinen WebM-Init-Header extrahieren
-              if (!state.webmInitSegment) {
-                const clusterPos = findClusterMarker(bytes, 0);
-                if (clusterPos > 0) {
-                  state.webmInitSegment = bytes.slice(0, clusterPos);
-                }
-              }
+              // 1) In den WebmClusterRing für saubere Clips einspeisen
+              state.clusterRing.appendChunk(bytes, state.clipDurationSec);
 
-              // In den Rolling-Clip-Ringpuffer legen
-              state.clipChunkRing.push({ data: bytes, startSec, endSec });
-              pruneClipChunkRing();
-
-              // An MediaSource-Queue übergeben
+              // 2) In die MediaSource-Queue für den Delay-Player einspeisen
               state.chunkQueue.push(buf);
-              setDiag(
-                'diagBuffer',
-                `${state.chunksReceived} Chunks · ${state.bridgeModeLabel}`,
-                'ok'
-              );
+              setDiag('diagBuffer', `${state.chunksReceived} Chunks · ${state.bridgeModeLabel}`, 'ok');
               processChunkQueue();
             } catch (_) {}
           };
@@ -2521,14 +2773,6 @@
           recorder.start(TIMESLICE_MS);
         } catch (err) {
           showToast('MediaRecorder-Fehler: ' + err.message, 'error', 6000);
-        }
-      }
-
-      function pruneClipChunkRing() {
-        const keepSec = Math.min(MAX_RING_SECONDS, Math.max(state.clipDurationSec, state.delaySeconds) + 25);
-        const cutoff = state.totalRecordedSec - keepSec;
-        while (state.clipChunkRing.length > 4 && state.clipChunkRing[0].endSec < cutoff) {
-          state.clipChunkRing.shift();
         }
       }
 
@@ -2559,7 +2803,7 @@
 
         const start = sb.buffered.start(0);
         const end = sb.buffered.end(sb.buffered.length - 1);
-        const maxKeep = Math.min(MAX_RING_SECONDS, Math.max(state.clipDurationSec, state.delaySeconds) + 30);
+        const maxKeep = Math.min(MAX_MSE_SECONDS, Math.max(state.delaySeconds, state.clipDurationSec) + 25);
 
         if (end - start > maxKeep) {
           const safeRemoveEnd = Math.min(end - maxKeep + 10, Math.max(start, video.currentTime - 2));
@@ -2599,6 +2843,11 @@
       }
 
       function updatePlayerUiAndBuffer() {
+        const ringSec = state.clusterRing.getBufferedSeconds();
+        els.clipReadyLabel.textContent = `Bereit zum Speichern: ${Math.min(ringSec, state.clipDurationSec).toFixed(1)} Sek.`;
+
+        if (state.isBufferingStopped) return;
+
         const video = els.delayVideo;
         const { start, end, duration } = getBufferRange();
 
@@ -2610,10 +2859,15 @@
           if (duration >= state.delaySeconds) {
             state.hasStartedPlayback = true;
             els.bufferOverlay.classList.add('hidden');
-            video.currentTime = Math.max(start, end - state.delaySeconds);
-            attemptVideoPlay();
+            video.currentTime = Math.max(start + 0.05, end - state.delaySeconds);
+            attemptDelayVideoPlay();
           }
           return;
+        }
+
+        // Schutz gegen SourceBuffer-Eviction-Stall
+        if (duration > 0 && video.currentTime < start) {
+          video.currentTime = start + 0.1;
         }
 
         if (duration > 0) {
@@ -2631,119 +2885,67 @@
         }
       }
 
-      function attemptVideoPlay() {
+      // Zuverlässiger Autoplay-Start (Fallback auf muted + Floating Unmute-Button)
+      function attemptDelayVideoPlay() {
         const video = els.delayVideo;
         const p = video.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            els.autoplayOverlay.classList.add('hidden');
+            if (!video.muted) els.btnUnmuteFloat.classList.add('hidden');
             updatePlayPauseButton();
           }).catch(() => {
-            els.autoplayOverlay.classList.remove('hidden');
-            updatePlayPauseButton();
+            video.muted = true;
+            els.btnPlayerMute.textContent = '🔇';
+            els.btnUnmuteFloat.classList.remove('hidden');
+            video.play().then(updatePlayPauseButton).catch(updatePlayPauseButton);
           });
         }
       }
 
       /* =========================================================
-         CLIP SPEICHERN (ROLLING BUFFER -> REBASED WEBM -> INDEXEDDB)
+         CLIP SPEICHERN (WebmClusterRing -> ArrayBuffer -> IndexedDB)
          ========================================================= */
-      function captureThumbnailDataUrl() {
-        try {
-          const srcVideo = state.livePreviewVisible ? els.liveSink : els.delayVideo;
-          if (!srcVideo || srcVideo.videoWidth === 0) return '';
-          const c = document.createElement('canvas');
-          const tw = 320;
-          const th = Math.max(180, Math.round((srcVideo.videoHeight / srcVideo.videoWidth) * tw));
-          c.width = tw;
-          c.height = th;
-          c.getContext('2d').drawImage(srcVideo, 0, 0, tw, th);
-          return c.toDataURL('image/jpeg', 0.72);
-        } catch (_) {
-          return '';
-        }
-      }
-
       async function saveCurrentClip() {
-        if (!state.webmInitSegment || state.clipChunkRing.length === 0) {
+        const result = state.clusterRing.buildClip(state.clipDurationSec, state.selectedMimeType);
+        if (!result) {
           showToast('Noch nicht genügend Videomaterial im Puffer.', 'warning');
           return;
         }
 
-        // Endzeitpunkt = aktueller Player-Zeitpunkt (oder Live-Ende bei Live-Vorschau)
-        const { end: bufEnd } = getBufferRange();
-        const endSec = state.livePreviewVisible
-          ? state.totalRecordedSec
-          : (state.hasStartedPlayback ? els.delayVideo.currentTime : bufEnd || state.totalRecordedSec);
-        const startSec = Math.max(0, endSec - state.clipDurationSec);
-
-        // Chunks inkl. 2 Sek. Vorlauf für sicheren Keyframe-Treffer einsammeln
-        const selected = state.clipChunkRing.filter(
-          (c) => c.endSec >= startSec - 2.0 && c.startSec <= endSec + 0.5
-        );
-
-        if (selected.length === 0) {
-          showToast('Kein passendes Material für diesen Zeitpunkt im Puffer.', 'warning');
-          return;
-        }
-
-        // Bytes zusammenfügen
-        let totalLen = 0;
-        for (const c of selected) totalLen += c.data.length;
-        const combined = new Uint8Array(totalLen);
-        let offset = 0;
-        for (const c of selected) {
-          combined.set(c.data, offset);
-          offset += c.data.length;
-        }
-
-        const firstClusterPos = findClusterMarker(combined, 0);
-        if (firstClusterPos === -1) {
-          showToast('Clip konnte nicht extrahiert werden (kein Cluster gefunden).', 'error');
-          return;
-        }
-
-        const rawClusters = combined.slice(firstClusterPos);
-        const rebasedClusters = rebaseWebmClusterTimecodes(rawClusters);
-        const clipBlob = new Blob([state.webmInitSegment, rebasedClusters], {
-          type: state.selectedMimeType || 'video/webm'
-        });
-
-        const now = new Date();
-        const timeStr = now.toTimeString().slice(0, 8);
-        const actualDur = Math.max(1, Math.round(selected[selected.length - 1].endSec - selected[0].startSec));
-
-        const clipRecord = {
-          id: 'clip-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-          name: `Clip ${timeStr}`,
-          createdAt: now.getTime(),
-          duration: actualDur,
-          width: els.bridgeCanvas.width || state.remoteMeta.width,
-          height: els.bridgeCanvas.height || state.remoteMeta.height,
-          fps: state.remoteMeta.fps || state.actualFps || 30,
-          size: clipBlob.size,
-          thumbnail: captureThumbnailDataUrl(),
-          blob: clipBlob
-        };
-
         try {
+          const arrayBuffer = await result.blob.arrayBuffer();
+          const now = new Date();
+          const timeStr = now.toTimeString().slice(0, 8);
+
+          const clipRecord = {
+            id: 'clip-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: `Clip ${timeStr}`,
+            createdAt: now.getTime(),
+            durationSec: Number(result.durationSec.toFixed(1)),
+            width: els.bridgeCanvas.width || state.remoteMeta.width || 1280,
+            height: els.bridgeCanvas.height || state.remoteMeta.height || 720,
+            fps: state.remoteMeta.fps || state.actualFps || 30,
+            mimeType: state.selectedMimeType || 'video/webm',
+            sizeBytes: arrayBuffer.byteLength,
+            formatVersion: 2,
+            buffer: arrayBuffer
+          };
+
           await saveClipToDB(clipRecord);
           await refreshClipsFromDB();
 
-          // Visuelles Feedback auf Button ohne Stream-Unterbrechung
-          const origText = els.btnSaveClip.textContent;
           els.btnSaveClip.textContent = '✓ Gespeichert!';
           setTimeout(() => {
-            els.btnSaveClip.textContent = `💾 Clip speichern (${state.clipDurationSec}s)`;
+            els.btnSaveClip.textContent = '💾 Clip speichern';
           }, 1800);
-          showToast(`"${clipRecord.name}" (${actualDur}s · ${formatBytes(clipBlob.size)}) gespeichert.`, 'success');
+          showToast(`"${clipRecord.name}" (${clipRecord.durationSec}s · ${formatBytes(clipRecord.sizeBytes)}) gespeichert.`, 'success');
         } catch (err) {
           showToast('Speichern fehlgeschlagen: ' + err.message, 'error', 6000);
         }
       }
 
       /* =========================================================
-         INDEXEDDB (DAUERHAFTE CLIP-SPEICHERUNG)
+         INDEXEDDB (DelayCamDB -> Store "clips")
          ========================================================= */
       function initDB() {
         return new Promise((resolve, reject) => {
@@ -2788,7 +2990,7 @@
           const tx = state.db.transaction(DB_STORE, 'readonly');
           const req = tx.objectStore(DB_STORE).getAll();
           req.onsuccess = () => {
-            const list = (req.result || []).sort((a, b) => b.createdAt - a.createdAt);
+            const list = (req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             resolve(list);
           };
           req.onerror = () => reject(req.error);
@@ -2801,103 +3003,177 @@
           const count = state.clipsList.length;
           els.headerClipsCount.textContent = count;
           els.homeClipsCount.textContent = count;
-          els.inlineClipsCount.textContent = count;
-          renderClipsGrid(els.inlineClipsGrid);
-          renderClipsGrid(els.modalClipsGrid);
+          els.playerClipsCount.textContent = count;
+          els.modalClipsCount.textContent = count;
+          renderClipsList();
         } catch (_) {}
       }
 
-      function renderClipsGrid(container) {
-        if (!container) return;
+      function renderClipsList() {
+        const container = els.modalClipsList;
         if (state.clipsList.length === 0) {
-          container.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.9rem; padding: 12px 0;">Noch keine Clips gespeichert. Nutze im Player den Button <strong>„💾 Clip speichern“</strong>.</div>`;
+          container.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.92rem; padding: 14px 0;">Noch keine Clips gespeichert. Nutze im Player den Button <strong>„💾 Clip speichern“</strong>.</div>`;
           return;
         }
 
         container.innerHTML = '';
         for (const clip of state.clipsList) {
           const card = document.createElement('div');
-          card.className = 'clip-card';
-          const dateStr = new Date(clip.createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-          const thumbHtml = clip.thumbnail
-            ? `<img src="${clip.thumbnail}" alt="${escapeHtml(clip.name)}" />`
-            : `<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--text-muted);font-size:0.8rem;">Kein Vorschaubild</div>`;
+          card.className = 'clip-card' + (state.activeClip && state.activeClip.id === clip.id ? ' selected' : '');
+          const dateObj = new Date(clip.createdAt || Date.now());
+          const dateStr = dateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' +
+                          dateObj.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+          const dur = clip.durationSec || clip.duration || 0;
+          const size = clip.sizeBytes || clip.size || 0;
+          const legacyBadge = !clip.formatVersion ? `<span class="clip-legacy-badge">Altes Format</span>` : '';
 
           card.innerHTML = `
-            <div class="clip-thumb-wrap">
-              ${thumbHtml}
-              <span class="clip-duration-badge">${clip.duration}s</span>
+            <div class="clip-card-top">
+              <div class="clip-title">${escapeHtml(clip.name || 'Clip')}</div>
+              ${legacyBadge}
             </div>
-            <div class="clip-meta">
-              <div class="clip-title">${escapeHtml(clip.name)}</div>
-              <div class="clip-sub">
-                <span>${clip.width}×${clip.height} · ${clip.fps}fps</span>
-                <span>${dateStr} · ${formatBytes(clip.size)}</span>
-              </div>
+            <div class="clip-sub">
+              <span>⏱ ${dur}s · ${clip.width || 1280}×${clip.height || 720} @ ${clip.fps || 30}fps</span>
+            </div>
+            <div class="clip-sub">
+              <span>${dateStr}</span>
+              <span>${formatBytes(size)}</span>
             </div>
           `;
-          card.addEventListener('click', () => openClipPlayer(clip));
+          card.addEventListener('click', () => loadClipIntoPlayer(clip));
           container.appendChild(card);
         }
       }
 
       /* =========================================================
-         INTEGRIERTER CLIP-ANALYSE-PLAYER (MODAL)
+         INTEGRIERTER CLIP-PLAYER (SYNC PLAY, FALLBACKS, ERROR-UI)
          ========================================================= */
-      function openClipPlayer(clip) {
-        closeClipPlayer();
+      function getActiveClipDuration() {
+        const v = els.clipVideo;
+        if (Number.isFinite(v.duration) && v.duration > 0) return v.duration;
+        if (state.activeClip) return state.activeClip.durationSec || state.activeClip.duration || 0;
+        return 0;
+      }
+
+      function loadClipIntoPlayer(clip) {
+        stopClipVideoPlayback();
         state.activeClip = clip;
         state.cpDeleteArmed = false;
         els.cpBtnDelete.textContent = '🗑 Löschen';
+        els.cpErrorBox.classList.add('hidden');
+        els.cpUnmuteFloat.classList.add('hidden');
 
-        els.cpTitle.textContent = clip.name;
+        els.cpTitle.textContent = clip.name || 'Clip';
         els.cpTitle.classList.remove('hidden');
         els.cpRenameInput.classList.add('hidden');
         els.cpBtnRename.textContent = '✏️ Umbenennen';
-        els.cpMetaBadge.textContent = `${clip.width}×${clip.height} · ${clip.fps} fps · ${formatBytes(clip.size)}`;
+        const dur = clip.durationSec || clip.duration || 0;
+        const size = clip.sizeBytes || clip.size || 0;
+        els.cpMetaBadge.textContent = `${dur}s · ${clip.width || 1280}×${clip.height || 720} @ ${clip.fps || 30}fps · ${formatBytes(size)}`;
 
-        state.activeClipUrl = URL.createObjectURL(clip.blob);
-        const v = els.cpVideo;
-        v.src = state.activeClipUrl;
+        // Blob aus ArrayBuffer rekonstruieren (Fallback: Legacy clip.blob)
+        let blob = null;
+        if (clip.buffer instanceof ArrayBuffer) {
+          blob = new Blob([clip.buffer], { type: clip.mimeType || 'video/webm' });
+        } else if (clip.blob instanceof Blob) {
+          blob = clip.blob;
+        }
+
+        if (!blob) {
+          els.cpErrorBox.textContent = 'Fehler: Keine abspielbaren Videodaten in diesem Clip gefunden.';
+          els.cpErrorBox.classList.remove('hidden');
+          els.clipPlayerPanel.classList.remove('hidden');
+          renderClipsList();
+          return;
+        }
+
+        state.activeClipUrl = URL.createObjectURL(blob);
+        const v = els.clipVideo;
+        v.muted = false;
+        els.cpBtnMute.textContent = '🔊 Ton';
         v.playbackRate = 1.0;
         v.preservesPitch = true;
         if ('mozPreservesPitch' in v) v.mozPreservesPitch = true;
         if ('webkitPreservesPitch' in v) v.webkitPreservesPitch = true;
         updateClipSpeedButtons(1);
 
-        // Fallback: Falls Puffer erst >0.1s beginnt, automatisch dorthin springen
-        const ensureStartPos = () => {
-          if (v.buffered && v.buffered.length > 0 && v.buffered.start(0) > 0.1 && v.currentTime < v.buffered.start(0)) {
-            v.currentTime = v.buffered.start(0);
-          }
-          if (Number.isFinite(v.duration) && v.duration > 0) {
-            els.cpSlider.max = v.duration.toFixed(2);
-          } else {
-            els.cpSlider.max = clip.duration;
+        v.src = state.activeClipUrl;
+        v.load();
+
+        els.cpSlider.min = '0';
+        els.cpSlider.max = String(Math.max(1, dur));
+        els.cpSlider.value = '0';
+        els.cpHudTime.textContent = `00:00.0 / ${formatTime(dur)}`;
+        els.cpPlayOverlay.classList.remove('hidden');
+        els.clipPlayerPanel.classList.remove('hidden');
+        renderClipsList();
+
+        // Auto-Start bei canplay (mit Muted-Fallback, falls Browser unmuted Autoplay blockiert)
+        const onCanPlay = () => {
+          v.removeEventListener('canplay', onCanPlay);
+          if (v.paused) {
+            const p = v.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                els.cpPlayOverlay.classList.add('hidden');
+                els.cpBtnPlay.textContent = '⏸ Pause';
+              }).catch(() => {
+                v.muted = true;
+                els.cpBtnMute.textContent = '🔇 Stumm';
+                els.cpUnmuteFloat.classList.remove('hidden');
+                v.play().then(() => {
+                  els.cpPlayOverlay.classList.add('hidden');
+                  els.cpBtnPlay.textContent = '⏸ Pause';
+                }).catch(() => {
+                  els.cpPlayOverlay.classList.remove('hidden');
+                  els.cpBtnPlay.textContent = '▶ Abspielen';
+                });
+              });
+            }
           }
         };
-        v.onloadedmetadata = ensureStartPos;
-        v.oncanplay = ensureStartPos;
-
-        els.modalGallery.classList.add('hidden');
-        els.modalClipPlayer.classList.remove('hidden');
-        v.play().then(() => {
-          els.cpBtnPlay.textContent = '⏸ Pause';
-        }).catch(() => {
-          els.cpBtnPlay.textContent = '▶ Start';
-        });
+        v.addEventListener('canplay', onCanPlay);
       }
 
-      function closeClipPlayer() {
-        els.cpVideo.pause();
-        els.cpVideo.removeAttribute('src');
-        els.cpVideo.load();
+      // Synchrones Play/Pause direkt im Click-Handler (kein await davor!)
+      function toggleClipPlaySync() {
+        const v = els.clipVideo;
+        if (!v.src) return;
+        if (v.paused || v.ended) {
+          if (v.ended) v.currentTime = 0;
+          const p = v.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              els.cpErrorBox.textContent = 'Wiedergabe konnte nicht gestartet werden: ' + (err.message || err.name);
+              els.cpErrorBox.classList.remove('hidden');
+            });
+          }
+        } else {
+          v.pause();
+        }
+      }
+
+      function stopClipVideoPlayback() {
+        const v = els.clipVideo;
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
         if (state.activeClipUrl) {
           URL.revokeObjectURL(state.activeClipUrl);
           state.activeClipUrl = null;
         }
+      }
+
+      function openClipsModal() {
+        refreshClipsFromDB();
+        els.modalClips.classList.remove('hidden');
+      }
+
+      function closeClipsModal() {
+        stopClipVideoPlayback();
         state.activeClip = null;
-        els.modalClipPlayer.classList.add('hidden');
+        els.clipPlayerPanel.classList.add('hidden');
+        els.modalClips.classList.add('hidden');
       }
 
       function updateClipSpeedButtons(rate) {
@@ -2931,7 +3207,7 @@
       }
 
       function setDelaySeconds(sec) {
-        const clamped = Math.max(1, Math.min(90, Math.round(sec)));
+        const clamped = Math.max(1, Math.min(60, Math.round(sec)));
         state.delaySeconds = clamped;
         els.delaySlider.value = clamped;
         els.delayValueLabel.textContent = `${clamped} Sek.`;
@@ -2946,7 +3222,6 @@
         state.clipDurationSec = clamped;
         els.clipDurSlider.value = clamped;
         els.clipDurLabel.textContent = `${clamped} Sek.`;
-        els.btnSaveClip.textContent = `💾 Clip speichern (${clamped}s)`;
         document.querySelectorAll('.clip-preset').forEach(btn => {
           btn.classList.toggle('btn-active', parseInt(btn.dataset.clip, 10) === clamped);
         });
@@ -2966,7 +3241,7 @@
         video.playbackRate = 1.0;
         updateSpeedButtons(1);
         video.currentTime = Math.max(start + 0.1, end - state.delaySeconds);
-        if (video.paused) attemptVideoPlay();
+        if (video.paused) attemptDelayVideoPlay();
       }
 
       /* =========================================================
@@ -3003,12 +3278,12 @@
         state.hasStartedPlayback = false;
       }
 
-      function stopBridgeAndDelayEngine() {
+      function stopBridgeAndDelayEngine(clearRing = true) {
         if (state.waitFrameTimer) {
           clearInterval(state.waitFrameTimer);
           state.waitFrameTimer = null;
         }
-        if (state.uiInterval) {
+        if (clearRing && state.uiInterval) {
           clearInterval(state.uiInterval);
           state.uiInterval = null;
         }
@@ -3024,8 +3299,10 @@
           state.audioSourceNode = null;
         }
         state.audioDestNode = null;
-        state.clipChunkRing = [];
-        state.webmInitSegment = null;
+
+        if (clearRing) {
+          state.clusterRing.reset();
+        }
 
         els.delayVideo.pause();
         els.delayVideo.removeAttribute('src');
@@ -3034,7 +3311,9 @@
           URL.revokeObjectURL(state.objectUrl);
           state.objectUrl = null;
         }
-        els.liveSink.srcObject = null;
+        if (clearRing) {
+          els.liveSink.srcObject = null;
+        }
       }
 
       function destroyPeer() {
@@ -3060,7 +3339,7 @@
       }
 
       function cleanupAll() {
-        stopBridgeAndDelayEngine();
+        stopBridgeAndDelayEngine(true);
         destroyPeer();
         stopCameraStream();
         releaseWakeLock();
@@ -3081,16 +3360,13 @@
         showView('home');
       });
 
-      // Galerie-Modal öffnen/schließen
-      const openGalleryModal = () => {
-        refreshClipsFromDB();
-        els.modalGallery.classList.remove('hidden');
-      };
-      els.btnHeaderClips.addEventListener('click', openGalleryModal);
-      els.btnHomeOpenClips.addEventListener('click', openGalleryModal);
-      els.btnCloseGallery.addEventListener('click', () => els.modalGallery.classList.add('hidden'));
-      els.modalGallery.addEventListener('click', (e) => {
-        if (e.target === els.modalGallery) els.modalGallery.classList.add('hidden');
+      // Clips-Modal öffnen/schließen
+      els.btnHeaderClips.addEventListener('click', openClipsModal);
+      els.btnHomeOpenClips.addEventListener('click', openClipsModal);
+      els.btnPlayerClips.addEventListener('click', openClipsModal);
+      els.btnCloseClipsModal.addEventListener('click', closeClipsModal);
+      els.modalClips.addEventListener('click', (e) => {
+        if (e.target === els.modalClips) closeClipsModal();
       });
 
       // Kamera-Einstellungen live ändern (Sender & Lokal)
@@ -3162,24 +3438,34 @@
         startReceiverConnectView();
       });
       els.btnRequestAgain.addEventListener('click', () => {
-        unlockAudioAndMediaOnGesture();
-        sendStreamRequest();
+        unlockAudioOnGesture();
+        sendStreamRequest('request-stream');
         showToast('Stream erneut angefordert.', 'info', 2500);
       });
       els.btnToggleLive.addEventListener('click', () => setLivePreviewMode(!state.livePreviewVisible));
 
-      // Player-Steuerung
-      els.btnUnlockAutoplay.addEventListener('click', () => {
-        unlockAudioAndMediaOnGesture();
+      // Haupt-Player Steuerung
+      els.btnUnmuteFloat.addEventListener('click', () => {
+        unlockAudioOnGesture();
         els.delayVideo.muted = false;
-        attemptVideoPlay();
+        els.btnPlayerMute.textContent = '🔊';
+        els.btnUnmuteFloat.classList.add('hidden');
       });
+
       els.btnPlayPause.addEventListener('click', () => {
-        if (els.delayVideo.paused) attemptVideoPlay();
+        if (state.isBufferingStopped) return;
+        if (els.delayVideo.paused) attemptDelayVideoPlay();
         else { els.delayVideo.pause(); updatePlayPauseButton(); }
       });
       els.delayVideo.addEventListener('play', updatePlayPauseButton);
       els.delayVideo.addEventListener('pause', updatePlayPauseButton);
+
+      // NEU: Stop / Starten Button & Overlay-Button
+      els.btnStopBuffer.addEventListener('click', () => {
+        if (state.isBufferingStopped) resumeBufferingFresh();
+        else stopBufferingCompletely();
+      });
+      els.btnOverlayResume.addEventListener('click', resumeBufferingFresh);
 
       els.btnJumpM10.addEventListener('click', () => jumpRelative(-10));
       els.btnJumpM3.addEventListener('click', () => jumpRelative(-3));
@@ -3206,6 +3492,7 @@
       els.btnPlayerMute.addEventListener('click', () => {
         els.delayVideo.muted = !els.delayVideo.muted;
         els.btnPlayerMute.textContent = els.delayVideo.muted ? '🔇' : '🔊';
+        if (!els.delayVideo.muted) els.btnUnmuteFloat.classList.add('hidden');
       });
       els.volumeSlider.addEventListener('input', () => {
         const vol = parseFloat(els.volumeSlider.value);
@@ -3236,71 +3523,89 @@
         btn.addEventListener('click', () => setClipDurationSeconds(parseInt(btn.dataset.clip, 10)));
       });
 
-      // Clip-Player-Modal Events
-      els.cpBtnClose.addEventListener('click', closeClipPlayer);
-      els.modalClipPlayer.addEventListener('click', (e) => {
-        if (e.target === els.modalClipPlayer) closeClipPlayer();
+      // Clip-Player Events (synchrones Play/Pause)
+      els.cpBtnPlay.addEventListener('click', toggleClipPlaySync);
+      els.cpPlayOverlay.addEventListener('click', toggleClipPlaySync);
+      els.clipVideo.addEventListener('click', toggleClipPlaySync);
+
+      els.cpUnmuteFloat.addEventListener('click', () => {
+        els.clipVideo.muted = false;
+        els.cpBtnMute.textContent = '🔊 Ton';
+        els.cpUnmuteFloat.classList.add('hidden');
       });
 
-      els.cpBtnPlay.addEventListener('click', () => {
-        if (els.cpVideo.paused) els.cpVideo.play().catch(() => {});
-        else els.cpVideo.pause();
+      els.clipVideo.addEventListener('play', () => {
+        els.cpBtnPlay.textContent = '⏸ Pause';
+        els.cpPlayOverlay.classList.add('hidden');
       });
-      els.cpVideo.addEventListener('play', () => { els.cpBtnPlay.textContent = '⏸ Pause'; });
-      els.cpVideo.addEventListener('pause', () => { els.cpBtnPlay.textContent = '▶ Start'; });
-      els.cpVideo.addEventListener('timeupdate', () => {
-        const cur = els.cpVideo.currentTime || 0;
-        const dur = Number.isFinite(els.cpVideo.duration) && els.cpVideo.duration > 0
-          ? els.cpVideo.duration
-          : (state.activeClip ? state.activeClip.duration : 0);
+      els.clipVideo.addEventListener('pause', () => {
+        els.cpBtnPlay.textContent = '▶ Abspielen';
+        els.cpPlayOverlay.classList.remove('hidden');
+      });
+      els.clipVideo.addEventListener('ended', () => {
+        els.cpBtnPlay.textContent = '▶ Abspielen';
+        els.cpPlayOverlay.classList.remove('hidden');
+      });
+      els.clipVideo.addEventListener('timeupdate', () => {
+        const cur = els.clipVideo.currentTime || 0;
+        const dur = getActiveClipDuration();
         els.cpHudTime.textContent = `${formatTime(cur)} / ${formatTime(dur)}`;
         if (dur > 0) {
           els.cpSlider.max = dur.toFixed(2);
-          els.cpSlider.value = cur.toFixed(2);
+          els.cpSlider.value = Math.min(dur, cur).toFixed(2);
         }
+      });
+      els.clipVideo.addEventListener('error', () => {
+        const err = els.clipVideo.error;
+        const isLegacy = state.activeClip && !state.activeClip.formatVersion;
+        const detail = err ? `Code ${err.code}` : 'Unbekannter Wiedergabefehler';
+        els.cpErrorBox.textContent = isLegacy
+          ? `Dieser ältere Clip (${detail}) stammt aus einer früheren Version und ist nicht mehr abspielbar. Bitte lösche ihn und nimm einen neuen Clip auf.`
+          : `Video konnte nicht dekodiert werden (${detail}).`;
+        els.cpErrorBox.classList.remove('hidden');
       });
 
       els.cpSlider.addEventListener('input', () => {
         const val = parseFloat(els.cpSlider.value);
-        if (!Number.isNaN(val)) els.cpVideo.currentTime = val;
+        if (!Number.isNaN(val)) els.clipVideo.currentTime = val;
       });
 
       els.cpBtnM3.addEventListener('click', () => {
-        els.cpVideo.currentTime = Math.max(0, els.cpVideo.currentTime - 3);
+        els.clipVideo.currentTime = Math.max(0, els.clipVideo.currentTime - 3);
       });
       els.cpBtnP3.addEventListener('click', () => {
-        els.cpVideo.currentTime = els.cpVideo.currentTime + 3;
+        const dur = getActiveClipDuration();
+        els.clipVideo.currentTime = Math.min(dur || els.clipVideo.currentTime + 3, els.clipVideo.currentTime + 3);
       });
       els.cpBtnFprev.addEventListener('click', () => {
-        els.cpVideo.pause();
+        els.clipVideo.pause();
         const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
-        els.cpVideo.currentTime = Math.max(0, els.cpVideo.currentTime - step);
+        els.clipVideo.currentTime = Math.max(0, els.clipVideo.currentTime - step);
       });
       els.cpBtnFnext.addEventListener('click', () => {
-        els.cpVideo.pause();
+        els.clipVideo.pause();
         const step = 1 / ((state.activeClip && state.activeClip.fps) || 30);
-        els.cpVideo.currentTime = els.cpVideo.currentTime + step;
+        els.clipVideo.currentTime = els.clipVideo.currentTime + step;
       });
 
       document.querySelectorAll('.cp-speed-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const rate = parseFloat(btn.dataset.rate);
-          els.cpVideo.playbackRate = rate;
+          els.clipVideo.playbackRate = rate;
           updateClipSpeedButtons(rate);
         });
       });
 
-      els.cpBtnFullscreen.addEventListener('click', async () => {
-        try {
-          if (!document.fullscreenElement) await els.clipPlayerBox.requestFullscreen();
-          else await document.exitFullscreen();
-        } catch (_) {}
+      els.cpBtnMute.addEventListener('click', () => {
+        els.clipVideo.muted = !els.clipVideo.muted;
+        els.cpBtnMute.textContent = els.clipVideo.muted ? '🔇 Stumm' : '🔊 Ton';
+        if (!els.clipVideo.muted) els.cpUnmuteFloat.classList.add('hidden');
       });
 
       els.cpBtnRename.addEventListener('click', async () => {
         if (!state.activeClip) return;
         if (els.cpRenameInput.classList.contains('hidden')) {
-          els.cpRenameInput.value = state.activeClip.name;
+          els.cpRenameInput.value = state.activeClip.name || '';
           els.cpTitle.classList.add('hidden');
           els.cpRenameInput.classList.remove('hidden');
           els.cpRenameInput.focus();
@@ -3322,7 +3627,7 @@
         if (!state.activeClip || !state.activeClipUrl) return;
         const a = document.createElement('a');
         a.href = state.activeClipUrl;
-        const safeName = state.activeClip.name.replace(/[^a-zA-Z0-9_\-äöüÄÖÜß ]/g, '_');
+        const safeName = (state.activeClip.name || 'DelayCam_Clip').replace(/[^a-zA-Z0-9_\-äöüÄÖÜß ]/g, '_');
         a.download = `${safeName}.webm`;
         document.body.appendChild(a);
         a.click();
@@ -3341,7 +3646,9 @@
           return;
         }
         const id = state.activeClip.id;
-        closeClipPlayer();
+        stopClipVideoPlayback();
+        state.activeClip = null;
+        els.clipPlayerPanel.classList.add('hidden');
         await deleteClipFromDB(id);
         await refreshClipsFromDB();
         showToast('Clip gelöscht.', 'info', 2500);
@@ -3351,8 +3658,10 @@
          INITIALISIERUNG
          ========================================================= */
       window.addEventListener('load', async () => {
-        const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (!isSecure) els.httpsWarning.classList.remove('hidden');
+        // HTTPS-Warnung nur bei echtem unsicherem Kontext einblenden
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+          els.httpsWarning.classList.remove('hidden');
+        }
 
         setDelaySeconds(10);
         setClipDurationSeconds(15);
