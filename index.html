@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1120" />
-  <title>DelayCam v5.0 – Zeitversetzte Video-Analyse</title>
+  <title>DelayCam v5.1 – Zeitversetzte Kamera</title>
   <!-- PeerJS 1.5.4 für WebRTC Signaling -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -629,24 +629,6 @@
       box-shadow: var(--shadow);
     }
 
-    .player-shell:fullscreen {
-      background: #04070c;
-      border: none;
-      border-radius: 0;
-      padding: 10px 14px;
-      height: 100vh;
-      width: 100vw;
-      justify-content: space-between;
-      overflow-y: auto;
-    }
-
-    .player-shell:fullscreen .player-video-wrap {
-      flex: 1;
-      min-height: 0;
-      aspect-ratio: auto;
-      max-height: none;
-    }
-
     .player-video-wrap {
       position: relative;
       width: 100%;
@@ -658,12 +640,104 @@
       border: 1px solid var(--border);
     }
 
+    /* =========================================================
+       ECHTER VOLLBILDMODUS (NATIV + CSS PSEUDO-FULLSCREEN FALLBACK)
+       ========================================================= */
+    .player-video-wrap:fullscreen,
+    .player-video-wrap:-webkit-full-screen,
+    .player-video-wrap.pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      background: #000 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      z-index: 9999 !important;
+    }
+
     .player-video-wrap video {
       width: 100%;
       height: 100%;
       object-fit: contain;
       display: block;
       background: #000;
+    }
+
+    /* Nur im Vollbildmodus sichtbare Elemente */
+    .fs-only {
+      display: none !important;
+    }
+
+    .player-video-wrap:fullscreen .fs-only,
+    .player-video-wrap:-webkit-full-screen .fs-only,
+    .player-video-wrap.pseudo-fullscreen .fs-only {
+      display: inline-flex !important;
+    }
+
+    .player-video-wrap:fullscreen .fs-hud-bar,
+    .player-video-wrap:-webkit-full-screen .fs-hud-bar,
+    .player-video-wrap.pseudo-fullscreen .fs-hud-bar {
+      display: flex !important;
+    }
+
+    /* Minimalistische schwebende Vollbild-Steuerleiste (unten) */
+    .fs-hud-bar {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .fs-hud-bar .btn {
+      min-height: 46px;
+      padding: 8px 13px;
+      font-size: 0.92rem;
+    }
+
+    .fs-top-exit {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+
+    /* HUD im Vollbild per Fingertipp auf Video ein-/ausblenden */
+    .player-video-wrap.fs-hud-hidden .fs-hud-bar,
+    .player-video-wrap.fs-hud-hidden .video-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px);
+    }
+
+    .player-video-wrap .video-hud {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    /* Toast-Container im Vollbild oberhalb der HUD-Leiste platzieren */
+    .player-video-wrap #toast-container {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
     }
 
     /* Aktiv gerendertes, verstecktes Live-Sink-Video (Android-Chrome-Fix: 2x2px, opacity 0.01) */
@@ -1122,13 +1196,13 @@
 <body>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT VERSIONS-BADGE v5.0)
+       KOPFZEILE (IMMER SICHTBAR MIT VERSIONS-BADGE v5.1)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v5.0</span>
+      <span class="version-badge">v5.1</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden">
@@ -1155,8 +1229,11 @@
        ========================================================= -->
   <main id="view-home" class="view">
     <section class="hero">
-      <h1>Zeitversetzte Video- &amp; Audio-Analyse</h1>
-      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Zeitlupe und fehlerfreiem Clip-Speicher auf dem Tablet.</p>
+      <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
+        <h1 style="margin: 0;">Zeitversetzte Video- &amp; Audio-Analyse</h1>
+        <span class="version-badge">v5.1</span>
+      </div>
+      <p>Nimm Bewegungen mit dem Handy auf und analysiere sie zeitversetzt mit Ton, Pause, Stop, Live-Vorschau, echtem Vollbild, Zeitlupe und fehlerfreiem Clip-Speicher auf dem Tablet.</p>
     </section>
 
     <div id="https-warning" class="https-warning hidden">
@@ -1197,9 +1274,9 @@
     </section>
 
     <div class="home-footer-version">
-      <span><strong>Version v5.0</strong></span>
-      <span class="version-badge">v5.0</span>
-      <span>· Nativer Segment-Clip-Speicher &amp; Dual-Engine-Player · Optimiert für Android Chrome</span>
+      <span><strong>Version v5.1</strong></span>
+      <span class="version-badge">v5.1</span>
+      <span>· Live-Vorschau mit Auto-Stop &amp; Vollbild-HUD · Optimiert für Android Chrome</span>
     </div>
   </main>
 
@@ -1259,8 +1336,10 @@
               <option value="15">15 fps</option>
               <option value="24">24 fps</option>
               <option value="30" selected>30 fps (Standard)</option>
+              <option value="48">48 fps</option>
               <option value="50">50 fps</option>
               <option value="60">60 fps (Sport)</option>
+              <option value="90">90 fps</option>
               <option value="120">120 fps (High-Speed)</option>
             </select>
           </div>
@@ -1274,7 +1353,7 @@
         </div>
 
         <p style="margin: 12px 0 0; font-size: 0.82rem; color: var(--text-muted);">
-          Tipp: Achte darauf, dass Handy und Tablet beide <strong>v5.0</strong> anzeigen. Änderungen an Kamera, Auflösung, FPS oder Ton werden live übertragen.
+          Tipp: Achte darauf, dass Handy und Tablet beide <strong>v5.1</strong> anzeigen. Änderungen an Kamera, Auflösung, FPS oder Ton werden live übertragen.
         </p>
       </div>
     </div>
@@ -1346,8 +1425,10 @@
           <option value="15">15 fps</option>
           <option value="24">24 fps</option>
           <option value="30" selected>30 fps</option>
+          <option value="48">48 fps</option>
           <option value="50">50 fps</option>
           <option value="60">60 fps</option>
+          <option value="90">90 fps</option>
           <option value="120">120 fps</option>
         </select>
         <button id="btn-local-flip" class="btn btn-sm" type="button">🔄 Kamera</button>
@@ -1375,9 +1456,14 @@
 
         <!-- HUD oben im Video -->
         <div class="video-hud">
-          <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
-          <span id="hud-live-badge" class="hud-tag live-badge hidden">● LIVE-VORSCHAU</span>
-          <span id="hud-speed" class="hud-tag">1x</span>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
+            <span id="hud-live-badge" class="hud-tag live-badge hidden">🔴 LIVE-VORSCHAU · Puffer gestoppt</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="hud-speed" class="hud-tag">1x</span>
+            <button id="btn-fs-exit" class="btn btn-sm fs-only fs-top-exit" type="button">✕ Vollbild beenden</button>
+          </div>
         </div>
 
         <!-- Puffer-Overlay -->
@@ -1407,6 +1493,16 @@
         <button id="btn-unmute-float" class="btn btn-warn unmute-float-btn hidden" type="button">
           ▶ Tippen für Wiedergabe / Ton
         </button>
+
+        <!-- Minimalistische Vollbild-HUD-Leiste (nur im Vollbild sichtbar) -->
+        <div id="fsHudBar" class="fs-hud-bar">
+          <button id="fs-btn-play-pause" class="btn btn-primary" type="button">⏸ Pause</button>
+          <button id="fs-btn-stop-buffer" class="btn btn-danger" type="button">⏹ Stop</button>
+          <button id="fs-btn-jump-m10" class="btn btn-seek" type="button">⏪ -10s</button>
+          <button id="fs-btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
+          <button id="fs-btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
+          <button id="fs-btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern</button>
+        </div>
       </div>
 
       <!-- Zeitleiste -->
@@ -1534,7 +1630,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v5.0</span>
+          <span class="version-badge">v5.1</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1607,9 +1703,9 @@
       'use strict';
 
       /* =========================================================
-         KONSTANTEN & KONFIGURATION (DelayCam v5.0)
+         KONSTANTEN & KONFIGURATION (DelayCam v5.1)
          ========================================================= */
-      const APP_VERSION = 'v5.0';
+      const APP_VERSION = 'v5.1';
       const CLIP_FORMAT_V5 = 'native-segments-v5';
       const CLIP_SEGMENT_MS = 4000; // 4-Sekunden native, eigenständige WebM-Segmente
       const MIN_SEG_BYTES = 1500;
@@ -1688,6 +1784,7 @@
         // Android-Chrome-Brücke & Stop-Status
         remoteStream: null,
         isBufferingStopped: false,
+        isPseudoFullscreen: false,
         audioCtx: null,
         audioSourceNode: null,
         audioDestNode: null,
@@ -1814,11 +1911,20 @@
         signalErrorBanner: document.getElementById('signal-error-banner'),
         signalErrorBannerText: document.getElementById('signal-error-banner-text'),
         btnBannerReconnect: document.getElementById('btn-banner-reconnect'),
+        playerVideoWrap: document.getElementById('player-video-wrap'),
         delayVideo: document.getElementById('delayVideo'),
         liveSink: document.getElementById('liveSink'),
         hudOffset: document.getElementById('hud-offset'),
         hudLiveBadge: document.getElementById('hud-live-badge'),
         hudSpeed: document.getElementById('hud-speed'),
+        btnFsExit: document.getElementById('btn-fs-exit'),
+        fsHudBar: document.getElementById('fsHudBar'),
+        fsBtnPlayPause: document.getElementById('fs-btn-play-pause'),
+        fsBtnStopBuffer: document.getElementById('fs-btn-stop-buffer'),
+        fsBtnJumpM10: document.getElementById('fs-btn-jump-m10'),
+        fsBtnJumpM3: document.getElementById('fs-btn-jump-m3'),
+        fsBtnJumpP3: document.getElementById('fs-btn-jump-p3'),
+        fsBtnSaveClip: document.getElementById('fs-btn-save-clip'),
         bufferOverlay: document.getElementById('buffer-overlay'),
         bufferTitle: document.getElementById('buffer-title'),
         bufferSubtitle: document.getElementById('buffer-subtitle'),
@@ -2773,46 +2879,46 @@
         els.bufferOverlay.classList.remove('hidden');
         els.bufferTitle.textContent = 'Puffere Stream...';
         setDiag('diagInput', 'Warte auf 1. Bild...', 'warn');
-
-        const checkFirstFrame = () => {
-          if (state.isBufferingStopped) return;
-          if (sink.videoWidth > 0 && sink.videoHeight > 0) {
-            clearInterval(state.waitFrameTimer);
-            state.waitFrameTimer = null;
-            const fps = state.remoteMeta.fps || 30;
-            startCanvasBridgeAndRecorders(stream, sink.videoWidth, sink.videoHeight, fps, true);
+      async function stopBufferingCompletely(forLivePreview = false) {
+        if (state.isBufferingStopped) {
+          if (forLivePreview) {
+            els.stoppedOverlay.classList.add('hidden');
+            els.timelineStatus.textContent = 'Live-Vorschau (Puffer gestoppt)';
           }
-        };
-
-        sink.onloadedmetadata = checkFirstFrame;
-        sink.onplaying = checkFirstFrame;
-        state.waitFrameTimer = setInterval(checkFirstFrame, 200);
-        checkFirstFrame();
-      }
-
-      async function stopBufferingCompletely() {
-        if (state.isBufferingStopped) return;
+          return;
+        }
         state.isBufferingStopped = true;
         updateStopButtonUI();
 
-        // Laufendes Clip-Segment sauber finalisieren, damit "💾 Clip speichern" auch nach Stop klappt
+        // Laufendes Clip-Segment sauber finalisieren, damit "💾 Clip speichern" auch nach Stop/Live-Vorschau klappt
         await finalizeActiveClipSegment(false);
 
         stopBridgeAndDelayEngine(false);
 
         els.bufferOverlay.classList.add('hidden');
         els.btnUnmuteFloat.classList.add('hidden');
-        els.stoppedOverlay.classList.remove('hidden');
-        els.hudOffset.textContent = 'GESTOPPT';
-        els.timelineStatus.textContent = 'Gestoppt';
-        setDiag('diagBuffer', 'Gestoppt (Verbindung aktiv)', 'warn');
+        if (forLivePreview) {
+          els.stoppedOverlay.classList.add('hidden');
+          els.hudOffset.textContent = '⏹ Gestoppt';
+          els.timelineStatus.textContent = 'Live-Vorschau (Puffer gestoppt)';
+          setDiag('diagBuffer', 'Gestoppt (Live-Vorschau aktiv)', 'warn');
+        } else {
+          els.stoppedOverlay.classList.remove('hidden');
+          els.hudOffset.textContent = '⏹ Gestoppt';
+          els.timelineStatus.textContent = 'Puffer gestoppt';
+          setDiag('diagBuffer', 'Gestoppt (Verbindung aktiv)', 'warn');
+          showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2800);
+        }
         updatePlayPauseButton();
         updateClipBufferReadout();
-        showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2800);
       }
 
       function resumeBufferingFresh() {
         unlockAudioOnGesture();
+        if (state.livePreviewVisible) {
+          // Live-Vorschau automatisch beenden, wenn Pufferung neu gestartet wird
+          setLivePreviewMode(false, false);
+        }
         if (!state.remoteStream) {
           showToast('Kein aktiver Kamera-Stream vorhanden.', 'warning');
           return;
@@ -2842,13 +2948,19 @@
 
       function updateStopButtonUI() {
         if (state.isBufferingStopped) {
-          els.btnStopBuffer.textContent = '▶ Starten';
+          els.btnStopBuffer.textContent = '▶ Puffer starten';
           els.btnStopBuffer.classList.remove('btn-danger');
           els.btnStopBuffer.classList.add('btn-emerald');
+          els.fsBtnStopBuffer.textContent = '▶ Start';
+          els.fsBtnStopBuffer.classList.remove('btn-danger');
+          els.fsBtnStopBuffer.classList.add('btn-emerald');
         } else {
           els.btnStopBuffer.textContent = '⏹ Stop';
           els.btnStopBuffer.classList.remove('btn-emerald');
           els.btnStopBuffer.classList.add('btn-danger');
+          els.fsBtnStopBuffer.textContent = '⏹ Stop';
+          els.fsBtnStopBuffer.classList.remove('btn-emerald');
+          els.fsBtnStopBuffer.classList.add('btn-danger');
         }
       }
 
@@ -3172,6 +3284,7 @@
         els.clipReadyLabel.textContent = `Im Clip-Puffer: ${availSec.toFixed(1)} / ${state.clipDurationSec} Sek. (${segCount} Segmente)`;
         if (!state.isSavingClip) {
           els.btnSaveClip.textContent = `💾 Clip speichern (${availSec.toFixed(1)}s)`;
+          els.fsBtnSaveClip.textContent = '💾 Clip speichern';
         }
       }
 
@@ -3309,6 +3422,7 @@
         if (state.isSavingClip) return;
         state.isSavingClip = true;
         els.btnSaveClip.textContent = '⏳ Finalisiere...';
+        els.fsBtnSaveClip.textContent = '⏳ Speichere...';
 
         try {
           // Aktuelles Segment sauber abschließen, damit der Clip exakt am Speicherzeitpunkt endet
@@ -3351,7 +3465,8 @@
           await refreshClipsFromDB();
 
           els.btnSaveClip.textContent = '✓ Gespeichert!';
-          showToast(`"${clipRecord.name}" (${clipRecord.durationSec}s · ${selected.length} Seg. · ${formatBytes(totalBytes)}) gespeichert.`, 'success');
+          els.fsBtnSaveClip.textContent = '✓ Gespeichert!';
+          showToast(`✅ "${clipRecord.name}" (${clipRecord.durationSec}s · ${selected.length} Seg. · ${formatBytes(totalBytes)}) gespeichert.`, 'success');
           setTimeout(() => {
             state.isSavingClip = false;
             updateClipBufferReadout();
@@ -3866,20 +3981,96 @@
       }
 
       /* =========================================================
-         PLAYER-STEUERUNG & LIVE-VORSCHAU
+         PLAYER-STEUERUNG, LIVE-VORSCHAU & VOLLBILDMODUS
          ========================================================= */
-      function setLivePreviewMode(visible) {
+      function setLivePreviewMode(visible, triggerAutoStop = true) {
         state.livePreviewVisible = visible;
         els.liveSink.classList.toggle('sink-visible', visible);
         els.liveSink.classList.toggle('sink-hidden', !visible);
         els.hudLiveBadge.classList.toggle('hidden', !visible);
+        els.hudOffset.classList.toggle('hidden', visible);
         els.btnToggleLive.classList.toggle('btn-active', visible);
-        els.btnToggleLive.textContent = visible ? '👁 Zurück zum Delay' : '👁 Live-Vorschau';
-        if (visible) els.hudOffset.textContent = 'LIVE-VORSCHAU';
+        els.btnToggleLive.textContent = visible ? '👁 Live-Vorschau beenden' : '👁 Live-Vorschau';
+
+        if (visible) {
+          // Live-Vorschau löst automatisch den Stop-Button aus (Puffer wird gestoppt, Live-Stream läuft direkt)
+          if (triggerAutoStop) {
+            stopBufferingCompletely(true);
+          }
+          if (state.remoteStream) {
+            els.liveSink.srcObject = state.remoteStream;
+            els.liveSink.muted = true;
+            els.liveSink.play().catch(() => {});
+          }
+          els.stoppedOverlay.classList.add('hidden');
+        } else {
+          // Beim Beenden der Live-Vorschau im gestoppten Zustand das Gestoppt-Overlay anzeigen
+          if (state.isBufferingStopped) {
+            els.stoppedOverlay.classList.remove('hidden');
+            els.hudOffset.textContent = '⏹ Gestoppt';
+            els.timelineStatus.textContent = 'Puffer gestoppt';
+          }
+        }
+      }
+
+      function isPlayerInFullscreen() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        return fsEl === els.playerVideoWrap || state.isPseudoFullscreen;
+      }
+
+      function syncFullscreenUI() {
+        const active = isPlayerInFullscreen();
+        els.btnFullscreen.textContent = active ? '⛶ Verlassen' : '⛶ Vollbild';
+        if (active) {
+          els.playerVideoWrap.classList.remove('fs-hud-hidden');
+          // Toast-Container ins Vollbild-Element verschieben, damit Meldungen sichtbar bleiben
+          if (els.toastContainer.parentElement !== els.playerVideoWrap) {
+            els.playerVideoWrap.appendChild(els.toastContainer);
+          }
+        } else {
+          els.playerVideoWrap.classList.remove('pseudo-fullscreen', 'fs-hud-hidden');
+          state.isPseudoFullscreen = false;
+          if (els.toastContainer.parentElement !== document.body) {
+            document.body.appendChild(els.toastContainer);
+          }
+        }
+      }
+
+      async function enterPlayerFullscreen() {
+        const wrap = els.playerVideoWrap;
+        try {
+          if (wrap.requestFullscreen) {
+            await wrap.requestFullscreen();
+          } else if (wrap.webkitRequestFullscreen) {
+            wrap.webkitRequestFullscreen();
+          } else {
+            throw new Error('Fallback');
+          }
+        } catch (_) {
+          // Automatischer CSS-Pseudo-Fullscreen-Fallback für mobile Browser
+          state.isPseudoFullscreen = true;
+          wrap.classList.add('pseudo-fullscreen');
+        }
+        syncFullscreenUI();
+      }
+
+      async function exitPlayerFullscreen() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          try {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (_) {}
+        }
+        state.isPseudoFullscreen = false;
+        els.playerVideoWrap.classList.remove('pseudo-fullscreen');
+        syncFullscreenUI();
       }
 
       function updatePlayPauseButton() {
-        els.btnPlayPause.textContent = els.delayVideo.paused ? '▶ Weiter' : '⏸ Pause';
+        const label = els.delayVideo.paused ? '▶ Weiter' : '⏸ Pause';
+        els.btnPlayPause.textContent = label;
+        els.fsBtnPlayPause.textContent = label;
       }
 
       function updateSpeedButtons(rate) {
@@ -4050,7 +4241,7 @@
       els.cardLocal.addEventListener('click', startLocalTestMode);
 
       els.btnHome.addEventListener('click', () => {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        if (isPlayerInFullscreen()) exitPlayerFullscreen();
         cleanupAll();
         state.mode = 'home';
         showView('home');
@@ -4159,13 +4350,14 @@
       els.btnBannerReconnect.addEventListener('click', handleRequestAgainOrReconnect);
       els.btnRequestAgain.addEventListener('click', handleRequestAgainOrReconnect);
       els.btnDisconnectPlayer.addEventListener('click', () => {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        if (isPlayerInFullscreen()) exitPlayerFullscreen();
         startReceiverConnectView();
       });
-      els.btnToggleLive.addEventListener('click', () => setLivePreviewMode(!state.livePreviewVisible));
+      els.btnToggleLive.addEventListener('click', () => setLivePreviewMode(!state.livePreviewVisible, true));
 
       // Haupt-Player Steuerung
-      els.btnUnmuteFloat.addEventListener('click', () => {
+      els.btnUnmuteFloat.addEventListener('click', (e) => {
+        e.stopPropagation();
         unlockAudioOnGesture();
         els.delayVideo.muted = false;
         els.btnPlayerMute.textContent = '🔊';
@@ -4173,25 +4365,49 @@
         if (els.delayVideo.paused) els.delayVideo.play().catch(() => {});
       });
 
-      els.btnPlayPause.addEventListener('click', () => {
+      function handlePlayPauseToggle() {
         if (state.isBufferingStopped) return;
         if (els.delayVideo.paused) attemptDelayVideoPlay();
         else { els.delayVideo.pause(); updatePlayPauseButton(); }
-      });
+      }
+
+      function handleStopStartToggle() {
+        if (state.isBufferingStopped) resumeBufferingFresh();
+        else stopBufferingCompletely(false);
+      }
+
+      els.btnPlayPause.addEventListener('click', handlePlayPauseToggle);
       els.delayVideo.addEventListener('play', updatePlayPauseButton);
       els.delayVideo.addEventListener('pause', updatePlayPauseButton);
 
-      els.btnStopBuffer.addEventListener('click', () => {
-        if (state.isBufferingStopped) resumeBufferingFresh();
-        else stopBufferingCompletely();
+      els.btnStopBuffer.addEventListener('click', handleStopStartToggle);
+      els.btnOverlayResume.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resumeBufferingFresh();
       });
-      els.btnOverlayResume.addEventListener('click', resumeBufferingFresh);
 
       els.btnJumpM10.addEventListener('click', () => jumpRelative(-10));
       els.btnJumpM3.addEventListener('click', () => jumpRelative(-3));
       els.btnJumpP3.addEventListener('click', () => jumpRelative(3));
       els.btnSyncDelay.addEventListener('click', jumpToConfiguredDelay);
       els.btnSaveClip.addEventListener('click', saveCurrentClip);
+
+      // Vollbild-HUD-Buttons (stopPropagation verhindert Ausblenden der Leiste)
+      els.fsHudBar.addEventListener('click', (e) => e.stopPropagation());
+      els.fsBtnPlayPause.addEventListener('click', (e) => { e.stopPropagation(); handlePlayPauseToggle(); });
+      els.fsBtnStopBuffer.addEventListener('click', (e) => { e.stopPropagation(); handleStopStartToggle(); });
+      els.fsBtnJumpM10.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(-10); });
+      els.fsBtnJumpM3.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(-3); });
+      els.fsBtnJumpP3.addEventListener('click', (e) => { e.stopPropagation(); jumpRelative(3); });
+      els.fsBtnSaveClip.addEventListener('click', (e) => { e.stopPropagation(); saveCurrentClip(); });
+      els.btnFsExit.addEventListener('click', (e) => { e.stopPropagation(); exitPlayerFullscreen(); });
+
+      // Tippen auf die Videofläche im Vollbild blendet das HUD ein/aus
+      els.playerVideoWrap.addEventListener('click', () => {
+        if (isPlayerInFullscreen()) {
+          els.playerVideoWrap.classList.toggle('fs-hud-hidden');
+        }
+      });
 
       document.querySelectorAll('.speed-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4226,12 +4442,12 @@
           if (!document.fullscreenElement) await els.playerShell.requestFullscreen();
           else await document.exitFullscreen();
         } catch (_) {
-          showToast('Vollbildmodus nicht unterstützt.', 'warning');
-        }
+      els.btnFullscreen.addEventListener('click', () => {
+        if (isPlayerInFullscreen()) exitPlayerFullscreen();
+        else enterPlayerFullscreen();
       });
-      document.addEventListener('fullscreenchange', () => {
-        els.btnFullscreen.textContent = document.fullscreenElement ? '⛶ Verlassen' : '⛶ Vollbild';
-      });
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
 
       els.delaySlider.addEventListener('input', () => setDelaySeconds(parseInt(els.delaySlider.value, 10)));
       document.querySelectorAll('.delay-preset, .pre-delay-btn').forEach(btn => {
@@ -4373,7 +4589,7 @@
          INITIALISIERUNG
          ========================================================= */
       window.addEventListener('load', async () => {
-        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        if (!window.isSecureContext) {
           els.httpsWarning.classList.remove('hidden');
         }
 
