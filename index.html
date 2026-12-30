@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.3 – Dual-Kamera Analyse, Drift-Sync &amp; Regie-Schnitt</title>
+  <title>DelayCam v6.4 – Dual-Kamera Analyse, Drift-Sync &amp; Regie-Schnitt</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.3)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.4)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -282,6 +282,10 @@
       background: rgba(11, 18, 32, 0.84); border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc; padding: 3px 9px; border-radius: 6px; font-size: 0.74rem; font-weight: 800; pointer-events: none;
     }
+    .cam-offset-tag {
+      position: absolute; top: 10px; left: 10px; z-index: 20;
+      pointer-events: none; transition: opacity 0.2s ease;
+    }
 
     /* =========================================================
        ECHTER VOLLBILDMODUS (PLAYER & CLIP-GALERIE)
@@ -306,7 +310,7 @@
     .cp-video-grid:fullscreen .fs-hud-wrapper, .cp-video-grid:-webkit-full-screen .fs-hud-wrapper, .cp-video-grid.fs-fallback .fs-hud-wrapper {
       display: flex;
     }
-    .fs-hud-hidden .fs-hud-wrapper, .fs-hud-hidden .video-hud { opacity: 0 !important; pointer-events: none !important; }
+    .fs-hud-hidden .fs-hud-wrapper, .fs-hud-hidden .video-hud, .fs-hud-hidden .cam-offset-tag { opacity: 0 !important; pointer-events: none !important; }
 
     .fs-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px 0; pointer-events: none; flex-wrap: wrap; }
     .fs-top-btn {
@@ -527,8 +531,8 @@
 
     /* Temporäre Offscreen-Export-Videos (sichtbar für Chrome-Decoder, unsichtbar fürs Auge) */
     .export-hidden-video {
-      position: fixed; bottom: 0; left: 0; width: 2px; height: 2px;
-      opacity: 0.001; pointer-events: none; z-index: -1;
+      position: fixed; bottom: 0; left: 0; width: 16px; height: 16px;
+      opacity: 0.01; pointer-events: none; z-index: 1;
     }
   </style>
 </head>
@@ -541,13 +545,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.3 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.4 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.3</span>
+      <span class="version-badge">v6.4</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -566,7 +570,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.3</span>
+        <span class="version-badge">v6.4</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -609,15 +613,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.3: Drift-Kompensation (Start- &amp; End-Anker + Auto-Drift) für 100 % synchrone Regie-Schnitte ohne Zeitversatz!
+          Neu in v6.4: Vollständiger &amp; stabiler Regie-Schnitt-Export, Live-Abstand auf beiden Kameras &amp; Tablet-Mikrofonsteuerung für Kam 1 &amp; Kam 2.
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.3</strong></span>
-      <span class="version-badge">v6.3</span>
+      <span><strong>DelayCam v6.4</strong></span>
+      <span class="version-badge">v6.4</span>
       <span>· Variante 3 Sender-Puffer · Clip-Vollbild · Drift-Kompensation (A/B) · Regie-Schnitt Export</span>
     </div>
   </main>
@@ -758,24 +762,33 @@
           <button id="btn-layout-cam1" class="btn btn-sm" type="button">1️⃣ Nur Kam 1</button>
           <button id="btn-layout-cam2" class="btn btn-sm" type="button">2️⃣ Nur Kam 2</button>
         </div>
-        <button id="btn-audio-source" class="btn btn-sm" type="button">🔊 Ton: Kam 1</button>
+        <button id="btn-audio-source" class="btn btn-sm" type="button">🔊 Wiedergabe: Kam 1</button>
+      </div>
+
+      <div id="remote-mic-bar" class="layout-switcher-row hidden">
+        <div class="control-group">
+          <span class="field-label" style="margin-right: 2px;">Mikrofone (Fernsteuerung):</span>
+          <button id="btn-remote-mic-1" class="btn btn-sm" type="button" disabled>🔇 Mik Kam 1: Offline</button>
+          <button id="btn-remote-mic-2" class="btn btn-sm" type="button" disabled>🔇 Mik Kam 2: Offline</button>
+        </div>
       </div>
 
       <div id="player-video-wrap" class="player-video-wrap">
         <div id="cam1-slot" class="cam-slot">
           <video id="delayVideo1" playsinline webkit-playsinline></video>
           <video id="liveVideo1" class="live-video-layer hidden" autoplay playsinline webkit-playsinline muted></video>
+          <span id="hud-offset-1" class="hud-tag accent cam-offset-tag">Abstand: -10.0 Sek.</span>
           <span class="cam-label-tag">Kamera 1</span>
         </div>
         <div id="cam2-slot" class="cam-slot hidden">
           <video id="delayVideo2" playsinline webkit-playsinline muted></video>
           <video id="liveVideo2" class="live-video-layer hidden" autoplay playsinline webkit-playsinline muted></video>
+          <span id="hud-offset-2" class="hud-tag accent cam-offset-tag">Abstand: —</span>
           <span class="cam-label-tag" style="border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff;">Kamera 2</span>
         </div>
 
         <div class="video-hud">
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span id="hud-offset" class="hud-tag accent">Abstand: -10.0 Sek.</span>
             <span id="hud-live-badge" class="hud-tag live-badge hidden">🔴 LIVE-VORSCHAU · Puffer gestoppt</span>
           </div>
           <span id="hud-speed" class="hud-tag">1.0x</span>
@@ -913,7 +926,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.3</span>
+          <span class="version-badge">v6.4</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1159,9 +1172,7 @@
     </div>
   </div>
 
-  <!-- Dedizierte versteckte Video-Elemente für den Regie-Export -->
-  <video id="renderVid1" class="export-hidden-video" playsinline webkit-playsinline muted></video>
-  <video id="renderVid2" class="export-hidden-video" playsinline webkit-playsinline muted></video>
+  <!-- Export-Video-Elemente werden pro Regie-Export dynamisch erzeugt & danach sofort freigegeben -->
 
   <script>
     /* =========================================================
@@ -1173,7 +1184,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.3: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.4: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1189,7 +1200,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.3
+       HAUPTANWENDUNG: DelayCam v6.4
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1203,7 +1214,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.3';
+        const APP_VERSION = 'v6.4';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 4 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1290,6 +1301,7 @@
           preferredSplitOrient: getSavedSplitOrient(),
           layoutMode: getSavedSplitOrient(),
           audioSourceCam: 1,
+          playerMuted: false,
           isBufferingStopped: false,
           livePreviewVisible: false,
           isPseudoFullscreen: false,
@@ -1337,6 +1349,8 @@
             this.conn = null;
             this.liveCall = null;
             this.connected = false;
+            this.micEnabled = (camNum === 1);
+            this.micAvailable = true;
             this.clockOffsetMs = 0;
             this.hasClockSync = false;
             this.meta = { width: 1280, height: 720, fps: 30, mimeType: 'video/webm;codecs=vp8,opus', version: APP_VERSION };
@@ -1740,7 +1754,7 @@
           stopSenderSegmentRecorder();
           if (!state.localStream || state.senderStreamingPaused || state.senderLiveActive) return;
 
-          const includeAudio = !state.micMuted && state.localStream.getAudioTracks().length > 0;
+          const includeAudio = state.localStream.getAudioTracks().length > 0;
           const mimeType = pickBestMime(includeAudio);
           const tracks = [...state.localStream.getVideoTracks()];
           if (includeAudio) tracks.push(...state.localStream.getAudioTracks());
@@ -1912,7 +1926,32 @@
 
         function sendSenderHello(conn) {
           if (!conn || !conn.open) return;
-          try { conn.send({ type: 'hello', cam: state.mode === 'cam2' ? 2 : 1, version: APP_VERSION, width: state.actualWidth, height: state.actualHeight, fps: state.actualFps, audio: !state.micMuted }); } catch (_) {}
+          const hasAudio = !!(state.localStream && state.localStream.getAudioTracks().length > 0);
+          try {
+            conn.send({
+              type: 'hello',
+              cam: state.mode === 'cam2' ? 2 : 1,
+              version: APP_VERSION,
+              width: state.actualWidth,
+              height: state.actualHeight,
+              fps: state.actualFps,
+              audio: !state.micMuted && hasAudio,
+              micAvailable: hasAudio
+            });
+          } catch (_) {}
+        }
+
+        function sendSenderMicState() {
+          if (!state.senderTabletConn || !state.senderTabletConn.open) return;
+          const hasAudio = !!(state.localStream && state.localStream.getAudioTracks().length > 0);
+          try {
+            state.senderTabletConn.send({
+              type: 'mic-state',
+              cam: state.mode === 'cam2' ? 2 : 1,
+              enabled: !state.micMuted && hasAudio,
+              micAvailable: hasAudio
+            });
+          } catch (_) {}
         }
 
         function handleSenderRemoteCommand(cmd) {
@@ -1936,6 +1975,16 @@
             state.senderLiveActive = false;
             closeSenderLiveCall();
             if ($('sender-mode-stat')) $('sender-mode-stat').textContent = 'Modus: Gestoppt (Standby)';
+          } else if (cmd === 'mic-on') {
+            state.micMuted = false;
+            applyMicMuteState();
+            sendSenderMicState();
+            showToast('🎙️ Mikrofon vom Tablet eingeschaltet', 'success', 2200);
+          } else if (cmd === 'mic-off') {
+            state.micMuted = true;
+            applyMicMuteState();
+            sendSenderMicState();
+            showToast('🔇 Mikrofon vom Tablet ausgeschaltet', 'info', 2200);
           }
         }
 
@@ -1961,6 +2010,7 @@
           state.livePreviewVisible = false;
           state.baseRate = 1.0;
           state.audioSourceCam = 1;
+          state.playerMuted = false;
           state.layoutMode = state.preferredSplitOrient;
 
           showView('player');
@@ -1974,6 +2024,8 @@
 
           initMonitorEngines();
           updateLayoutUI();
+          updateRemoteMicUI();
+          applyAudioSourceSelection();
           updateStopButtonUI();
           requestWakeLock();
           if ($('input-room-code')) $('input-room-code').focus();
@@ -2058,7 +2110,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.3 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.4 aktiv?`);
                 }
                 return;
               }
@@ -2083,6 +2135,7 @@
             cam.connected = true;
             hideSignalErrorBanner();
             updateCameraStatusPills();
+            updateRemoteMicUI();
             try { conn.send({ type: 'ping', t0: Date.now() }); } catch (_) {}
 
             if (role === 'cam2') {
@@ -2104,11 +2157,18 @@
               cam.meta.height = msg.height || 720;
               cam.meta.fps = msg.fps || 30;
               cam.meta.version = msg.version || 'unbekannt';
+              if (typeof msg.audio === 'boolean') cam.micEnabled = msg.audio;
+              if (typeof msg.micAvailable === 'boolean') cam.micAvailable = msg.micAvailable;
+              updateRemoteMicUI();
               if (resChanged && cam.mediaSource) cam.resetMSE(false);
               if (msg.version && msg.version !== APP_VERSION) {
                 if ($('version-mismatch-text')) $('version-mismatch-text').textContent = `Hinweis: Kamera ${cam.camNum} nutzt ${msg.version} (Tablet: ${APP_VERSION}) – bitte Seite neu laden.`;
                 if ($('version-mismatch-banner')) $('version-mismatch-banner').classList.remove('hidden');
               }
+            } else if (msg.type === 'mic-state') {
+              if (typeof msg.enabled === 'boolean') cam.micEnabled = msg.enabled;
+              if (typeof msg.micAvailable === 'boolean') cam.micAvailable = msg.micAvailable;
+              updateRemoteMicUI();
             } else if (msg.type === 'pong') {
               const rtt = Math.max(0, Date.now() - msg.t0);
               const sampleOffset = msg.camNow - (msg.t0 + rtt / 2);
@@ -2127,7 +2187,7 @@
           conn.on('close', () => {
             if (cam.conn === conn) {
               cam.connected = false; cam.conn = null;
-              updateCameraStatusPills(); updateLayoutUI();
+              updateCameraStatusPills(); updateLayoutUI(); updateRemoteMicUI();
             }
           });
         }
@@ -2183,9 +2243,53 @@
         function applyAudioSourceSelection() {
           const v1 = $('delayVideo1'), v2 = $('delayVideo2');
           const vol = $('volume-slider') ? parseFloat($('volume-slider').value) : 1;
-          if (v1) { v1.volume = vol; v1.muted = (state.audioSourceCam !== 1) || vol === 0; }
-          if (v2) { v2.volume = vol; v2.muted = (state.audioSourceCam !== 2) || vol === 0; }
-          if ($('btn-audio-source')) $('btn-audio-source').textContent = state.audioSourceCam === 1 ? '🔊 Ton: Kam 1' : '🔊 Ton: Kam 2';
+          const mutedAll = state.playerMuted || vol === 0;
+          if (v1) { v1.volume = vol; v1.muted = mutedAll || (state.audioSourceCam !== 1 && state.audioSourceCam !== 'both'); }
+          if (v2) { v2.volume = vol; v2.muted = mutedAll || (state.audioSourceCam !== 2 && state.audioSourceCam !== 'both'); }
+          if ($('btn-player-mute')) $('btn-player-mute').textContent = mutedAll ? '🔇' : '🔊';
+          if ($('btn-audio-source')) {
+            const label = state.audioSourceCam === 'both' ? 'Beide' : (state.audioSourceCam === 2 ? 'Kam 2' : 'Kam 1');
+            $('btn-audio-source').textContent = `🔊 Wiedergabe: ${label}`;
+          }
+        }
+
+        function updateRemoteMicUI() {
+          if ($('remote-mic-bar')) $('remote-mic-bar').classList.toggle('hidden', state.mode !== 'tablet');
+          [1, 2].forEach(num => {
+            const btn = $(`btn-remote-mic-${num}`);
+            const cam = num === 1 ? state.cams.cam1 : state.cams.cam2;
+            if (!btn) return;
+            btn.classList.remove('btn-emerald', 'btn-danger');
+            if (!cam || !cam.connected) {
+              btn.disabled = true;
+              btn.textContent = `🔇 Mik Kam ${num}: Offline`;
+            } else if (!cam.micAvailable) {
+              btn.disabled = true;
+              btn.textContent = `🔇 Mik Kam ${num}: Kein Mik`;
+            } else {
+              btn.disabled = false;
+              if (cam.micEnabled) {
+                btn.classList.add('btn-emerald');
+                btn.textContent = `🎙️ Mik Kam ${num}: AN`;
+              } else {
+                btn.classList.add('btn-danger');
+                btn.textContent = `🔇 Mik Kam ${num}: AUS`;
+              }
+            }
+          });
+        }
+
+        function toggleRemoteCameraMic(camNum) {
+          const cam = camNum === 1 ? state.cams.cam1 : state.cams.cam2;
+          if (!cam || !cam.connected || !cam.conn || !cam.conn.open) {
+            showToast(`Kamera ${camNum} ist nicht verbunden.`, 'warning');
+            return;
+          }
+          const next = !cam.micEnabled;
+          cam.micEnabled = next;
+          updateRemoteMicUI();
+          try { cam.conn.send({ type: 'cmd', cmd: next ? 'mic-on' : 'mic-off' }); } catch (_) {}
+          showToast(`${next ? '🎙️' : '🔇'} Mikrofon Kamera ${camNum}: ${next ? 'EIN' : 'AUS'}`, next ? 'success' : 'info', 2200);
         }
 
         /* =========================================================
@@ -2297,7 +2401,19 @@
             setDiag('diag-sync', 'SYNC: Einzeln', '');
           }
 
-          if (!state.livePreviewVisible && $('hud-offset')) $('hud-offset').textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+          if (!state.livePreviewVisible) {
+            if ($('hud-offset-1')) $('hud-offset-1').textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
+            if ($('hud-offset-2')) {
+              if (c2 && c2.connected && c2.hasStartedPlayback && r2.duration > 0) {
+                const offset2 = Math.max(0, r2.end - c2.videoEl.currentTime);
+                $('hud-offset-2').textContent = `Abstand: -${offset2.toFixed(1)} Sek.`;
+              } else if (c2 && c2.connected && r2.duration > 0) {
+                $('hud-offset-2').textContent = `Puffere: ${r2.duration.toFixed(1)}s`;
+              } else {
+                $('hud-offset-2').textContent = 'Abstand: —';
+              }
+            }
+          }
           if ($('timeline-offset')) $('timeline-offset').textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
           if ($('timeline-start')) $('timeline-start').textContent = `Puffer: ${Math.round(r1.duration)} Sek.`;
           if ($('timeline-status')) $('timeline-status').textContent = c1.videoEl.paused ? 'Pausiert (Aufnahme läuft)' : 'Aufnahme läuft';
@@ -2361,11 +2477,13 @@
 
           if (forLivePreview) {
             if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
-            if ($('hud-offset')) $('hud-offset').textContent = '⏹ Gestoppt';
+            if ($('hud-offset-1')) $('hud-offset-1').textContent = '⏹ Gestoppt';
+            if ($('hud-offset-2')) $('hud-offset-2').textContent = '⏹ Gestoppt';
             if ($('timeline-status')) $('timeline-status').textContent = 'Live-Vorschau (Puffer gestoppt)';
           } else {
             if ($('stopped-overlay')) $('stopped-overlay').classList.remove('hidden');
-            if ($('hud-offset')) $('hud-offset').textContent = '⏹ Gestoppt';
+            if ($('hud-offset-1')) $('hud-offset-1').textContent = '⏹ Gestoppt';
+            if ($('hud-offset-2')) $('hud-offset-2').textContent = '⏹ Gestoppt';
             if ($('timeline-status')) $('timeline-status').textContent = 'Puffer gestoppt';
             showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2600);
           }
@@ -2397,7 +2515,8 @@
         function setLivePreviewMode(visible, triggerAutoStop = true) {
           state.livePreviewVisible = visible;
           if ($('hud-live-badge')) $('hud-live-badge').classList.toggle('hidden', !visible);
-          if ($('hud-offset')) $('hud-offset').classList.toggle('hidden', visible);
+          if ($('hud-offset-1')) $('hud-offset-1').classList.toggle('hidden', visible);
+          if ($('hud-offset-2')) $('hud-offset-2').classList.toggle('hidden', visible);
           if ($('btn-toggle-live')) {
             $('btn-toggle-live').classList.toggle('btn-active', visible);
             $('btn-toggle-live').textContent = visible ? '👁 Live-Vorschau beenden' : '👁 Live-Vorschau';
@@ -2440,7 +2559,7 @@
           if ($('btn-request-again')) $('btn-request-again').classList.add('hidden');
           if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.add('hidden');
 
-          initMonitorEngines(); updateLayoutUI(); updateStopButtonUI(); await requestWakeLock();
+          initMonitorEngines(); updateLayoutUI(); updateRemoteMicUI(); updateStopButtonUI(); await requestWakeLock();
           try {
             const stream = await startCameraStream();
             if ($('local-mini-preview')) $('local-mini-preview').srcObject = stream;
@@ -2591,6 +2710,8 @@
               cam1Segments: primarySegs,
               cam2Segments: isDual ? res2.segments : null,
               cam2MimeType: isDual ? ((c2 && c2.currentMime) || 'video/webm;codecs=vp8') : null,
+              cam1MicEnabled: !!(c1 && c1.micEnabled),
+              cam2MicEnabled: !!(c2 && c2.micEnabled),
               cam1StartWallMs,
               cam1EndWallMs,
               cam2StartWallMs,
@@ -2712,20 +2833,36 @@
             this.offsets = [];
             this.totalDur = 0;
             this.idx = 0;
+            this.autoAdvancePlaylist = false;
+            this.playlistFinished = false;
+            this._onEndedBound = null;
           }
 
           cleanup() {
+            if (this.videoEl && this._onEndedBound) {
+              this.videoEl.removeEventListener('ended', this._onEndedBound);
+              this._onEndedBound = null;
+            }
             if (this.videoEl) { this.videoEl.pause(); this.videoEl.removeAttribute('src'); this.videoEl.load(); }
             this.mediaSource = null;
             if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
             for (const u of this.playlistUrls) URL.revokeObjectURL(u);
             this.playlistUrls = []; this.offsets = []; this.totalDur = 0; this.idx = 0;
+            this.playlistFinished = false;
           }
 
-          loadSegments(segments, mimeType) {
+          loadSegments(segments, mimeType, opts = {}) {
             return new Promise((resolve) => {
               this.cleanup();
+              this.autoAdvancePlaylist = !!opts.autoAdvancePlaylist;
               if (!segments || segments.length === 0 || !this.videoEl) return resolve();
+
+              const waitForMeta = () => new Promise((res) => {
+                if (this.videoEl.readyState >= 1) return res();
+                const done = () => { clearTimeout(t); res(); };
+                const t = setTimeout(done, 1500);
+                this.videoEl.addEventListener('loadedmetadata', done, { once: true });
+              });
 
               if (segments.length === 1) {
                 this.engine = 'native';
@@ -2734,15 +2871,14 @@
                 this.totalDur = segments[0].duration || 2;
                 this.videoEl.src = this.objectUrl;
                 this.videoEl.load();
-                this.videoEl.addEventListener('loadedmetadata', () => resolve(), { once: true });
-                setTimeout(resolve, 1500);
+                waitForMeta().then(resolve);
                 return;
               }
 
               const mime = mimeType || 'video/webm;codecs=vp8,opus';
               if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) {
-                this.startPlaylist(segments, mime);
-                setTimeout(resolve, 400);
+                this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
+                waitForMeta().then(resolve);
                 return;
               }
 
@@ -2769,18 +2905,31 @@
                     });
                   }
                   if (this.mediaSource === ms && ms.readyState === 'open' && !sb.updating) ms.endOfStream();
+                  await waitForMeta();
+
+                  // Schutz vor abgeschnittenem MSE-Puffer (verhindert 2MB-Abbruch bei Export)
+                  const bufEnd = this.getBufferedEnd();
+                  if (this.totalDur > 2.5 && bufEnd > 0 && bufEnd < this.totalDur * 0.85) {
+                    this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
+                    await waitForMeta();
+                  }
                   resolve();
                 } catch (_) {
-                  if (this.mediaSource === ms) this.startPlaylist(segments, mime);
+                  if (this.mediaSource === ms) {
+                    this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
+                    await waitForMeta();
+                  }
                   resolve();
                 }
               }, { once: true });
             });
           }
 
-          startPlaylist(segments, mime) {
+          startPlaylist(segments, mime, autoAdvance = false) {
             this.cleanup();
             this.engine = 'playlist';
+            this.autoAdvancePlaylist = autoAdvance;
+            this.playlistFinished = false;
             let acc = 0;
             for (const seg of segments) {
               this.playlistUrls.push(URL.createObjectURL(new Blob([seg.buffer], { type: mime || 'video/webm' })));
@@ -2788,6 +2937,16 @@
               acc += (seg.duration || 2);
             }
             this.totalDur = acc;
+            if (this.autoAdvancePlaylist && this.videoEl) {
+              this._onEndedBound = () => {
+                if (this.idx + 1 < this.playlistUrls.length) {
+                  this.loadPlaylistIdx(this.idx + 1, 0, true);
+                } else {
+                  this.playlistFinished = true;
+                }
+              };
+              this.videoEl.addEventListener('ended', this._onEndedBound);
+            }
             this.loadPlaylistIdx(0, 0, false);
           }
 
@@ -2804,13 +2963,50 @@
             }, { once: true });
           }
 
+          getBufferedEnd() {
+            const b = this.videoEl && this.videoEl.buffered;
+            return (b && b.length > 0) ? b.end(b.length - 1) : 0;
+          }
+
+          getStartOffset() {
+            if (this.engine === 'playlist') return 0;
+            const b = this.videoEl && this.videoEl.buffered;
+            return (b && b.length > 0) ? b.start(0) : 0;
+          }
+
+          skipGapIfStalled() {
+            if (this.engine !== 'mse' || !this.videoEl || !this.videoEl.buffered) return false;
+            const b = this.videoEl.buffered;
+            const t = this.videoEl.currentTime;
+            for (let i = 0; i < b.length - 1; i++) {
+              if (t >= b.end(i) - 0.25 && t < b.start(i + 1)) {
+                try {
+                  this.videoEl.currentTime = b.start(i + 1) + 0.015;
+                  if (this.videoEl.paused) this.videoEl.play().catch(() => {});
+                  return true;
+                } catch (_) {}
+              }
+            }
+            return false;
+          }
+
+          isFinished() {
+            if (this.engine === 'playlist') return this.playlistFinished;
+            const dur = this.getDuration();
+            return !!(this.videoEl && this.videoEl.ended && this.getCurrentTime() >= Math.max(0, dur - 0.4));
+          }
+
           getCurrentTime() { return this.engine === 'playlist' ? ((this.offsets[this.idx] || 0) + (this.videoEl.currentTime || 0)) : (this.videoEl.currentTime || 0); }
+
           getDuration() {
             if (this.engine === 'playlist') return this.totalDur;
-            return (Number.isFinite(this.videoEl.duration) && this.videoEl.duration > 0) ? this.videoEl.duration : this.totalDur;
+            const bufEnd = this.getBufferedEnd();
+            const vidDur = (Number.isFinite(this.videoEl.duration) && this.videoEl.duration > 0) ? this.videoEl.duration : 0;
+            return Math.max(bufEnd, vidDur) || this.totalDur;
           }
+
           seekTo(sec) {
-            const clamped = clamp(sec, 0, this.getDuration() || Math.max(0, sec));
+            const clamped = clamp(sec, this.getStartOffset(), this.getDuration() || Math.max(0, sec));
             if (this.engine === 'playlist') {
               let tIdx = 0;
               for (let i = 0; i < this.offsets.length; i++) { if (clamped >= this.offsets[i]) tIdx = i; else break; }
@@ -3317,15 +3513,29 @@
           state.exportAbort = false;
           stopClipSyncRaf();
 
-          if ($('clipVideo1')) $('clipVideo1').pause();
-          if ($('clipVideo2')) $('clipVideo2').pause();
+          // AudioContext direkt in der Benutzer-Geste anlegen (verhindert suspended auf Android Chrome)
+          let audioCtx = null;
+          let keepAliveOsc = null;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              audioCtx = new AudioCtx();
+              if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            }
+          } catch (_) {}
+
+          await requestWakeLock();
+
+          // Vorschau-Decoder vor dem Export freigeben (verhindert RAM-/Codec-Limit-Absturz auf Tablets)
+          if (state.cpPlayer1) state.cpPlayer1.cleanup();
+          if (state.cpPlayer2) state.cpPlayer2.cleanup();
+
           if ($('btn-export-director')) $('btn-export-director').disabled = true;
           if ($('btn-download-exported')) $('btn-download-exported').classList.add('hidden');
           if ($('export-progress-box')) $('export-progress-box').classList.remove('hidden');
           if ($('export-progress-fill')) $('export-progress-fill').style.width = '0%';
           if ($('export-progress-text')) $('export-progress-text').textContent = 'Lade Videospuren...';
 
-          // Frische Offscreen-Video-Elemente pro Export -> WebAudio createMediaElementSource funktioniert bei jedem Export!
           const rv1 = document.createElement('video');
           const rv2 = document.createElement('video');
           [rv1, rv2].forEach(v => {
@@ -3339,129 +3549,237 @@
 
           const eng1 = new SegmentPlaybackEngine(rv1);
           const eng2 = new SegmentPlaybackEngine(rv2);
-          let audioCtx = null;
+          let backupTimer = null;
+
+          const cleanupRenderResources = () => {
+            if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
+            if (keepAliveOsc) { try { keepAliveOsc.stop(); } catch (_) {} keepAliveOsc = null; }
+            eng1.cleanup();
+            eng2.cleanup();
+            if (rv1.parentNode) rv1.parentNode.removeChild(rv1);
+            if (rv2.parentNode) rv2.parentNode.removeChild(rv2);
+            if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
+          };
 
           try {
-            await eng1.loadSegments(clip.cam1Segments, clip.mimeType);
-            await eng2.loadSegments(clip.cam2Segments, clip.cam2MimeType || clip.mimeType);
+            await eng1.loadSegments(clip.cam1Segments, clip.mimeType, { autoAdvancePlaylist: true });
+            await eng2.loadSegments(clip.cam2Segments, clip.cam2MimeType || clip.mimeType, { autoAdvancePlaylist: true });
 
-            const totalDur = eng1.getDuration() || clip.durationSec || 5;
+            const startOffset1 = eng1.getStartOffset();
+            const totalDur = Math.max(eng1.getDuration(), clip.durationSec || 0, 1);
             const dur2 = eng2.getDuration() || totalDur;
             const syncRate = getActiveClipSyncRate(clip);
-            const startT2 = mapCam1ToCam2Time(0, clip);
+            const startT2 = mapCam1ToCam2Time(startOffset1, clip);
             const showLabel = !!($('chk-export-label') && $('chk-export-label').checked);
             const driftBadge = formatDriftPct(syncRate);
 
-            // Canvas-Auflösung (max. 1280px Breite für zügiges Android-Rendering)
+            // Canvas-Auflösung (max. 1280px längste Seite für Hoch- & Querformat)
             const srcW = rv1.videoWidth || clip.width || 1280;
             const srcH = rv1.videoHeight || clip.height || 720;
-            const scale = srcW > 1280 ? (1280 / srcW) : 1;
+            const maxDim = 1280;
+            const scale = Math.max(srcW, srcH) > maxDim ? (maxDim / Math.max(srcW, srcH)) : 1;
             const canvas = document.createElement('canvas');
-            canvas.width = Math.round((srcW * scale) / 2) * 2;
-            canvas.height = Math.round((srcH * scale) / 2) * 2;
+            canvas.width = Math.max(2, Math.round((srcW * scale) / 2) * 2);
+            canvas.height = Math.max(2, Math.round((srcH * scale) / 2) * 2);
             const ctx = canvas.getContext('2d');
+            const targetFps = Math.min(30, clip.fps || 30);
 
-            const canvasStream = canvas.captureStream(clip.fps || 30);
+            const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
-            // Tonspur von Kamera 1 sicher per WebAudio einbinden
-            try {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (AudioCtx) {
-                audioCtx = new AudioCtx();
-                rv1.muted = false;
-                const srcNode = audioCtx.createMediaElementSource(rv1);
+            // Tonspur sicher per WebAudio einbinden (primär Kam 1; falls nur Kam 2 Mik an war, Kam 2)
+            const useCam2Audio = (clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
+            const audioVid = useCam2Audio ? rv2 : rv1;
+            if (audioCtx) {
+              try {
+                if (audioCtx.state === 'suspended') await audioCtx.resume();
+                audioVid.muted = false;
+                const srcNode = audioCtx.createMediaElementSource(audioVid);
                 const destNode = audioCtx.createMediaStreamDestination();
                 srcNode.connect(destNode);
+
+                // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger bei Segmentwechseln
+                const silentGain = audioCtx.createGain();
+                silentGain.gain.value = 0.0;
+                keepAliveOsc = audioCtx.createOscillator();
+                keepAliveOsc.connect(silentGain);
+                silentGain.connect(destNode);
+                keepAliveOsc.start();
+
                 outTracks.push(...destNode.stream.getAudioTracks());
-              }
-            } catch (_) { rv1.muted = true; }
+              } catch (_) { audioVid.muted = true; }
+            }
 
             const outStream = new MediaStream(outTracks);
             const mime = pickBestMime(outTracks.length > 1);
-            const recorder = new MediaRecorder(outStream, { mimeType: mime, videoBitsPerSecond: 3000000 });
+            const estBps = Math.round(((clip.sizeBytes || 0) / Math.max(1, totalDur)) * 4.2);
+            const targetBps = clamp(estBps || 3800000, 3200000, 5500000);
+            const recorder = new MediaRecorder(outStream, { mimeType: mime, videoBitsPerSecond: targetBps });
             const chunks = [];
+            let recorderError = null;
             recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.onerror = (e) => { recorderError = (e && e.error) ? e.error : new Error('MediaRecorder-Fehler'); };
 
             const exportDonePromise = new Promise((resolve) => {
               recorder.onstop = () => resolve();
             });
 
-            eng1.seekTo(0);
+            eng1.seekTo(startOffset1);
             eng2.seekTo(Math.max(0, startT2));
             rv1.playbackRate = 1.0;
             rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
+
+            // Auf erstes dekodiertes Bild warten
+            await new Promise((res) => {
+              if (rv1.readyState >= 2) return res();
+              const done = () => { clearTimeout(t); res(); };
+              const t = setTimeout(done, 1200);
+              rv1.addEventListener('canplay', done, { once: true });
+            });
 
             recorder.start(500);
             await rv1.play();
             if (startT2 >= 0 && startT2 < dur2 - 0.05) rv2.play().catch(() => {});
 
-            const drawLoop = () => {
+            let finished = false;
+            let lastT1 = startOffset1;
+            let lastProgressAt = Date.now();
+            let lastDrawAt = 0;
+            let lastRv2HardSeekAt = 0;
+
+            const finishRecording = () => {
+              if (finished) return;
+              finished = true;
+              if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
+              rv1.pause();
+              rv2.pause();
+              // Letzte Encoder-Frames sauber flushen, bevor stop() aufgerufen wird
+              setTimeout(() => {
+                if (recorder.state === 'recording') {
+                  try { recorder.requestData(); } catch (_) {}
+                  try { recorder.stop(); } catch (_) {}
+                }
+              }, 180);
+            };
+
+            const drawFrame = () => {
+              if (finished) return;
+              lastDrawAt = Date.now();
+
+              if (state.exportAbort || recorderError) { finishRecording(); return; }
+
               const t1 = eng1.getCurrentTime();
-              if (state.exportAbort || (eng1.engine !== 'playlist' && rv1.ended) || t1 >= totalDur - 0.05) {
-                rv1.pause(); rv2.pause();
-                if (recorder.state === 'recording') recorder.stop();
+              if (t1 > lastT1 + 0.01) {
+                lastT1 = t1;
+                lastProgressAt = Date.now();
+              } else {
+                const stalledMs = Date.now() - lastProgressAt;
+                if (stalledMs > 600) {
+                  if (!eng1.skipGapIfStalled()) {
+                    if (stalledMs > 1200 && t1 < totalDur - 0.35) {
+                      if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
+                        eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
+                      } else {
+                        eng1.seekTo(t1 + 0.15);
+                        rv1.play().catch(() => {});
+                      }
+                      lastProgressAt = Date.now();
+                    } else if (stalledMs > 2800) {
+                      finishRecording();
+                      return;
+                    }
+                  } else {
+                    lastProgressAt = Date.now();
+                  }
+                }
+              }
+
+              const atEnd = (eng1.engine === 'playlist')
+                ? eng1.isFinished()
+                : (eng1.isFinished() || t1 >= totalDur - 0.04);
+              if (atEnd) {
+                finishRecording();
                 return;
               }
 
-              // Präzise Drift-kompensierte Nachführung von Cam 2 (Tempo = syncRate + enger Micro-PLL)
+              // Drift-kompensierte Nachführung von Cam 2 ohne Seek-Sturm
               const targetT2 = mapCam1ToCam2Time(t1, clip);
-              if (targetT2 < 0) {
+              if (targetT2 < 0 || targetT2 >= dur2 - 0.04) {
                 if (!rv2.paused) rv2.pause();
-              } else if (targetT2 >= dur2 - 0.04) {
-                if (!rv2.paused) rv2.pause();
-              } else {
+              } else if (!rv2.seeking) {
                 const curT2 = eng2.getCurrentTime();
                 const err = targetT2 - curT2;
                 if (rv2.paused) {
-                  if (Math.abs(err) > 0.06) eng2.seekTo(targetT2);
+                  if (Math.abs(err) > 0.08 && Date.now() - lastRv2HardSeekAt > 450) {
+                    eng2.seekTo(targetT2);
+                    lastRv2HardSeekAt = Date.now();
+                  }
                   rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
                   rv2.play().catch(() => {});
-                } else if (Math.abs(err) < 0.025) {
+                } else if (Math.abs(err) < 0.03) {
                   rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
-                } else if (Math.abs(err) <= 0.25) {
-                  const factor = 1 + clamp(err * 0.6, -0.08, 0.08);
+                } else if (Math.abs(err) <= 0.3) {
+                  const factor = 1 + clamp(err * 0.55, -0.08, 0.08);
                   rv2.playbackRate = Number(clamp(syncRate * factor, 0.5, 2.0).toFixed(4));
-                } else {
+                } else if (Date.now() - lastRv2HardSeekAt > 450) {
                   eng2.seekTo(clamp(targetT2, 0, dur2));
                   rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
+                  lastRv2HardSeekAt = Date.now();
                 }
               }
 
               const activeCam = getActiveCamAtTime(t1);
               const activeVid = (activeCam === 2 && rv2.readyState >= 2) ? rv2 : rv1;
 
-              ctx.fillStyle = '#000';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              if (activeVid.readyState >= 2) {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-              // Seitenverhältnis-Erhalt (Letterbox)
-              const vw = activeVid.videoWidth || canvas.width;
-              const vh = activeVid.videoHeight || canvas.height;
-              const ratio = Math.min(canvas.width / vw, canvas.height / vh);
-              const dw = vw * ratio, dh = vh * ratio;
-              const dx = (canvas.width - dw) / 2, dy = (canvas.height - dh) / 2;
-              ctx.drawImage(activeVid, dx, dy, dw, dh);
+                const vw = activeVid.videoWidth || canvas.width;
+                const vh = activeVid.videoHeight || canvas.height;
+                const ratio = Math.min(canvas.width / vw, canvas.height / vh);
+                const dw = vw * ratio, dh = vh * ratio;
+                const dx = (canvas.width - dw) / 2, dy = (canvas.height - dh) / 2;
+                ctx.drawImage(activeVid, dx, dy, dw, dh);
 
-              if (showLabel) {
-                ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                ctx.fillRect(14, 14, 118, 30);
-                ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : '#22d3ee';
-                ctx.font = 'bold 16px sans-serif';
-                ctx.fillText(`Kamera ${activeCam}`, 26, 35);
+                if (showLabel) {
+                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  ctx.fillRect(14, 14, 118, 30);
+                  ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : '#22d3ee';
+                  ctx.font = 'bold 16px sans-serif';
+                  ctx.fillText(`Kamera ${activeCam}`, 26, 35);
+                }
               }
 
               const pct = Math.min(100, Math.round((t1 / Math.max(0.1, totalDur)) * 100));
               if ($('export-progress-fill')) $('export-progress-fill').style.width = `${pct}%`;
               if ($('export-progress-text')) $('export-progress-text').textContent = `Erstelle Hauptvideo... ${pct} % · ${formatTime(t1)} / ${formatTime(totalDur)} (Drift ${driftBadge})`;
-
-              requestAnimationFrame(drawLoop);
             };
-            requestAnimationFrame(drawLoop);
+
+            const rafLoop = () => {
+              if (finished) return;
+              drawFrame();
+              if (!finished) requestAnimationFrame(rafLoop);
+            };
+            requestAnimationFrame(rafLoop);
+
+            // Backup-Takt, falls Android Chrome requestAnimationFrame drosselt
+            backupTimer = setInterval(() => {
+              if (!finished && Date.now() - lastDrawAt > 55) drawFrame();
+            }, 35);
 
             await exportDonePromise;
+            if (recorderError) throw recorderError;
+
+            // Decoder & AudioContext VOR dem Speichern freigeben (schont Tablet-RAM!)
+            const recordedDur = Math.max(lastT1 - startOffset1, 0.5);
+            const outW = canvas.width, outH = canvas.height;
+            cleanupRenderResources();
 
             if (!state.exportAbort && chunks.length > 0) {
+              if ($('export-progress-text')) $('export-progress-text').textContent = 'Speichere Hauptvideo in Galerie...';
               const finalBlob = new Blob(chunks, { type: mime });
+              chunks.length = 0;
               const finalBuf = await finalBlob.arrayBuffer();
               const exportName = `🎬 Schnitt – ${clip.name || 'Clip'}`;
               const newRecord = {
@@ -3469,36 +3787,37 @@
                 name: exportName,
                 createdAt: Date.now(),
                 format: 'director-export-v6',
-                durationSec: Number(totalDur.toFixed(1)),
-                width: canvas.width,
-                height: canvas.height,
-                fps: clip.fps || 30,
+                durationSec: Number(recordedDur.toFixed(1)),
+                width: outW,
+                height: outH,
+                fps: targetFps,
                 mimeType: mime,
-                cam1Segments: [{ buffer: finalBuf, duration: totalDur }],
+                cam1Segments: [{ buffer: finalBuf, duration: recordedDur }],
                 cam2Segments: null,
-                sizeBytes: finalBlob.size
+                sizeBytes: finalBuf.byteLength
               };
               await saveClipToDB(newRecord);
               await refreshClipsFromDB();
 
               if (state.lastExportedBlobUrl) URL.revokeObjectURL(state.lastExportedBlobUrl);
-              state.lastExportedBlobUrl = URL.createObjectURL(finalBlob);
+              state.lastExportedBlobUrl = URL.createObjectURL(new Blob([finalBuf], { type: mime }));
               state.lastExportedName = exportName.replace(/[^a-zA-Z0-9_\-äöüÄÖÜß ]/g, '_') + '.webm';
               if ($('btn-download-exported')) $('btn-download-exported').classList.remove('hidden');
-              showToast(`🎬 "${exportName}" (${formatBytes(finalBlob.size)}) fertig & in der Galerie gespeichert!`, 'success', 5000);
+              showToast(`🎬 "${exportName}" (${recordedDur.toFixed(1)}s · ${formatBytes(finalBuf.byteLength)}) vollständig gespeichert!`, 'success', 5500);
             } else if (state.exportAbort) {
               showToast('Export abgebrochen.', 'warning', 2200);
             }
           } catch (err) {
             showToast('Export-Fehler: ' + err.message, 'error', 5000);
           } finally {
-            eng1.cleanup(); eng2.cleanup();
-            if (rv1.parentNode) rv1.parentNode.removeChild(rv1);
-            if (rv2.parentNode) rv2.parentNode.removeChild(rv2);
-            if (audioCtx) { try { audioCtx.close(); } catch (_) {} }
+            cleanupRenderResources();
             state.isExporting = false;
             if ($('btn-export-director')) $('btn-export-director').disabled = false;
             if ($('export-progress-box')) $('export-progress-box').classList.add('hidden');
+            // Aktiven Clip wieder in die Vorschau laden, falls Galerie noch offen ist
+            if (state.activeClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
+              loadClipIntoPlayer(state.activeClip);
+            }
           }
         }
 
@@ -3647,8 +3966,8 @@
         bind('local-fps-select', 'change', () => { state.requestedFps = parseInt($('local-fps-select').value, 10); handleCameraChange(); });
         bind('btn-sender-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
         bind('btn-local-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
-        bind('btn-sender-mute', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); handleCameraChange(); });
-        bind('btn-local-mute-mic', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); handleCameraChange(); });
+        bind('btn-sender-mute', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); sendSenderMicState(); });
+        bind('btn-local-mute-mic', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); });
         bind('btn-sender-mirror', 'click', () => { state.mirrored = !state.mirrored; applyMirrorState(); });
 
         // Monitor
@@ -3662,7 +3981,13 @@
         bind('btn-layout-cam1', 'click', () => { state.layoutMode = 'cam1'; updateLayoutUI(); });
         bind('btn-layout-cam2', 'click', () => { state.layoutMode = 'cam2'; updateLayoutUI(); });
         bind('fs-btn-orient-toggle', 'click', (e) => { e.stopPropagation(); const n = state.preferredSplitOrient === 'side-by-side' ? 'stacked' : 'side-by-side'; state.preferredSplitOrient = n; state.layoutMode = n; saveSplitOrient(n); updateLayoutUI(); });
-        bind('btn-audio-source', 'click', () => { state.audioSourceCam = state.audioSourceCam === 1 ? 2 : 1; applyAudioSourceSelection(); });
+        bind('btn-audio-source', 'click', () => {
+          const order = [1, 2, 'both'];
+          state.audioSourceCam = order[(order.indexOf(state.audioSourceCam) + 1) % order.length];
+          applyAudioSourceSelection();
+        });
+        bind('btn-remote-mic-1', 'click', () => toggleRemoteCameraMic(1));
+        bind('btn-remote-mic-2', 'click', () => toggleRemoteCameraMic(2));
 
         function handlePlayPauseToggle() {
           if (state.isBufferingStopped) return;
@@ -3694,7 +4019,7 @@
         bind('fs-btn-save-clip', 'click', (e) => { e.stopPropagation(); saveCurrentClip(); });
         bind('btn-fs-exit', 'click', (e) => { e.stopPropagation(); exitPlayerFullscreen(); });
         bind('player-video-wrap', 'click', () => { if (isPlayerInFullscreen()) $('player-video-wrap').classList.toggle('fs-hud-hidden'); });
-        bind('btn-unmute-float', 'click', (e) => { e.stopPropagation(); applyAudioSourceSelection(); if ($('delayVideo1') && $('delayVideo1').paused) $('delayVideo1').play().catch(() => {}); if ($('btn-player-mute')) $('btn-player-mute').textContent = '🔊'; if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden'); });
+        bind('btn-unmute-float', 'click', (e) => { e.stopPropagation(); state.playerMuted = false; applyAudioSourceSelection(); if ($('delayVideo1') && $('delayVideo1').paused) $('delayVideo1').play().catch(() => {}); if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden'); });
 
         document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => {
           const r = parseFloat(btn.dataset.rate);
@@ -3707,12 +4032,14 @@
         bind('timeline-slider', 'change', () => { state.isScrubbing = false; });
         bind('timeline-slider', 'input', () => { const v = parseFloat($('timeline-slider').value); if (!Number.isNaN(v)) seekBothCamerasToCam1MediaTime(v); });
         bind('btn-player-mute', 'click', () => {
-          const v = state.audioSourceCam === 2 ? $('delayVideo2') : $('delayVideo1');
-          if (!v) return; v.muted = !v.muted;
-          if ($('btn-player-mute')) $('btn-player-mute').textContent = v.muted ? '🔇' : '🔊';
-          if (!v.muted && $('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+          state.playerMuted = !state.playerMuted;
+          applyAudioSourceSelection();
+          if (!state.playerMuted && $('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
         });
-        bind('volume-slider', 'input', () => { applyAudioSourceSelection(); if ($('btn-player-mute')) $('btn-player-mute').textContent = parseFloat($('volume-slider').value) === 0 ? '🔇' : '🔊'; });
+        bind('volume-slider', 'input', () => {
+          if (parseFloat($('volume-slider').value) > 0) state.playerMuted = false;
+          applyAudioSourceSelection();
+        });
         bind('btn-fullscreen', 'click', () => { if (isPlayerInFullscreen()) exitPlayerFullscreen(); else enterPlayerFullscreen(); });
         document.addEventListener('fullscreenchange', syncFullscreenUI);
         document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
