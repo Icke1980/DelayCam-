@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.8 – 1080p60 Default, Live-Start, Auto-Stop beim Speichern &amp; Regie-Schnitt</title>
+  <title>DelayCam v6.9 – Video-Zuschnitt (Trim), 1080p60, Live-Start &amp; Regie-Schnitt</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.8)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.9)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -490,7 +490,18 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
-    /* Farbige Schnitt-, Tempo- & Audio-Leisten unter dem Scrub-Balken */
+    /* Farbige Zuschnitt-, Schnitt-, Tempo- & Audio-Leisten unter dem Scrub-Balken */
+    .trim-bar {
+      position: relative; width: 100%; height: 10px; border-radius: 5px;
+      overflow: hidden;
+      background: repeating-linear-gradient(45deg, rgba(239, 68, 68, 0.22), rgba(239, 68, 68, 0.22) 6px, rgba(15, 23, 42, 0.9) 6px, rgba(15, 23, 42, 0.9) 12px);
+      border: 1px solid var(--border);
+    }
+    .trim-active-seg {
+      position: absolute; top: 0; bottom: 0; height: 100%;
+      background: linear-gradient(90deg, #10b981, #22d3ee);
+      border-left: 2px solid #f8fafc; border-right: 2px solid #fbbf24;
+    }
     .cut-bar {
       position: relative; width: 100%; height: 12px; border-radius: 6px;
       overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border);
@@ -595,13 +606,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.8 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.9 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.8</span>
+      <span class="version-badge">v6.9</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -620,7 +631,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.8</span>
+        <span class="version-badge">v6.9</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -663,16 +674,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.8: Handys vorkonfiguriert auf 1080p Full HD @ 60 fps, Tablet startet direkt im Live-Bild &amp; stoppt den verzögerten Stream beim Speichern!
+          Neu in v6.9: Gespeicherte Videos vorne &amp; hinten zuschneiden (Trimmen inkl. Vorschau &amp; Export) + 1080p60 Default, Live-Start &amp; Regie-Schnitt!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.8</strong></span>
-      <span class="version-badge">v6.8</span>
-      <span>· 1080p60 Vorkonfiguration · Live-Bild beim Start · Auto-Stop beim Speichern · Regie Split-Screen &amp; MP3-Audio</span>
+      <span><strong>DelayCam v6.9</strong></span>
+      <span class="version-badge">v6.9</span>
+      <span>· Video-Zuschnitt (Vorne/Hinten) · 1080p60 Default · Live-Start · Auto-Stop beim Speichern · Regie Split-Screen &amp; MP3-Audio</span>
     </div>
   </main>
 
@@ -977,7 +988,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.8</span>
+          <span class="version-badge">v6.9</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1053,9 +1064,10 @@
           </div>
         </div>
 
-        <!-- Zeitleiste + Farbige Schnitt-, Tempo- & Audio-Leisten -->
+        <!-- Zeitleiste + Farbige Zuschnitt-, Schnitt-, Tempo- & Audio-Leisten -->
         <div class="timeline-box">
           <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
+          <div id="cp-trim-bar" class="trim-bar hidden" title="Video-Zuschnitt (Grün/Cyan = behalten, Rot schraffiert = weggeschnitten)"></div>
           <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila/Amber = Cam 2, Grün-Mix = Beide nebeneinander)"></div>
           <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
           <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
@@ -1190,6 +1202,50 @@
             </div>
           </summary>
           <div class="studio-body">
+            <!-- 0. Video zuschneiden (Vorne & Hinten) -->
+            <div id="director-trim-block" class="studio-subcard">
+              <div class="studio-subcard-title">
+                <span>✂️ Video zuschneiden (Vorne &amp; Hinten)</span>
+                <div class="control-group">
+                  <span id="vid-trim-pill" class="pill">Gesamt: 0.0s</span>
+                  <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
+                    <input id="chk-preview-trim" type="checkbox" checked style="width: 16px; height: 16px;" />
+                    In Vorschau begrenzen
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-row">
+                <button id="btn-vtrim-set-start" class="btn btn-sm btn-primary" type="button">📍 Anfang hier setzen</button>
+                <button id="btn-vtrim-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende hier setzen</button>
+                <button id="btn-vtrim-preview" class="btn btn-sm" type="button">▶ Zuschnitt testen</button>
+                <button id="btn-vtrim-export" class="btn btn-sm btn-emerald" type="button">💾 Zuschnitt speichern</button>
+                <button id="btn-vtrim-reset" class="btn btn-xs btn-danger hidden" type="button">↺ Zurücksetzen</button>
+              </div>
+
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Video-Start: <strong id="txt-vtrim-start">00:00.0</strong></span>
+                <input id="rng-vtrim-start" type="range" min="0" max="10" step="0.05" value="0" />
+                <div class="control-group">
+                  <button id="btn-vt-s-m1" class="btn btn-xs" type="button">-1s</button>
+                  <button id="btn-vt-s-m01" class="btn btn-xs" type="button">-0.1s</button>
+                  <button id="btn-vt-s-p01" class="btn btn-xs" type="button">+0.1s</button>
+                  <button id="btn-vt-s-p1" class="btn btn-xs" type="button">+1s</button>
+                </div>
+              </div>
+
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: #fde68a;">✂️ Video-Ende: <strong id="txt-vtrim-end">00:10.0</strong></span>
+                <input id="rng-vtrim-end" type="range" min="0" max="10" step="0.05" value="10" />
+                <div class="control-group">
+                  <button id="btn-vt-e-m1" class="btn btn-xs" type="button">-1s</button>
+                  <button id="btn-vt-e-m01" class="btn btn-xs" type="button">-0.1s</button>
+                  <button id="btn-vt-e-p01" class="btn btn-xs" type="button">+0.1s</button>
+                  <button id="btn-vt-e-p1" class="btn btn-xs" type="button">+1s</button>
+                </div>
+              </div>
+            </div>
+
             <!-- 1. Perspektivwechsel (nur bei Dual-Clips) -->
             <div id="director-cuts-block" class="studio-subcard">
               <div class="studio-subcard-title">
@@ -1392,7 +1448,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.8: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.9: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1408,7 +1464,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.8
+       HAUPTANWENDUNG: DelayCam v6.9
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1422,7 +1478,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.8';
+        const APP_VERSION = 'v6.9';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1545,6 +1601,7 @@
           spdDraftEnd: 3,
           spdDraftRate: 0.5,
           previewSpeedZones: true,
+          previewTrimBounds: true,
           extAudioUrl: null,
           extAudioPeaks: null,
           extAudioSoloPlaying: false,
@@ -2461,7 +2518,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.8 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.9 aktiv?`);
                 }
                 return;
               }
@@ -3225,6 +3282,8 @@
               syncAnchorA: null,
               syncAnchorB: null,
               cuts: [{ time: 0, cam: 1 }],
+              trimStartSec: 0,
+              trimEndSec: null,
               speedZones: [],
               audioTrack: null,
               origAudioVolume: 1.0,
@@ -3661,10 +3720,21 @@
           return out;
         }
 
+        function getClipTrimBounds(clip = state.activeClip, explicitSrcDur = null) {
+          const srcDur = Math.max(0.2, explicitSrcDur || (state.cpPlayer1 && state.cpPlayer1.getDuration()) || (clip && clip.durationSec) || 10);
+          const rawStart = (clip && typeof clip.trimStartSec === 'number' && Number.isFinite(clip.trimStartSec)) ? clip.trimStartSec : 0;
+          const start = Number(clamp(rawStart, 0, Math.max(0, srcDur - 0.2)).toFixed(2));
+          const hasCustomEnd = !!(clip && typeof clip.trimEndSec === 'number' && Number.isFinite(clip.trimEndSec) && clip.trimEndSec > 0);
+          const rawEnd = hasCustomEnd ? clip.trimEndSec : srcDur;
+          const end = Number(clamp(rawEnd, Math.min(srcDur, start + 0.2), srcDur).toFixed(2));
+          const isTrimmed = (start >= 0.05) || (end <= srcDur - 0.05);
+          return { start, end, srcDur, trimmedDur: Math.max(0.1, end - start), isTrimmed };
+        }
+
         function getOutputDuration(clip = state.activeClip) {
-          const srcDur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || (clip && clip.durationSec) || 10;
+          const bounds = getClipTrimBounds(clip);
           const zones = (clip && clip.speedZones) || [];
-          return Math.max(0.1, sourceTimeToOutputTime(srcDur, zones, 0));
+          return Math.max(0.1, sourceTimeToOutputTime(bounds.end, zones, bounds.start));
         }
 
         function stopSoloAudioPreview() {
@@ -3844,8 +3914,13 @@
             return;
           }
 
+          const trim = getClipTrimBounds(clip);
+          if (curSrcSec < trim.start - 0.03 || curSrcSec > trim.end + 0.03) {
+            if (!aud.paused) aud.pause();
+            return;
+          }
           const zones = state.previewSpeedZones ? (clip.speedZones || []) : [];
-          const outTime = sourceTimeToOutputTime(curSrcSec, zones, 0);
+          const outTime = sourceTimeToOutputTime(curSrcSec, zones, trim.start);
           const vidStart = Math.max(0, track.videoStartSec || 0);
           const trimStart = Math.max(0, track.trimStartSec || 0);
           const sliceDur = Math.max(0.1, (track.trimEndSec || track.durationSec) - trimStart);
@@ -3890,6 +3965,19 @@
               return;
             }
             const cur = state.cpPlayer1.getCurrentTime();
+
+            // Video-Zuschnitt (Ende) in der Vorschau sauber einhalten
+            if (state.previewTrimBounds && state.activeClip) {
+              const trim = getClipTrimBounds(state.activeClip);
+              if (trim.isTrimmed && cur >= trim.end - 0.03) {
+                v1.pause();
+                if (v2) v2.pause();
+                syncExternalAudioPreview(0, false);
+                state.cpSyncRafId = null;
+                return;
+              }
+            }
+
             applyDirectorOpacityAtTime(cur);
 
             // Tempo-Bereiche in der Vorschau live anwenden
@@ -3974,6 +4062,8 @@
           state.cpPlayer2.cleanup();
 
           if (!Array.isArray(clip.cuts) || clip.cuts.length === 0) clip.cuts = [{ time: 0, cam: 1 }];
+          if (typeof clip.trimStartSec !== 'number' || !Number.isFinite(clip.trimStartSec)) clip.trimStartSec = 0;
+          if (typeof clip.trimEndSec !== 'number' || !Number.isFinite(clip.trimEndSec) || clip.trimEndSec <= 0) clip.trimEndSec = null;
           if (!Array.isArray(clip.speedZones)) clip.speedZones = [];
           if (typeof clip.origAudioVolume !== 'number') clip.origAudioVolume = 1.0;
           if (typeof clip.syncOffsetMs !== 'number') clip.syncOffsetMs = clip.autoSyncOffsetMs || 0;
@@ -4010,7 +4100,7 @@
           if ($('director-studio-section')) $('director-studio-section').classList.remove('hidden');
           if ($('director-cuts-block')) $('director-cuts-block').classList.toggle('hidden', !isDual);
           if ($('director-cuts-pill')) $('director-cuts-pill').classList.toggle('hidden', !isDual);
-          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Schnitt, Tempo & Audio' : '🎬 Regie-Studio (Tempo & Audio)';
+          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Schnitt, Zuschnitt, Tempo & Audio' : '🎬 Video bearbeiten (Zuschnitt, Tempo & Audio)';
           if ($('btn-export-director')) $('btn-export-director').textContent = isDual ? '🎬 Als 1 Video erstellen' : '🎬 Bearbeitetes Video erstellen';
           if ($('cp-cut-bar')) $('cp-cut-bar').classList.toggle('hidden', !isDual);
 
@@ -4051,11 +4141,13 @@
             await hydrateExternalAudioTrack(clip.audioTrack);
           }
 
+          renderVideoTrimUI();
           renderDirectorCutsUI();
           renderSpeedZonesUI();
           renderAudioTrackUI();
 
-          seekBothClipPlayers(0);
+          const initTrim = getClipTrimBounds(clip);
+          seekBothClipPlayers(initTrim.start);
           attemptClipPlaySync();
         }
 
@@ -4196,7 +4288,15 @@
           const v1 = $('clipVideo1'), v2 = $('clipVideo2');
           if (!v1 || !v1.src) return;
           if (v1.paused || v1.ended) {
-            if (v1.ended) seekBothClipPlayers(0);
+            const trim = getClipTrimBounds(state.activeClip);
+            const cur = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
+            if (state.previewTrimBounds && trim.isTrimmed) {
+              if (v1.ended || cur < trim.start - 0.05 || cur >= trim.end - 0.08) {
+                seekBothClipPlayers(trim.start);
+              }
+            } else if (v1.ended) {
+              seekBothClipPlayers(0);
+            }
             attemptClipPlaySync();
           } else {
             stopClipSyncRaf();
@@ -4380,6 +4480,43 @@
             if (del) del.addEventListener('click', async () => { cuts.splice(idx, 1); await saveClipToDB(state.activeClip); renderDirectorCutsUI(); });
             list.appendChild(row);
           });
+        }
+
+        function renderVideoTrimUI() {
+          if (!state.activeClip) return;
+          const clip = state.activeClip;
+          const trim = getClipTrimBounds(clip);
+
+          if ($('vid-trim-pill')) {
+            if (trim.isTrimmed) {
+              $('vid-trim-pill').textContent = `✂️ ${formatTime(trim.start)} – ${formatTime(trim.end)} (${trim.trimmedDur.toFixed(1)}s)`;
+              $('vid-trim-pill').className = 'pill ok';
+            } else {
+              $('vid-trim-pill').textContent = `Gesamt: ${trim.srcDur.toFixed(1)}s`;
+              $('vid-trim-pill').className = 'pill';
+            }
+          }
+          if ($('btn-vtrim-reset')) $('btn-vtrim-reset').classList.toggle('hidden', !trim.isTrimmed);
+          if ($('chk-preview-trim')) $('chk-preview-trim').checked = !!state.previewTrimBounds;
+
+          if ($('rng-vtrim-start')) { $('rng-vtrim-start').max = trim.srcDur.toFixed(2); $('rng-vtrim-start').value = trim.start; }
+          if ($('txt-vtrim-start')) $('txt-vtrim-start').textContent = formatTime(trim.start);
+          if ($('rng-vtrim-end')) { $('rng-vtrim-end').max = trim.srcDur.toFixed(2); $('rng-vtrim-end').value = trim.end; }
+          if ($('txt-vtrim-end')) $('txt-vtrim-end').textContent = formatTime(trim.end);
+
+          // Visuelle Zuschnitt-Leiste unter dem Haupt-Slider
+          const bar = $('cp-trim-bar');
+          if (bar) {
+            bar.classList.toggle('hidden', !trim.isTrimmed);
+            if (trim.isTrimmed) {
+              const leftPct = clamp((trim.start / Math.max(0.1, trim.srcDur)) * 100, 0, 100);
+              const widthPct = clamp(((trim.end - trim.start) / Math.max(0.1, trim.srcDur)) * 100, 0, 100 - leftPct);
+              bar.innerHTML = `<div class="trim-active-seg" style="left:${leftPct}%; width:${widthPct}%;"></div>`;
+            } else {
+              bar.innerHTML = '';
+            }
+          }
+          updateDirectorOutputDurationBadge();
         }
 
         function updateDirectorOutputDurationBadge() {
@@ -4615,6 +4752,7 @@
           if (state.cpPlayer2) state.cpPlayer2.cleanup();
 
           if ($('btn-export-director')) $('btn-export-director').disabled = true;
+          if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = true;
           if ($('btn-download-exported')) $('btn-download-exported').classList.add('hidden');
           if ($('export-progress-box')) $('export-progress-box').classList.remove('hidden');
           if ($('export-progress-fill')) $('export-progress-fill').style.width = '0%';
@@ -4658,11 +4796,14 @@
 
             const startOffset1 = eng1.getStartOffset();
             const totalDur = Math.max(eng1.getDuration(), clip.durationSec || 0, 1);
+            const trimBounds = getClipTrimBounds(clip, totalDur);
+            const exportStart1 = Math.max(startOffset1, trimBounds.start);
+            const exportEnd1 = Math.min(totalDur, Math.max(exportStart1 + 0.2, trimBounds.end));
             const dur2 = (isDual && eng2) ? (eng2.getDuration() || totalDur) : 0;
             const syncRate = isDual ? getActiveClipSyncRate(clip) : 1.0;
-            const startT2 = isDual ? mapCam1ToCam2Time(startOffset1, clip) : 0;
+            const startT2 = isDual ? mapCam1ToCam2Time(exportStart1, clip) : 0;
             const speedZones = normalizeSpeedZones(clip.speedZones || [], totalDur);
-            const expectedOutDur = Math.max(0.5, sourceTimeToOutputTime(totalDur, speedZones, startOffset1));
+            const expectedOutDur = Math.max(0.25, sourceTimeToOutputTime(exportEnd1, speedZones, exportStart1));
             const showLabel = !!($('chk-export-label') && $('chk-export-label').checked);
             const driftBadge = isDual ? `Drift ${formatDriftPct(syncRate)}` : '1-Kam';
 
@@ -4773,21 +4914,38 @@
               recorder.onstop = () => resolve();
             });
 
-            const initZoneRate = getSpeedRateAtTime(startOffset1, speedZones);
-            eng1.seekTo(startOffset1);
-            rv1.playbackRate = clamp(initZoneRate, 0.25, 4.0);
-            if (isDual && eng2 && rv2) {
-              eng2.seekTo(Math.max(0, startT2));
-              rv2.playbackRate = clamp(initZoneRate * syncRate, 0.2, 4.0);
-            }
-
-            // Auf erstes dekodiertes Bild warten
-            await new Promise((res) => {
-              if (rv1.readyState >= 2) return res();
-              const done = () => { clearTimeout(t); res(); };
-              const t = setTimeout(done, 1200);
-              rv1.addEventListener('canplay', done, { once: true });
+            const initZoneRate = getSpeedRateAtTime(exportStart1, speedZones);
+            const waitSeekReady = (vid, targetSec) => new Promise((res) => {
+              if (!vid) return res();
+              let settled = false;
+              const done = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(tm);
+                vid.removeEventListener('seeked', onReady);
+                vid.removeEventListener('canplay', onReady);
+                res();
+              };
+              const onReady = () => {
+                if (vid.readyState >= 2 && (!vid.seeking || Math.abs((vid.currentTime || 0) - targetSec) < 0.25)) done();
+              };
+              const tm = setTimeout(done, 1500);
+              vid.addEventListener('seeked', onReady);
+              vid.addEventListener('canplay', onReady);
+              if (vid.readyState >= 2 && !vid.seeking && Math.abs((vid.currentTime || 0) - targetSec) < 0.08) done();
             });
+
+            eng1.seekTo(exportStart1);
+            rv1.playbackRate = clamp(initZoneRate, 0.25, 4.0);
+            const waitList = [waitSeekReady(rv1, exportStart1)];
+            if (isDual && eng2 && rv2) {
+              const clampedStartT2 = clamp(Math.max(0, startT2), 0, Math.max(0, dur2 - 0.05));
+              eng2.seekTo(clampedStartT2);
+              rv2.playbackRate = clamp(initZoneRate * syncRate, 0.2, 4.0);
+              waitList.push(waitSeekReady(rv2, clampedStartT2));
+            }
+            // Warten bis Start-Position (inkl. Video-Zuschnitt) sauber dekodiert ist
+            await Promise.all(waitList);
 
             const exportStartWallMs = Date.now();
             recorder.start(500);
@@ -4839,7 +4997,7 @@
             }
 
             let finished = false;
-            let lastT1 = startOffset1;
+            let lastT1 = exportStart1;
             let lastProgressAt = Date.now();
             let lastDrawAt = 0;
             let lastRv2HardSeekAt = 0;
@@ -4875,7 +5033,7 @@
                 const stalledMs = Date.now() - lastProgressAt;
                 if (stalledMs > 700) {
                   if (!eng1.skipGapIfStalled()) {
-                    if (stalledMs > 1400 && t1 < totalDur - 0.35) {
+                    if (stalledMs > 1400 && t1 < exportEnd1 - 0.35) {
                       if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
                         eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
                       } else {
@@ -4893,9 +5051,9 @@
                 }
               }
 
-              const atEnd = (eng1.engine === 'playlist')
+              const atEnd = (t1 >= exportEnd1 - 0.04) || (eng1.engine === 'playlist'
                 ? eng1.isFinished()
-                : (eng1.isFinished() || t1 >= totalDur - 0.04);
+                : eng1.isFinished());
               if (atEnd) {
                 finishRecording();
                 return;
@@ -4935,7 +5093,7 @@
                 }
               }
 
-              const outNow = sourceTimeToOutputTime(t1, speedZones, startOffset1);
+              const outNow = sourceTimeToOutputTime(t1, speedZones, exportStart1);
 
               // Falls HTMLAudioElement-Fallback für MP3 aktiv ist, synchron zur Export-Zeit abspielen
               if (extTrack && extFallbackAudioEl && extFallbackGain) {
@@ -5034,7 +5192,11 @@
             if (recorderError) throw recorderError;
 
             // Decoder & AudioContext VOR dem Speichern freigeben (schont Tablet-RAM!)
-            const recordedDur = Math.max((Date.now() - exportStartWallMs) / 1000, sourceTimeToOutputTime(lastT1, speedZones, startOffset1), 0.5);
+            const recordedDur = Math.max(
+              sourceTimeToOutputTime(Math.min(lastT1, exportEnd1), speedZones, exportStart1),
+              Math.min(expectedOutDur, (Date.now() - exportStartWallMs) / 1000),
+              0.25
+            );
             const outW = canvas.width, outH = canvas.height;
             cleanupRenderResources();
 
@@ -5043,7 +5205,8 @@
               const finalBlob = new Blob(chunks, { type: mime });
               chunks.length = 0;
               const finalBuf = await finalBlob.arrayBuffer();
-              const exportName = `🎬 Schnitt – ${clip.name || 'Clip'}`;
+              const isSimpleTrim = !isDual && trimBounds.isTrimmed && speedZones.length === 0 && !extTrack;
+              const exportName = `${isSimpleTrim ? '✂️ Zuschnitt' : '🎬 Schnitt'} – ${clip.name || 'Clip'}`;
               const newRecord = {
                 id: 'cut-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
                 name: exportName,
@@ -5056,6 +5219,8 @@
                 mimeType: mime,
                 cam1Segments: [{ buffer: finalBuf, duration: recordedDur }],
                 cam2Segments: null,
+                trimStartSec: 0,
+                trimEndSec: null,
                 speedZones: [],
                 audioTrack: null,
                 origAudioVolume: 1.0,
@@ -5078,6 +5243,7 @@
             cleanupRenderResources();
             state.isExporting = false;
             if ($('btn-export-director')) $('btn-export-director').disabled = false;
+            if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = false;
             if ($('export-progress-box')) $('export-progress-box').classList.add('hidden');
             // Aktiven Clip wieder in die Vorschau laden, falls Galerie noch offen ist
             if (state.activeClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
@@ -5549,6 +5715,96 @@
           showToast('Drift auf 0.00 % (1.000x) gesetzt.', 'info', 2000);
         });
 
+        // Video-Zuschnitt (Vorne & Hinten) Events
+        let vtrimSaveTimer = null;
+        function saveVideoTrimChanges(immediate = false) {
+          if (!state.activeClip) return;
+          renderVideoTrimUI();
+          renderAudioTrackUI();
+          if (vtrimSaveTimer) { clearTimeout(vtrimSaveTimer); vtrimSaveTimer = null; }
+          if (immediate) {
+            saveClipToDB(state.activeClip).catch(() => {});
+          } else {
+            vtrimSaveTimer = setTimeout(() => {
+              vtrimSaveTimer = null;
+              if (state.activeClip) saveClipToDB(state.activeClip).catch(() => {});
+            }, 350);
+          }
+        }
+
+        function adjustVideoTrim(which, val, isDelta = false, seekToEdge = true) {
+          if (!state.activeClip) return;
+          const trim = getClipTrimBounds(state.activeClip);
+          if (which === 'start') {
+            const next = isDelta ? (trim.start + val) : val;
+            const clamped = Number(clamp(next, 0, Math.max(0, trim.end - 0.2)).toFixed(2));
+            state.activeClip.trimStartSec = clamped;
+            if (seekToEdge) {
+              stopClipSyncRaf();
+              if ($('clipVideo1')) $('clipVideo1').pause();
+              if ($('clipVideo2')) $('clipVideo2').pause();
+              seekBothClipPlayers(clamped);
+            }
+          } else if (which === 'end') {
+            const next = isDelta ? (trim.end + val) : val;
+            const clamped = Number(clamp(next, Math.min(trim.srcDur, trim.start + 0.2), trim.srcDur).toFixed(2));
+            state.activeClip.trimEndSec = (clamped >= trim.srcDur - 0.04) ? null : clamped;
+            if (seekToEdge) {
+              stopClipSyncRaf();
+              if ($('clipVideo1')) $('clipVideo1').pause();
+              if ($('clipVideo2')) $('clipVideo2').pause();
+              seekBothClipPlayers(clamped);
+            }
+          }
+          saveVideoTrimChanges(isDelta);
+        }
+
+        bind('chk-preview-trim', 'change', () => {
+          state.previewTrimBounds = !!$('chk-preview-trim').checked;
+        });
+        bind('btn-vtrim-set-start', 'click', () => {
+          if (!state.cpPlayer1 || !state.activeClip) return;
+          const t = state.cpPlayer1.getCurrentTime();
+          adjustVideoTrim('start', t, false, false);
+          saveVideoTrimChanges(true);
+          showToast(`✂️ Video-Anfang auf ${formatTime(state.activeClip.trimStartSec)} gesetzt.`, 'info', 2000);
+        });
+        bind('btn-vtrim-set-end', 'click', () => {
+          if (!state.cpPlayer1 || !state.activeClip) return;
+          const t = state.cpPlayer1.getCurrentTime();
+          adjustVideoTrim('end', t, false, false);
+          saveVideoTrimChanges(true);
+          const trim = getClipTrimBounds(state.activeClip);
+          showToast(`✂️ Video-Ende auf ${formatTime(trim.end)} gesetzt.`, 'info', 2000);
+        });
+        bind('btn-vtrim-preview', 'click', () => {
+          if (!state.activeClip) return;
+          const trim = getClipTrimBounds(state.activeClip);
+          state.previewTrimBounds = true;
+          if ($('chk-preview-trim')) $('chk-preview-trim').checked = true;
+          seekBothClipPlayers(trim.start);
+          attemptClipPlaySync();
+        });
+        bind('btn-vtrim-export', 'click', exportDirectorVideo);
+        bind('btn-vtrim-reset', 'click', () => {
+          if (!state.activeClip) return;
+          state.activeClip.trimStartSec = 0;
+          state.activeClip.trimEndSec = null;
+          saveVideoTrimChanges(true);
+          seekBothClipPlayers(0);
+          showToast('Video-Zuschnitt zurückgesetzt.', 'info', 2000);
+        });
+        bind('rng-vtrim-start', 'input', () => adjustVideoTrim('start', parseFloat($('rng-vtrim-start').value), false, true));
+        bind('btn-vt-s-m1', 'click', () => adjustVideoTrim('start', -1, true, true));
+        bind('btn-vt-s-m01', 'click', () => adjustVideoTrim('start', -0.1, true, true));
+        bind('btn-vt-s-p01', 'click', () => adjustVideoTrim('start', 0.1, true, true));
+        bind('btn-vt-s-p1', 'click', () => adjustVideoTrim('start', 1, true, true));
+        bind('rng-vtrim-end', 'input', () => adjustVideoTrim('end', parseFloat($('rng-vtrim-end').value), false, true));
+        bind('btn-vt-e-m1', 'click', () => adjustVideoTrim('end', -1, true, true));
+        bind('btn-vt-e-m01', 'click', () => adjustVideoTrim('end', -0.1, true, true));
+        bind('btn-vt-e-p01', 'click', () => adjustVideoTrim('end', 0.1, true, true));
+        bind('btn-vt-e-p1', 'click', () => adjustVideoTrim('end', 1, true, true));
+
         // Regie-Schnitt Events
         bind('btn-cut-cam1', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 1); });
         bind('btn-cut-cam2', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 2); });
@@ -5745,7 +6001,8 @@
         bind('btn-aud-vs-p1', 'click', () => adjustAudioTrim('vid', 1, true));
         bind('btn-aud-vs-playhead', 'click', () => {
           if (!state.cpPlayer1 || !state.activeClip) return;
-          const outT = sourceTimeToOutputTime(state.cpPlayer1.getCurrentTime(), state.activeClip.speedZones || [], 0);
+          const trim = getClipTrimBounds(state.activeClip);
+          const outT = sourceTimeToOutputTime(state.cpPlayer1.getCurrentTime(), state.activeClip.speedZones || [], trim.start);
           adjustAudioTrim('vid', outT, false);
           showToast(`Audio-Start auf Video-Position ${formatTime(outT)} gesetzt.`, 'info', 2000);
         });
