@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.5 – Dual-Kamera, Regie-Schnitt, Tempo-Bereiche &amp; Audio</title>
+  <title>DelayCam v6.6 – Dual-Kamera, Auto-Abstand (Delay-Lock), Tempo &amp; Audio</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.5)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.6)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -590,13 +590,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.5 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.6 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.5</span>
+      <span class="version-badge">v6.6</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -615,7 +615,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.5</span>
+        <span class="version-badge">v6.6</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -658,16 +658,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.5: Audio-Datei im Regie-Schnitt (einfügen, schneiden, verschieben &amp; mischen) + Tempo-Bereiche für Zeitlupe (0.25x) &amp; Zeitraffer (bis 4x)!
+          Neu in v6.6: Auto-Abstand (Delay-Lock) + Lücken-Watchdog verhindern Wegdriften über lange Sessions + Regie-Tempo-Bereiche &amp; Audio-Spur!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.5</strong></span>
-      <span class="version-badge">v6.5</span>
-      <span>· Variante 3 Sender-Puffer · Live-Mikrofonsteuerung · Tempo-Bereiche (Zeitlupe/Zeitraffer) · Audio-Spur &amp; Regie-Export</span>
+      <span><strong>DelayCam v6.6</strong></span>
+      <span class="version-badge">v6.6</span>
+      <span>· Delay-Lock &amp; Lücken-Watchdog · Live-Mikrofonsteuerung · Tempo-Bereiche (Zeitlupe/Zeitraffer) · Audio-Spur &amp; Regie-Export</span>
     </div>
   </main>
 
@@ -891,6 +891,7 @@
           <button id="btn-jump-m3" class="btn btn-seek" type="button">⏪ -3s</button>
           <button id="btn-jump-p3" class="btn btn-seek" type="button">+3s ⏩</button>
           <button id="btn-sync-delay" class="btn" type="button">↺ Auf Zeitversatz (-10s)</button>
+          <button id="btn-delay-lock" class="btn btn-emerald" type="button" title="Hält den eingestellten Zeitversatz dauerhaft konstant">🔒 Auto-Abstand: AN</button>
         </div>
 
         <div class="control-row">
@@ -971,7 +972,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.5</span>
+          <span class="version-badge">v6.6</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1385,7 +1386,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.5: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.6: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1401,7 +1402,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.5
+       HAUPTANWENDUNG: DelayCam v6.6
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1415,7 +1416,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.5';
+        const APP_VERSION = 'v6.6';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 4 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1512,6 +1513,7 @@
           pingInterval: null,
           cam2PollTimer: null,
 
+          delayLockActive: true,
           smoothedDrift: 0,
           lastHardSeekAt: 0,
           cam2EdgePaused: false,
@@ -1579,6 +1581,13 @@
             this.currentMime = '';
             this.timelineMap = [];
             this.clipSegments = [];
+            this.lastObservedTime = 0;
+            this.lastProgressWallMs = 0;
+            this.lastGapSkipWallMs = 0;
+            this.stallSkips = 0;
+            this.smoothedDelayErr = 0;
+            this.lastHardJumpAt = 0;
+            this.edgePaused = false;
           }
 
           resetMSE(clearClipRing = false) {
@@ -1594,6 +1603,13 @@
             this.hasStartedPlayback = false;
             this.currentMime = '';
             this.timelineMap = [];
+            this.lastObservedTime = 0;
+            this.lastProgressWallMs = 0;
+            this.lastGapSkipWallMs = 0;
+            this.stallSkips = 0;
+            this.smoothedDelayErr = 0;
+            this.lastHardJumpAt = 0;
+            this.edgePaused = false;
             if (this.videoEl) {
               this.videoEl.pause();
               this.videoEl.removeAttribute('src');
@@ -1626,8 +1642,13 @@
 
                 sb.addEventListener('updateend', () => {
                   if (this.isAppending && this.pendingMeta) {
-                    const mEnd = sb.buffered.length > 0 ? sb.buffered.end(sb.buffered.length - 1) : (this.pendingMediaStart + this.pendingMeta.durationSec);
-                    const mStart = this.pendingMediaStart;
+                    const bLen = sb.buffered.length;
+                    const mEnd = bLen > 0 ? sb.buffered.end(bLen - 1) : (this.pendingMediaStart + this.pendingMeta.durationSec);
+                    let mStart = this.pendingMediaStart;
+                    if (bLen > 0) {
+                      const lastRangeStart = sb.buffered.start(bLen - 1);
+                      if (lastRangeStart > mStart && lastRangeStart < mEnd - 0.05) mStart = lastRangeStart;
+                    }
                     if (mEnd > mStart + 0.05) {
                       this.timelineMap.push({ mediaStart: mStart, mediaEnd: mEnd, wallStart: this.pendingMeta.wallStart, wallEnd: this.pendingMeta.wallEnd });
                     }
@@ -1758,6 +1779,72 @@
             const start = v.buffered.start(0);
             const end = v.buffered.end(v.buffered.length - 1);
             return { start, end, duration: Math.max(0, end - start) };
+          }
+
+          // Überspringt winzige interne MSE-Lücken zwischen 2s-WebM-Segmenten
+          skipInternalGap() {
+            const v = this.videoEl;
+            if (!v || !v.buffered || v.buffered.length < 2) return false;
+            const b = v.buffered;
+            const t = v.currentTime;
+            for (let i = 0; i < b.length - 1; i++) {
+              if (t >= b.end(i) - 0.16 && t < b.start(i + 1)) {
+                try {
+                  v.currentTime = b.start(i + 1) + 0.02;
+                  if (v.paused) v.play().catch(() => {});
+                  const now = Date.now();
+                  this.lastObservedTime = v.currentTime;
+                  this.lastProgressWallMs = now;
+                  this.lastGapSkipWallMs = now;
+                  this.stallSkips += 1;
+                  return true;
+                } catch (_) {}
+              }
+            }
+            return false;
+          }
+
+          // Stall-Watchdog: verhindert Mikro-Hänger, die sich über Minuten zu +30s Versatz aufsummieren
+          checkAndRecoverStall() {
+            const v = this.videoEl;
+            if (!v || !this.hasStartedPlayback || v.paused || v.ended || this.edgePaused) return false;
+            const now = Date.now();
+            const cur = v.currentTime;
+            if (this.lastProgressWallMs === 0 || Math.abs(cur - this.lastObservedTime) > 0.015) {
+              this.lastObservedTime = cur;
+              this.lastProgressWallMs = now;
+              return false;
+            }
+            const stalledMs = now - this.lastProgressWallMs;
+            if (stalledMs < 450) return false;
+
+            if (this.skipInternalGap()) return true;
+
+            const r = this.getBufferRange();
+            if (r.end - cur > 0.45 && now - this.lastGapSkipWallMs >= 800) {
+              try {
+                v.currentTime = Math.min(r.end - 0.25, cur + 0.18);
+                v.play().catch(() => {});
+                this.lastObservedTime = v.currentTime;
+                this.lastProgressWallMs = now;
+                this.lastGapSkipWallMs = now;
+                this.stallSkips += 1;
+                return true;
+              } catch (_) {}
+            }
+            return false;
+          }
+
+          // Realer, sprungfreier Abstand zum Live-Bild (ohne 2s-Sägezahn)
+          getLiveLagSec() {
+            const v = this.videoEl;
+            const r = this.getBufferRange();
+            if (!v || r.duration <= 0) return 0;
+            if (this.timelineMap.length > 0 && (state.mode === 'local' || this.hasClockSync)) {
+              const wallNow = this.mediaTimeToWallTime(v.currentTime);
+              if (wallNow !== null) return Math.max(0, (Date.now() - wallNow) / 1000);
+            }
+            return Math.max(0, r.end - v.currentTime);
           }
 
           getClipTotalSec() { return this.clipSegments.reduce((acc, s) => acc + s.durationSec, 0); }
@@ -1976,6 +2063,7 @@
               state.senderRecorder = rec;
               state.senderSegChunks = [];
               state.senderSegWallStart = Date.now();
+              rec.onstart = () => { state.senderSegWallStart = Date.now(); };
               rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.senderSegChunks.push(ev.data); };
               rec.onstop = async () => {
                 const wallStart = state.senderSegWallStart;
@@ -2220,6 +2308,7 @@
           state.baseRate = 1.0;
           state.audioSourceCam = 1;
           state.playerMuted = false;
+          state.delayLockActive = true;
           state.layoutMode = state.preferredSplitOrient;
 
           showView('player');
@@ -2235,6 +2324,7 @@
           updateLayoutUI();
           updateRemoteMicUI();
           applyAudioSourceSelection();
+          updateDelayLockUI();
           updateStopButtonUI();
           requestWakeLock();
           if ($('input-room-code')) $('input-room-code').focus();
@@ -2270,9 +2360,11 @@
           destroyPeerOnly();
           state.roomCode = code;
           state.isBufferingStopped = false;
+          state.delayLockActive = true;
           state.smoothedDrift = 0;
           state.lastHardSeekAt = 0;
           state.cam2EdgePaused = false;
+          updateDelayLockUI();
 
           setLivePreviewMode(false, false);
           updateStopButtonUI();
@@ -2319,7 +2411,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.5 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.6 aktiv?`);
                 }
                 return;
               }
@@ -2505,6 +2597,25 @@
            ZERO-JUMP SYNCHRONISATION (LIVE-DELAY-PLAYER)
            ========================================================= */
         let tickCounter = 0;
+        function updateDelayLockUI() {
+          const btn = $('btn-delay-lock');
+          if (!btn) return;
+          btn.classList.remove('btn-emerald', 'btn-warn');
+          if (state.delayLockActive) {
+            btn.classList.add('btn-emerald');
+            btn.textContent = '🔒 Auto-Abstand: AN';
+          } else {
+            btn.classList.add('btn-warn');
+            btn.textContent = '🔓 Abstand: Manuell';
+          }
+        }
+
+        function setDelayLockActive(active) {
+          state.delayLockActive = !!active;
+          if (state.cams.cam1) state.cams.cam1.smoothedDelayErr = 0;
+          updateDelayLockUI();
+        }
+
         function monitorUiTick() {
           tickCounter++;
           const c1 = state.cams.cam1, c2 = state.cams.cam2;
@@ -2532,10 +2643,15 @@
           }
 
           const r1 = c1.getBufferRange(), r2 = c2 ? c2.getBufferRange() : { start: 0, end: 0, duration: 0 };
-          setDiag('diag-buffer', `K1: ${c1.segmentsReceived} Seg. (${r1.duration.toFixed(0)}s)` + ((c2 && c2.connected) ? ` | K2: ${c2.segmentsReceived} Seg.` : ''), r1.duration > 0 ? 'ok' : '');
+          const skipTotal = (c1.stallSkips || 0) + ((c2 && c2.stallSkips) || 0);
+          const skipTag = skipTotal > 0 ? ` · ${skipTotal}× Lücke` : '';
+          setDiag('diag-buffer', `K1: ${c1.segmentsReceived} Seg. (${r1.duration.toFixed(0)}s)` + ((c2 && c2.connected) ? ` | K2: ${c2.segmentsReceived} Seg.` : '') + skipTag, r1.duration > 0 ? 'ok' : '');
           setDiag('diag-video', `K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}` + ((c2 && c2.connected) ? ` · K2: ${c2.meta.width}×${c2.meta.height}` : ''), 'ok');
 
           if (state.isBufferingStopped) return;
+
+          const nowMs = Date.now();
+          const masterWall = nowMs - state.delaySeconds * 1000;
 
           if (!c1.hasStartedPlayback) {
             const pct = Math.min(100, (r1.duration / state.delaySeconds) * 100);
@@ -2544,30 +2660,120 @@
             if (r1.duration >= state.delaySeconds) {
               c1.hasStartedPlayback = true;
               if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
-              c1.videoEl.currentTime = Math.max(r1.start + 0.05, r1.end - state.delaySeconds);
+              let startM1 = r1.end - state.delaySeconds;
+              if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+                const mFromWall = c1.wallTimeToMediaTime(masterWall);
+                if (mFromWall !== null) startM1 = mFromWall;
+              }
+              c1.videoEl.currentTime = clamp(startM1, r1.start + 0.05, Math.max(r1.start + 0.05, r1.end - 0.35));
               c1.videoEl.playbackRate = state.baseRate;
+              c1.smoothedDelayErr = 0;
+              c1.lastHardJumpAt = nowMs;
+              c1.lastProgressWallMs = nowMs;
+              c1.lastObservedTime = c1.videoEl.currentTime;
               attemptMonitorPlay();
             }
             return;
           }
 
-          if (r1.duration > 0 && c1.videoEl.currentTime < r1.start) c1.videoEl.currentTime = r1.start + 0.1;
-          const offsetFromLive = Math.max(0, r1.end - c1.videoEl.currentTime);
+          const v1 = c1.videoEl;
+          if (r1.duration > 0 && v1.currentTime < r1.start) v1.currentTime = r1.start + 0.1;
 
+          // Stall-Watchdog für beide Kameras (überspringt Segment-Lücken, bevor Versatz entsteht)
+          c1.checkAndRecoverStall();
+          if (c2 && c2.connected && c2.hasStartedPlayback) c2.checkAndRecoverStall();
+
+          // =========================================================
+          // KAMERA 1: EDGE-SCHUTZ + AUTO-ABSTAND-REGELUNG (DELAY-LOCK)
+          // =========================================================
+          let didHardJump1 = false;
+          let lockStatusText = '';
+          let lockStatusLevel = 'ok';
+          const canDelayLock = state.delayLockActive && Math.abs(state.baseRate - 1.0) < 0.01 && !state.isScrubbing;
+
+          if (!v1.paused) {
+            const headroom1 = r1.end - v1.currentTime;
+            if (headroom1 < 0.18) {
+              v1.pause();
+              c1.edgePaused = true;
+              lockStatusText = 'K1: Warte auf Puffer...';
+              lockStatusLevel = 'warn';
+            } else if (canDelayLock && c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+              const wall1Now = c1.mediaTimeToWallTime(v1.currentTime);
+              if (wall1Now !== null) {
+                const err1Sec = (masterWall - wall1Now) / 1000;
+                c1.smoothedDelayErr = c1.smoothedDelayErr * 0.65 + err1Sec * 0.35;
+                const absErr1 = Math.abs(c1.smoothedDelayErr);
+
+                if (absErr1 < 0.22) {
+                  if (Math.abs(v1.playbackRate - 1.0) > 0.002) v1.playbackRate = 1.0;
+                  lockStatusText = `LOCK -${state.delaySeconds}s (exakt)`;
+                  lockStatusLevel = 'ok';
+                } else if (absErr1 <= 3.5) {
+                  // Unmerkliche weiche Korrektur (0.92x .. 1.10x) bis Ziel-Abstand erreicht ist
+                  const factor = 1 + clamp(c1.smoothedDelayErr * 0.16, -0.08, 0.10);
+                  const nextRate = Number(factor.toFixed(3));
+                  if (Math.abs(v1.playbackRate - nextRate) > 0.002) v1.playbackRate = nextRate;
+                  lockStatusText = `LOCK ${nextRate.toFixed(2)}x`;
+                  lockStatusLevel = 'ok';
+                } else if (nowMs - c1.lastHardJumpAt >= 3000) {
+                  const targetM1 = c1.wallTimeToMediaTime(masterWall);
+                  if (targetM1 !== null) {
+                    v1.currentTime = clamp(targetM1, r1.start + 0.05, Math.max(r1.start + 0.05, r1.end - 0.35));
+                    v1.playbackRate = 1.0;
+                    c1.smoothedDelayErr = 0;
+                    c1.lastHardJumpAt = nowMs;
+                    c1.lastObservedTime = v1.currentTime;
+                    c1.lastProgressWallMs = nowMs;
+                    didHardJump1 = true;
+                    lockStatusText = `LOCK nachgezogen (-${state.delaySeconds}s)`;
+                    lockStatusLevel = 'warn';
+                  }
+                }
+              }
+            } else {
+              if (Math.abs(v1.playbackRate - state.baseRate) > 0.002) v1.playbackRate = state.baseRate;
+              c1.smoothedDelayErr = 0;
+              lockStatusText = 'Manuell';
+              lockStatusLevel = '';
+            }
+          } else if (c1.edgePaused) {
+            const headroom1 = r1.end - v1.currentTime;
+            if (headroom1 >= 0.65) {
+              c1.edgePaused = false;
+              v1.play().catch(() => {});
+            }
+            lockStatusText = 'K1: Puffert nach...';
+            lockStatusLevel = 'warn';
+          } else {
+            lockStatusText = 'Pausiert';
+            lockStatusLevel = '';
+          }
+
+          const offsetFromLive = c1.getLiveLagSec();
+
+          // =========================================================
+          // KAMERA 2: MASTER-CLOCK / DUAL-SYNC-REGELUNG
+          // =========================================================
           if (c2 && c2.connected && r2.duration >= 1.5) {
-            const v1 = c1.videoEl, v2 = c2.videoEl;
+            const v2 = c2.videoEl;
             const wall1 = c1.mediaTimeToWallTime(v1.currentTime);
-            if (!c2.hasStartedPlayback && wall1 !== null) {
-              const targetM2 = c2.wallTimeToMediaTime(wall1);
+            const targetWall2 = (didHardJump1 || (c1.edgePaused && canDelayLock)) ? masterWall : wall1;
+
+            if (!c2.hasStartedPlayback && targetWall2 !== null) {
+              const targetM2 = c2.wallTimeToMediaTime(targetWall2);
               if (targetM2 !== null) {
                 c2.hasStartedPlayback = true;
-                v2.currentTime = clamp(targetM2, r2.start + 0.05, Math.max(r2.start + 0.05, r2.end - 0.25));
-                v2.playbackRate = state.baseRate;
-                state.smoothedDrift = 0; state.lastHardSeekAt = Date.now();
+                v2.currentTime = clamp(targetM2, r2.start + 0.05, Math.max(r2.start + 0.05, r2.end - 0.30));
+                v2.playbackRate = v1.playbackRate || state.baseRate;
+                state.smoothedDrift = 0;
+                state.lastHardSeekAt = nowMs;
+                c2.lastObservedTime = v2.currentTime;
+                c2.lastProgressWallMs = nowMs;
                 if (!v1.paused) v2.play().catch(() => {});
               }
-            } else if (c2.hasStartedPlayback && wall1 !== null) {
-              if (v1.paused) {
+            } else if (c2.hasStartedPlayback && targetWall2 !== null) {
+              if (v1.paused && !c1.edgePaused) {
                 if (!v2.paused) v2.pause();
                 setDiag('diag-sync', 'SYNC: Pausiert', '');
               } else {
@@ -2575,31 +2781,54 @@
                 if (headroom2 < 0.18) {
                   if (!v2.paused) v2.pause();
                   state.cam2EdgePaused = true;
-                  setDiag('diag-sync', 'SYNC: Warte auf K2...', 'warn');
+                  c2.edgePaused = true;
+                  setDiag('diag-sync', `${lockStatusText} · Warte auf K2`, 'warn');
                 } else if (state.cam2EdgePaused) {
-                  if (headroom2 >= 0.6) { state.cam2EdgePaused = false; v2.play().catch(() => {}); }
+                  if (headroom2 >= 0.65) {
+                    state.cam2EdgePaused = false;
+                    c2.edgePaused = false;
+                    v2.play().catch(() => {});
+                  }
                 } else {
                   if (v2.paused) v2.play().catch(() => {});
-                  const wall2 = c2.mediaTimeToWallTime(v2.currentTime);
-                  if (wall2 !== null) {
-                    const driftSec = (wall1 - wall2) / 1000;
-                    state.smoothedDrift = state.smoothedDrift * 0.65 + driftSec * 0.35;
-                    const absDrift = Math.abs(state.smoothedDrift);
-                    const signStr = state.smoothedDrift >= 0 ? '+' : '';
-                    if (absDrift < 0.12) {
-                      if (Math.abs(v2.playbackRate - state.baseRate) > 0.001) v2.playbackRate = state.baseRate;
-                      setDiag('diag-sync', `SYNC: ${signStr}${state.smoothedDrift.toFixed(2)}s (exakt)`, 'ok');
-                    } else if (absDrift <= 2.2) {
-                      const factor = 1 + clamp(state.smoothedDrift * 0.22, -0.08, 0.08);
-                      v2.playbackRate = Number((state.baseRate * factor).toFixed(3));
-                      setDiag('diag-sync', `SYNC: ${signStr}${state.smoothedDrift.toFixed(2)}s (weich)`, 'ok');
-                    } else if (Date.now() - state.lastHardSeekAt >= 3000) {
-                      const targetM2 = c2.wallTimeToMediaTime(wall1);
-                      if (targetM2 !== null) {
-                        v2.currentTime = clamp(targetM2, r2.start + 0.05, Math.max(r2.start + 0.05, r2.end - 0.25));
-                        v2.playbackRate = state.baseRate;
-                        state.smoothedDrift = 0; state.lastHardSeekAt = Date.now();
-                        setDiag('diag-sync', 'SYNC: Neu ausgerichtet', 'warn');
+                  if (didHardJump1) {
+                    const targetM2 = c2.wallTimeToMediaTime(masterWall);
+                    if (targetM2 !== null) {
+                      v2.currentTime = clamp(targetM2, r2.start + 0.05, Math.max(r2.start + 0.05, r2.end - 0.30));
+                      v2.playbackRate = 1.0;
+                      state.smoothedDrift = 0;
+                      state.lastHardSeekAt = nowMs;
+                      c2.lastObservedTime = v2.currentTime;
+                      c2.lastProgressWallMs = nowMs;
+                    }
+                    setDiag('diag-sync', `${lockStatusText} · K2 synchron`, 'warn');
+                  } else {
+                    const wall2 = c2.mediaTimeToWallTime(v2.currentTime);
+                    if (wall2 !== null) {
+                      const driftSec = (targetWall2 - wall2) / 1000;
+                      state.smoothedDrift = state.smoothedDrift * 0.65 + driftSec * 0.35;
+                      const absDrift = Math.abs(state.smoothedDrift);
+                      const signStr = state.smoothedDrift >= 0 ? '+' : '';
+                      const refRate = v1.playbackRate || state.baseRate;
+
+                      if (absDrift < 0.10) {
+                        if (Math.abs(v2.playbackRate - refRate) > 0.002) v2.playbackRate = refRate;
+                        setDiag('diag-sync', `${lockStatusText} · K2: ${signStr}${state.smoothedDrift.toFixed(2)}s`, lockStatusLevel || 'ok');
+                      } else if (absDrift <= 2.5) {
+                        const factor = 1 + clamp(state.smoothedDrift * 0.24, -0.10, 0.10);
+                        v2.playbackRate = Number(clamp(refRate * factor, 0.15, 2.0).toFixed(3));
+                        setDiag('diag-sync', `${lockStatusText} · K2: ${signStr}${state.smoothedDrift.toFixed(2)}s`, lockStatusLevel || 'ok');
+                      } else if (nowMs - state.lastHardSeekAt >= 2500) {
+                        const targetM2 = c2.wallTimeToMediaTime(targetWall2);
+                        if (targetM2 !== null) {
+                          v2.currentTime = clamp(targetM2, r2.start + 0.05, Math.max(r2.start + 0.05, r2.end - 0.30));
+                          v2.playbackRate = refRate;
+                          state.smoothedDrift = 0;
+                          state.lastHardSeekAt = nowMs;
+                          c2.lastObservedTime = v2.currentTime;
+                          c2.lastProgressWallMs = nowMs;
+                          setDiag('diag-sync', `${lockStatusText} · K2 ausgerichtet`, 'warn');
+                        }
                       }
                     }
                   }
@@ -2607,14 +2836,14 @@
               }
             }
           } else {
-            setDiag('diag-sync', 'SYNC: Einzeln', '');
+            setDiag('diag-sync', lockStatusText || 'SYNC: Einzeln', lockStatusLevel);
           }
 
           if (!state.livePreviewVisible) {
             if ($('hud-offset-1')) $('hud-offset-1').textContent = `Abstand: -${offsetFromLive.toFixed(1)} Sek.`;
             if ($('hud-offset-2')) {
               if (c2 && c2.connected && c2.hasStartedPlayback && r2.duration > 0) {
-                const offset2 = Math.max(0, r2.end - c2.videoEl.currentTime);
+                const offset2 = c2.getLiveLagSec();
                 $('hud-offset-2').textContent = `Abstand: -${offset2.toFixed(1)} Sek.`;
               } else if (c2 && c2.connected && r2.duration > 0) {
                 $('hud-offset-2').textContent = `Puffere: ${r2.duration.toFixed(1)}s`;
@@ -2625,12 +2854,16 @@
           }
           if ($('timeline-offset')) $('timeline-offset').textContent = `Abstand zum Live-Bild: -${offsetFromLive.toFixed(1)} Sek.`;
           if ($('timeline-start')) $('timeline-start').textContent = `Puffer: ${Math.round(r1.duration)} Sek.`;
-          if ($('timeline-status')) $('timeline-status').textContent = c1.videoEl.paused ? 'Pausiert (Aufnahme läuft)' : 'Aufnahme läuft';
+          if ($('timeline-status')) {
+            $('timeline-status').textContent = v1.paused
+              ? 'Pausiert (Aufnahme läuft)'
+              : (canDelayLock ? `🔒 Auto-Abstand (-${state.delaySeconds}s)` : 'Aufnahme läuft (Manuell)');
+          }
 
           const slider = $('timeline-slider');
           if (slider && !state.isScrubbing && r1.duration > 0) {
             slider.min = r1.start.toFixed(2); slider.max = r1.end.toFixed(2);
-            slider.value = clamp(c1.videoEl.currentTime, r1.start, r1.end).toFixed(2);
+            slider.value = clamp(v1.currentTime, r1.start, r1.end).toFixed(2);
           }
         }
 
@@ -2702,7 +2935,9 @@
         function resumeBufferingFresh() {
           if (state.livePreviewVisible) setLivePreviewMode(false, false);
           state.isBufferingStopped = false;
+          state.delayLockActive = true;
           state.smoothedDrift = 0; state.cam2EdgePaused = false;
+          updateDelayLockUI();
           updateStopButtonUI();
 
           if (state.cams.cam1) state.cams.cam1.resetMSE(true);
@@ -2768,7 +3003,8 @@
           if ($('btn-request-again')) $('btn-request-again').classList.add('hidden');
           if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.add('hidden');
 
-          initMonitorEngines(); updateLayoutUI(); updateRemoteMicUI(); updateStopButtonUI(); await requestWakeLock();
+          state.delayLockActive = true;
+          initMonitorEngines(); updateLayoutUI(); updateRemoteMicUI(); updateDelayLockUI(); updateStopButtonUI(); await requestWakeLock();
           try {
             const stream = await startCameraStream();
             if ($('local-mini-preview')) $('local-mini-preview').srcObject = stream;
@@ -4670,6 +4906,7 @@
         function setDelaySeconds(sec) {
           const clamped = clamp(Math.round(sec), 3, 60);
           state.delaySeconds = clamped;
+          if (state.cams.cam1) state.cams.cam1.smoothedDelayErr = 0;
           if ($('delay-slider')) $('delay-slider').value = clamped;
           if ($('delay-value-label')) $('delay-value-label').textContent = `${clamped} Sek.`;
           if ($('btn-sync-delay')) $('btn-sync-delay').textContent = `↺ Auf Zeitversatz (-${clamped}s)`;
@@ -4682,12 +4919,24 @@
           if ($('clip-dur-label')) $('clip-dur-label').textContent = `${clamped} Sek.`;
           document.querySelectorAll('.clip-preset').forEach(b => b.classList.toggle('btn-active', parseInt(b.dataset.clip, 10) === clamped));
         }
-        function jumpRelative(deltaSec) { if (state.cams.cam1) seekBothCamerasToCam1MediaTime(state.cams.cam1.videoEl.currentTime + deltaSec); }
+        function jumpRelative(deltaSec) {
+          setDelayLockActive(false);
+          if (state.cams.cam1) seekBothCamerasToCam1MediaTime(state.cams.cam1.videoEl.currentTime + deltaSec);
+        }
         function jumpToConfiguredDelay() {
           const c1 = state.cams.cam1; if (!c1) return;
           const r1 = c1.getBufferRange(); if (r1.duration <= 0) return;
-          updateSpeedButtons(1); c1.videoEl.playbackRate = 1.0; if ($('delayVideo2')) $('delayVideo2').playbackRate = 1.0;
-          seekBothCamerasToCam1MediaTime(r1.end - state.delaySeconds);
+          updateSpeedButtons(1);
+          setDelayLockActive(true);
+          c1.videoEl.playbackRate = 1.0;
+          if ($('delayVideo2')) $('delayVideo2').playbackRate = 1.0;
+          let targetM1 = r1.end - state.delaySeconds;
+          if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+            const mFromWall = c1.wallTimeToMediaTime(Date.now() - state.delaySeconds * 1000);
+            if (mFromWall !== null) targetM1 = mFromWall;
+          }
+          seekBothCamerasToCam1MediaTime(targetM1);
+          c1.lastHardJumpAt = Date.now();
           if (c1.videoEl.paused) attemptMonitorPlay();
         }
 
@@ -4782,7 +5031,14 @@
           if (state.isBufferingStopped) return;
           const v1 = $('delayVideo1'), v2 = $('delayVideo2');
           if (!v1) return;
-          if (v1.paused) attemptMonitorPlay(); else { v1.pause(); if (v2) v2.pause(); updatePlayPauseButton(); }
+          if (v1.paused) {
+            attemptMonitorPlay();
+          } else {
+            setDelayLockActive(false);
+            v1.pause();
+            if (v2) v2.pause();
+            updatePlayPauseButton();
+          }
         }
         function handleStopStartToggle() { if (state.isBufferingStopped) resumeBufferingFresh(); else stopBufferingCompletely(false); }
 
@@ -4795,6 +5051,15 @@
         bind('btn-jump-m3', 'click', () => jumpRelative(-3));
         bind('btn-jump-p3', 'click', () => jumpRelative(3));
         bind('btn-sync-delay', 'click', jumpToConfiguredDelay);
+        bind('btn-delay-lock', 'click', () => {
+          if (state.delayLockActive) {
+            setDelayLockActive(false);
+            showToast('Auto-Abstand pausiert (Manueller Modus).', 'info', 2200);
+          } else {
+            jumpToConfiguredDelay();
+            showToast(`🔒 Auto-Abstand aktiv (-${state.delaySeconds} Sek.)`, 'success', 2200);
+          }
+        });
         bind('btn-save-clip', 'click', saveCurrentClip);
         bind('btn-toggle-live', 'click', () => setLivePreviewMode(!state.livePreviewVisible, true));
 
@@ -4812,14 +5077,15 @@
 
         document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => {
           const r = parseFloat(btn.dataset.rate);
+          if (Math.abs(r - 1.0) > 0.01) setDelayLockActive(false);
           if ($('delayVideo1')) $('delayVideo1').playbackRate = r;
           if ($('delayVideo2')) $('delayVideo2').playbackRate = r;
           updateSpeedButtons(r);
         }));
-        bind('timeline-slider', 'pointerdown', () => { state.isScrubbing = true; });
+        bind('timeline-slider', 'pointerdown', () => { state.isScrubbing = true; setDelayLockActive(false); });
         bind('timeline-slider', 'pointerup', () => { state.isScrubbing = false; });
         bind('timeline-slider', 'change', () => { state.isScrubbing = false; });
-        bind('timeline-slider', 'input', () => { const v = parseFloat($('timeline-slider').value); if (!Number.isNaN(v)) seekBothCamerasToCam1MediaTime(v); });
+        bind('timeline-slider', 'input', () => { setDelayLockActive(false); const v = parseFloat($('timeline-slider').value); if (!Number.isNaN(v)) seekBothCamerasToCam1MediaTime(v); });
         bind('btn-player-mute', 'click', () => {
           state.playerMuted = !state.playerMuted;
           applyAudioSourceSelection();
