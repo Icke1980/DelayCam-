@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.6 – Dual-Kamera, Auto-Abstand (Delay-Lock), Tempo &amp; Audio</title>
+  <title>DelayCam v6.7 – Dual-Kamera, Regie Split-Screen, MP3-Audio &amp; Delay-Lock</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.6)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.7)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -465,12 +465,15 @@
       aspect-ratio: auto !important; max-height: none !important;
     }
     .cp-video-grid.dual-director .cp-video-slot {
-      position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+      position: absolute !important; top: 0 !important; bottom: 0 !important;
+      left: 0; width: 100%; height: 100% !important;
       max-height: none !important; aspect-ratio: auto !important;
       transition: opacity 0.04s linear;
     }
-    .cp-video-grid.dual-director .cp-video-slot.dir-active { opacity: 1; z-index: 2; }
-    .cp-video-grid.dual-director .cp-video-slot.dir-inactive { opacity: 0; z-index: 1; pointer-events: none; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-active { left: 0; width: 100%; opacity: 1; z-index: 2; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-inactive { left: 0; width: 100%; opacity: 0; z-index: 1; pointer-events: none; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-split-left { left: 0; width: calc(50% - 1.5px); opacity: 1; z-index: 2; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-split-right { left: calc(50% + 1.5px); width: calc(50% - 1.5px); opacity: 1; z-index: 2; }
 
     .cp-video-slot { position: relative; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: 46vh; background: #000; overflow: hidden; }
     .cp-video-grid.dual-stacked .cp-video-slot { aspect-ratio: auto; max-height: none; min-height: 0; }
@@ -495,6 +498,7 @@
     }
     .cut-seg-c1 { background: linear-gradient(90deg, #06b6d4, #22d3ee); height: 100%; }
     .cut-seg-c2 { background: linear-gradient(90deg, #a855f7, #f59e0b); height: 100%; }
+    .cut-seg-both { background: linear-gradient(135deg, #22d3ee 0%, #10b981 50%, #a855f7 100%); height: 100%; }
 
     .speed-bar {
       position: relative; width: 100%; height: 10px; border-radius: 5px;
@@ -562,6 +566,7 @@
     .cut-item-time { font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--cyan-bright); }
     .cut-item-cam1 { color: var(--cyan-bright); font-weight: 800; }
     .cut-item-cam2 { color: #e9d5ff; font-weight: 800; }
+    .cut-item-both { color: #6ee7b7; font-weight: 800; }
 
     .export-progress-box {
       padding: 12px; border-radius: var(--radius-md); background: rgba(6, 182, 212, 0.12);
@@ -590,13 +595,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.6 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.7 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.6</span>
+      <span class="version-badge">v6.7</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -615,7 +620,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.6</span>
+        <span class="version-badge">v6.7</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -658,16 +663,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.6: Auto-Abstand (Delay-Lock) + Lücken-Watchdog verhindern Wegdriften über lange Sessions + Regie-Tempo-Bereiche &amp; Audio-Spur!
+          Neu in v6.7: Im Regie-Schnitt beide Kameras nebeneinander (◫ Split-Screen) einblenden + robuster MP3-Audio-Import &amp; -Export!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.6</strong></span>
-      <span class="version-badge">v6.6</span>
-      <span>· Delay-Lock &amp; Lücken-Watchdog · Live-Mikrofonsteuerung · Tempo-Bereiche (Zeitlupe/Zeitraffer) · Audio-Spur &amp; Regie-Export</span>
+      <span><strong>DelayCam v6.7</strong></span>
+      <span class="version-badge">v6.7</span>
+      <span>· Regie Split-Screen (Beide) · MP3-Audio-Spur · Tempo-Bereiche · Delay-Lock &amp; Lücken-Watchdog</span>
     </div>
   </main>
 
@@ -972,7 +977,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.6</span>
+          <span class="version-badge">v6.7</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1051,7 +1056,7 @@
         <!-- Zeitleiste + Farbige Schnitt-, Tempo- & Audio-Leisten -->
         <div class="timeline-box">
           <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
-          <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila/Amber = Cam 2)"></div>
+          <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila/Amber = Cam 2, Grün-Mix = Beide nebeneinander)"></div>
           <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
           <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
         </div>
@@ -1188,11 +1193,12 @@
             <!-- 1. Perspektivwechsel (nur bei Dual-Clips) -->
             <div id="director-cuts-block" class="studio-subcard">
               <div class="studio-subcard-title">
-                <span>📹 Perspektivwechsel (Cam 1 ↔ Cam 2)</span>
+                <span>📹 Perspektivwechsel (Cam 1 · Cam 2 · Beide nebeneinander)</span>
               </div>
               <div class="control-row">
-                <button id="btn-cut-cam1" class="btn btn-primary" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 1</button>
-                <button id="btn-cut-cam2" class="btn btn-purple" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 2</button>
+                <button id="btn-cut-cam1" class="btn btn-primary" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 1</button>
+                <button id="btn-cut-cam2" class="btn btn-purple" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 2</button>
+                <button id="btn-cut-both" class="btn btn-emerald" type="button" style="flex: 1; min-width: 145px;">◫ Ab hier: Beide</button>
               </div>
               <div id="director-cut-list" class="cut-list"></div>
             </div>
@@ -1248,10 +1254,10 @@
                 <button id="btn-orig-vol-toggle" class="btn btn-xs" type="button">🔇 Stumm</button>
               </div>
 
-              <!-- Datei wählen / entfernen -->
+              <!-- Datei wählen / entfernen (ohne restriktiven accept-Filter, damit MP3 auf allen Android-Tablets auswählbar ist) -->
               <div class="control-row">
-                <input id="input-audio-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" class="hidden" />
-                <button id="btn-audio-upload" class="btn btn-sm btn-purple" type="button">📂 Audio-Datei einfügen</button>
+                <input id="input-audio-file" type="file" class="hidden" />
+                <button id="btn-audio-upload" class="btn btn-sm btn-purple" type="button">📂 Audio / MP3 einfügen</button>
                 <button id="btn-audio-toggle-en" class="btn btn-sm btn-emerald hidden" type="button">🔊 Audio: AN</button>
                 <button id="btn-audio-preview" class="btn btn-sm hidden" type="button">▶ Ausschnitt vorhören</button>
                 <button id="btn-audio-remove" class="btn btn-xs btn-danger hidden" type="button">🗑️ Entfernen</button>
@@ -1386,7 +1392,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.6: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.7: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1402,7 +1408,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.6
+       HAUPTANWENDUNG: DelayCam v6.7
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1416,7 +1422,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.6';
+        const APP_VERSION = 'v6.7';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 4 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2411,7 +2417,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.6 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.7 aktiv?`);
                 }
                 return;
               }
@@ -3622,35 +3628,101 @@
           state.extAudioPeaks = null;
         }
 
-        async function computeAudioPeaks(arrayBuffer, numBars = 140) {
+        function inferAudioMime(fileName, rawType) {
+          if (rawType && rawType.startsWith('audio/')) return rawType;
+          const lower = String(fileName || '').toLowerCase();
+          if (lower.endsWith('.mp3')) return 'audio/mpeg';
+          if (lower.endsWith('.wav')) return 'audio/wav';
+          if (lower.endsWith('.m4a') || lower.endsWith('.mp4')) return 'audio/mp4';
+          if (lower.endsWith('.ogg') || lower.endsWith('.oga')) return 'audio/ogg';
+          if (lower.endsWith('.aac')) return 'audio/aac';
+          if (lower.endsWith('.flac')) return 'audio/flac';
+          if (lower.endsWith('.webm')) return 'audio/webm';
+          return 'audio/mpeg';
+        }
+
+        function decodeAudioBufferSafe(ctx, arrayBuffer) {
+          return new Promise((resolve, reject) => {
+            try {
+              const copy = arrayBuffer.slice(0);
+              const p = ctx.decodeAudioData(copy, (decoded) => resolve(decoded), (err) => reject(err || new Error('Decode-Fehler')));
+              if (p && typeof p.then === 'function') p.then(resolve, reject);
+            } catch (err) {
+              reject(err);
+            }
+          });
+        }
+
+        function probeAudioDurationViaElement(blob) {
+          return new Promise((resolve) => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('audio');
+            a.preload = 'metadata';
+            let settled = false;
+            const finish = (dur) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              try { a.pause(); a.removeAttribute('src'); a.load(); } catch (_) {}
+              URL.revokeObjectURL(url);
+              resolve(Number.isFinite(dur) && dur > 0 ? dur : 0);
+            };
+            const timer = setTimeout(() => finish(a.duration), 6000);
+            a.addEventListener('loadedmetadata', () => {
+              if (Number.isFinite(a.duration) && a.duration > 0) finish(a.duration);
+            }, { once: true });
+            a.addEventListener('durationchange', () => {
+              if (Number.isFinite(a.duration) && a.duration > 0) finish(a.duration);
+            });
+            a.addEventListener('error', () => finish(0), { once: true });
+            a.src = url;
+            a.load();
+          });
+        }
+
+        function makeFallbackWavePeaks(numBars = 140) {
+          const arr = [];
+          for (let i = 0; i < numBars; i++) {
+            arr.push(0.32 + 0.45 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.13)));
+          }
+          return arr;
+        }
+
+        async function computeAudioPeaks(arrayBuffer, mimeType = 'audio/mpeg', numBars = 140) {
           let ctx = null;
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return { peaks: null, duration: 0 };
-            ctx = new AudioCtx();
-            const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
-            const ch = decoded.getChannelData(0);
-            const block = Math.max(1, Math.floor(ch.length / numBars));
-            const peaks = [];
-            let maxPeak = 0.01;
-            for (let i = 0; i < numBars; i++) {
-              let peak = 0;
-              const start = i * block;
-              const end = Math.min(ch.length, start + block);
-              const step = Math.max(1, Math.floor((end - start) / 40));
-              for (let j = start; j < end; j += step) {
-                const v = Math.abs(ch[j]);
-                if (v > peak) peak = v;
+            if (AudioCtx) {
+              ctx = new AudioCtx();
+              const decoded = await decodeAudioBufferSafe(ctx, arrayBuffer);
+              const ch = decoded.getChannelData(0);
+              const block = Math.max(1, Math.floor(ch.length / numBars));
+              const peaks = [];
+              let maxPeak = 0.01;
+              for (let i = 0; i < numBars; i++) {
+                let peak = 0;
+                const start = i * block;
+                const end = Math.min(ch.length, start + block);
+                const step = Math.max(1, Math.floor((end - start) / 40));
+                for (let j = start; j < end; j += step) {
+                  const v = Math.abs(ch[j]);
+                  if (v > peak) peak = v;
+                }
+                peaks.push(peak);
+                if (peak > maxPeak) maxPeak = peak;
               }
-              peaks.push(peak);
-              if (peak > maxPeak) maxPeak = peak;
+              return { peaks: peaks.map(p => p / maxPeak), duration: decoded.duration };
             }
-            return { peaks: peaks.map(p => p / maxPeak), duration: decoded.duration };
           } catch (_) {
-            return { peaks: null, duration: 0 };
+            // Fallback unten über HTMLAudioElement (für spezielle VBR-/ID3-MP3s oder knappen Tablet-RAM)
           } finally {
             if (ctx) { try { ctx.close(); } catch (_) {} }
           }
+          try {
+            const dur = await probeAudioDurationViaElement(new Blob([arrayBuffer], { type: mimeType || 'audio/mpeg' }));
+            if (dur > 0) return { peaks: makeFallbackWavePeaks(numBars), duration: dur };
+          } catch (_) {}
+          return { peaks: null, duration: 0 };
         }
 
         function drawAudioWaveform(playheadAudioSec = null) {
@@ -3933,7 +4005,7 @@
           state.extAudioUrl = URL.createObjectURL(blob);
           const aud = $('clipExtAudio');
           if (aud) { aud.src = state.extAudioUrl; aud.load(); }
-          const info = await computeAudioPeaks(track.buffer);
+          const info = await computeAudioPeaks(track.buffer, track.mimeType || 'audio/mpeg');
           state.extAudioPeaks = info.peaks;
           if ((!track.durationSec || track.durationSec <= 0) && info.duration > 0) {
             track.durationSec = Number(info.duration.toFixed(2));
@@ -3946,8 +4018,8 @@
           const grid = $('cp-video-grid'), s1 = $('cp-slot-1'), s2 = $('cp-slot-2');
           if (!grid) return;
           grid.classList.remove('dual-side-by-side', 'dual-stacked', 'dual-director');
-          if (s1) s1.classList.remove('dir-active', 'dir-inactive');
-          if (s2) s2.classList.remove('dir-active', 'dir-inactive');
+          if (s1) s1.classList.remove('dir-active', 'dir-inactive', 'dir-split-left', 'dir-split-right');
+          if (s2) s2.classList.remove('dir-active', 'dir-inactive', 'dir-split-left', 'dir-split-right');
           if ($('cp-hud-director')) $('cp-hud-director').classList.add('hidden');
 
           if (!isDual) {
@@ -3981,10 +4053,22 @@
           if (state.cpLayout !== 'director' || !isActiveClipDual()) return;
           const activeCam = getActiveCamAtTime(t);
           const s1 = $('cp-slot-1'), s2 = $('cp-slot-2');
-          if (s1) { s1.classList.toggle('dir-active', activeCam === 1); s1.classList.toggle('dir-inactive', activeCam !== 1); }
-          if (s2) { s2.classList.toggle('dir-active', activeCam === 2); s2.classList.toggle('dir-inactive', activeCam !== 2); }
-          if ($('cp-hud-director')) $('cp-hud-director').textContent = `🎬 Aktiv: Kam ${activeCam}`;
-          if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = `🎬 Regie · Kam ${activeCam}`;
+          const isBoth = (activeCam === 'both');
+          if (s1) {
+            s1.classList.toggle('dir-active', activeCam === 1);
+            s1.classList.toggle('dir-inactive', activeCam === 2);
+            s1.classList.toggle('dir-split-left', isBoth);
+            s1.classList.remove('dir-split-right');
+          }
+          if (s2) {
+            s2.classList.toggle('dir-active', activeCam === 2);
+            s2.classList.toggle('dir-inactive', activeCam === 1);
+            s2.classList.toggle('dir-split-right', isBoth);
+            s2.classList.remove('dir-split-left');
+          }
+          const labelTxt = isBoth ? 'Beide (◫)' : `Kam ${activeCam}`;
+          if ($('cp-hud-director')) $('cp-hud-director').textContent = `🎬 Aktiv: ${labelTxt}`;
+          if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = `🎬 Regie · ${labelTxt}`;
         }
 
         function seekBothClipPlayers(t1Sec) {
@@ -4195,7 +4279,7 @@
               const end = (i < cuts.length - 1) ? cuts[i + 1].time : dur;
               const pct = Math.max(0, ((end - start) / Math.max(0.1, dur)) * 100);
               const seg = document.createElement('div');
-              seg.className = cuts[i].cam === 2 ? 'cut-seg-c2' : 'cut-seg-c1';
+              seg.className = cuts[i].cam === 'both' ? 'cut-seg-both' : (cuts[i].cam === 2 ? 'cut-seg-c2' : 'cut-seg-c1');
               seg.style.width = `${pct}%`;
               bar.appendChild(seg);
             }
@@ -4208,18 +4292,21 @@
           cuts.forEach((c, idx) => {
             const row = document.createElement('div');
             row.className = 'cut-item';
+            const camCls = c.cam === 'both' ? 'cut-item-both' : (c.cam === 2 ? 'cut-item-cam2' : 'cut-item-cam1');
+            const camTxt = c.cam === 'both' ? '→ ◫ Beide (Nebeneinander)' : `→ Kamera ${c.cam}`;
             row.innerHTML = `
               <span class="cut-item-time" data-act="jump">${formatTime(c.time)}</span>
-              <span class="${c.cam === 2 ? 'cut-item-cam2' : 'cut-item-cam1'}">→ Kamera ${c.cam}</span>
+              <span class="${camCls}">${camTxt}</span>
               <div class="control-group">
                 ${idx > 0 ? `<button class="btn btn-xs" data-act="m1" type="button">-0.1s</button><button class="btn btn-xs" data-act="p1" type="button">+0.1s</button>` : ''}
-                <button class="btn btn-xs" data-act="toggle" type="button">🔄 Kam</button>
+                <button class="btn btn-xs" data-act="toggle" type="button">🔄 Ansicht</button>
                 ${idx > 0 ? `<button class="btn btn-xs btn-danger" data-act="del" type="button">✕</button>` : ''}
               </div>
             `;
             row.querySelector('[data-act="jump"]').addEventListener('click', () => seekBothClipPlayers(c.time));
             row.querySelector('[data-act="toggle"]').addEventListener('click', async () => {
-              c.cam = c.cam === 1 ? 2 : 1;
+              const order = [1, 2, 'both'];
+              c.cam = order[(order.indexOf(c.cam) + 1) % order.length];
               await saveClipToDB(state.activeClip);
               renderDirectorCutsUI();
               applyDirectorOpacityAtTime(state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0);
@@ -4446,6 +4533,9 @@
           let audioCtx = null;
           let keepAliveOsc = null;
           let extAudioSource = null;
+          let extFallbackAudioEl = null;
+          let extFallbackAudioUrl = null;
+          let extFallbackGain = null;
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
@@ -4484,6 +4574,9 @@
           const cleanupRenderResources = () => {
             if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
             if (extAudioSource) { try { extAudioSource.stop(); } catch (_) {} extAudioSource = null; }
+            if (extFallbackAudioEl) { try { extFallbackAudioEl.pause(); extFallbackAudioEl.removeAttribute('src'); extFallbackAudioEl.load(); } catch (_) {} if (extFallbackAudioEl.parentNode) extFallbackAudioEl.parentNode.removeChild(extFallbackAudioEl); extFallbackAudioEl = null; }
+            if (extFallbackAudioUrl) { URL.revokeObjectURL(extFallbackAudioUrl); extFallbackAudioUrl = null; }
+            extFallbackGain = null;
             if (keepAliveOsc) { try { keepAliveOsc.stop(); } catch (_) {} keepAliveOsc = null; }
             eng1.cleanup();
             if (eng2) eng2.cleanup();
@@ -4509,27 +4602,42 @@
             const showLabel = !!($('chk-export-label') && $('chk-export-label').checked);
             const driftBadge = isDual ? `Drift ${formatDriftPct(syncRate)}` : '1-Kam';
 
-            // Externe Audio-Datei vorab dekodieren (falls vorhanden & aktiviert)
+            // Externe Audio-Datei vorab dekodieren (mit HTMLAudioElement-Fallback für spezielle MP3s)
             const extTrack = (clip.audioTrack && clip.audioTrack.enabled && clip.audioTrack.buffer) ? clip.audioTrack : null;
             let extAudioBuffer = null;
             if (extTrack && audioCtx) {
               try {
                 if ($('export-progress-text')) $('export-progress-text').textContent = 'Dekodiere Audio-Spur...';
-                extAudioBuffer = await audioCtx.decodeAudioData(extTrack.buffer.slice(0));
+                extAudioBuffer = await decodeAudioBufferSafe(audioCtx, extTrack.buffer);
               } catch (_) {
-                showToast('Hinweis: Externe Audio-Datei konnte nicht dekodiert werden.', 'warning', 3500);
+                extAudioBuffer = null;
               }
             }
 
-            // Canvas-Auflösung (max. 1280px längste Seite für Hoch- & Querformat)
+            // Canvas-Auflösung: Bei Hochformat + Nebeneinander-Schnitt automatisch 1280x720 (wie Regie-Vorschau), sonst Quellformat
+            const cutsList = Array.isArray(clip.cuts) ? clip.cuts : [{ time: 0, cam: 1 }];
+            const hasBothCut = isDual && cutsList.some(c => c.cam === 'both');
             const srcW = rv1.videoWidth || clip.width || 1280;
             const srcH = rv1.videoHeight || clip.height || 720;
             const maxDim = 1280;
-            const scale = Math.max(srcW, srcH) > maxDim ? (maxDim / Math.max(srcW, srcH)) : 1;
             const canvas = document.createElement('canvas');
-            canvas.width = Math.max(2, Math.round((srcW * scale) / 2) * 2);
-            canvas.height = Math.max(2, Math.round((srcH * scale) / 2) * 2);
+            if (hasBothCut && srcW < srcH) {
+              canvas.width = 1280;
+              canvas.height = 720;
+            } else {
+              const scale = Math.max(srcW, srcH) > maxDim ? (maxDim / Math.max(srcW, srcH)) : 1;
+              canvas.width = Math.max(2, Math.round((srcW * scale) / 2) * 2);
+              canvas.height = Math.max(2, Math.round((srcH * scale) / 2) * 2);
+            }
             const ctx = canvas.getContext('2d');
+            const drawVideoInBox = (vid, bx, by, bw, bh) => {
+              if (!vid || vid.readyState < 2) return;
+              const vw = vid.videoWidth || bw;
+              const vh = vid.videoHeight || bh;
+              const ratio = Math.min(bw / vw, bh / vh);
+              const dw = vw * ratio, dh = vh * ratio;
+              ctx.drawImage(vid, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+            };
             const targetFps = Math.min(30, clip.fps || 30);
 
             const canvasStream = canvas.captureStream(targetFps);
@@ -4555,6 +4663,24 @@
                   origGain.connect(destNode);
                 } else {
                   audioVid.muted = true;
+                }
+
+                // MP3/Audio-Element-Fallback vorbereiten, falls decodeAudioData fehlgeschlagen ist
+                if (extTrack && !extAudioBuffer) {
+                  try {
+                    const extMime = inferAudioMime(extTrack.name, extTrack.mimeType);
+                    extFallbackAudioUrl = URL.createObjectURL(new Blob([extTrack.buffer], { type: extMime }));
+                    extFallbackAudioEl = document.createElement('audio');
+                    extFallbackAudioEl.src = extFallbackAudioUrl;
+                    extFallbackAudioEl.preload = 'auto';
+                    extFallbackAudioEl.style.display = 'none';
+                    document.body.appendChild(extFallbackAudioEl);
+                    const extElSrc = audioCtx.createMediaElementSource(extFallbackAudioEl);
+                    extFallbackGain = audioCtx.createGain();
+                    extFallbackGain.gain.value = 0.0001;
+                    extElSrc.connect(extFallbackGain);
+                    extFallbackGain.connect(destNode);
+                  } catch (_) { extFallbackAudioEl = null; }
                 }
 
                 // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger bei Segmentwechseln
@@ -4661,6 +4787,7 @@
               rv1.pause();
               if (rv2) rv2.pause();
               if (extAudioSource) { try { extAudioSource.stop(); } catch (_) {} extAudioSource = null; }
+              if (extFallbackAudioEl) { try { extFallbackAudioEl.pause(); } catch (_) {} }
               // Letzte Encoder-Frames sauber flushen, bevor stop() aufgerufen wird
               setTimeout(() => {
                 if (recorder.state === 'recording') {
@@ -4744,33 +4871,83 @@
                 }
               }
 
-              const activeCam = isDual ? getActiveCamAtTime(t1) : 1;
-              const activeVid = (isDual && activeCam === 2 && rv2 && rv2.readyState >= 2) ? rv2 : rv1;
+              const outNow = sourceTimeToOutputTime(t1, speedZones, startOffset1);
 
-              if (activeVid.readyState >= 2) {
-                ctx.fillStyle = '#000';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-                const vw = activeVid.videoWidth || canvas.width;
-                const vh = activeVid.videoHeight || canvas.height;
-                const ratio = Math.min(canvas.width / vw, canvas.height / vh);
-                const dw = vw * ratio, dh = vh * ratio;
-                const dx = (canvas.width - dw) / 2, dy = (canvas.height - dh) / 2;
-                ctx.drawImage(activeVid, dx, dy, dw, dh);
-
-                if (showLabel) {
-                  const speedSuffix = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
-                  const txt = (isDual ? `Kamera ${activeCam}` : 'DelayCam') + speedSuffix;
-                  ctx.font = 'bold 16px sans-serif';
-                  const tw = Math.ceil(ctx.measureText(txt).width);
-                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                  ctx.fillRect(14, 14, tw + 24, 30);
-                  ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
-                  ctx.fillText(txt, 26, 35);
+              // Falls HTMLAudioElement-Fallback für MP3 aktiv ist, synchron zur Export-Zeit abspielen
+              if (extTrack && extFallbackAudioEl && extFallbackGain) {
+                const trimS = Math.max(0, extTrack.trimStartSec || 0);
+                const trimE = Math.max(trimS + 0.1, extTrack.trimEndSec || extTrack.durationSec || 1);
+                const sliceDur = Math.max(0.1, trimE - trimS);
+                const vidStart = Math.max(0, extTrack.videoStartSec || 0);
+                const elapsed = outNow - vidStart;
+                const totalSpan = extTrack.loop ? Math.max(0, expectedOutDur - vidStart) : Math.min(sliceDur, Math.max(0, expectedOutDur - vidStart));
+                if (elapsed >= 0 && elapsed < totalSpan) {
+                  const targetAud = extTrack.loop ? (trimS + (elapsed % sliceDur)) : (trimS + elapsed);
+                  let fg = 1.0;
+                  const fIn = Math.max(0, extTrack.fadeInSec || 0);
+                  const fOut = Math.max(0, extTrack.fadeOutSec || 0);
+                  if (fIn > 0 && elapsed < fIn) fg = Math.min(fg, elapsed / fIn);
+                  if (fOut > 0 && (totalSpan - elapsed) < fOut) fg = Math.min(fg, Math.max(0, (totalSpan - elapsed) / fOut));
+                  extFallbackGain.gain.value = clamp((extTrack.volume ?? 0.85) * fg, 0.0001, 1);
+                  if (extFallbackAudioEl.paused) {
+                    try { extFallbackAudioEl.currentTime = targetAud; } catch (_) {}
+                    extFallbackAudioEl.play().catch(() => {});
+                  } else if (Math.abs(extFallbackAudioEl.currentTime - targetAud) > 0.25) {
+                    try { extFallbackAudioEl.currentTime = targetAud; } catch (_) {}
+                  }
+                } else if (!extFallbackAudioEl.paused) {
+                  extFallbackGain.gain.value = 0.0001;
+                  extFallbackAudioEl.pause();
                 }
               }
 
-              const outNow = sourceTimeToOutputTime(t1, speedZones, startOffset1);
+              const activeCam = isDual ? getActiveCamAtTime(t1) : 1;
+              const speedSuffix = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
+
+              if (isDual && activeCam === 'both') {
+                if (rv1.readyState >= 2 || (rv2 && rv2.readyState >= 2)) {
+                  ctx.fillStyle = '#000';
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  const gap = 4;
+                  const halfW = Math.floor((canvas.width - gap) / 2);
+                  drawVideoInBox(rv1, 0, 0, halfW, canvas.height);
+                  if (rv2) drawVideoInBox(rv2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height);
+
+                  if (showLabel) {
+                    ctx.font = 'bold 16px sans-serif';
+                    const tLeft = 'Kamera 1' + speedSuffix;
+                    const twL = Math.ceil(ctx.measureText(tLeft).width);
+                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                    ctx.fillRect(14, 14, twL + 22, 30);
+                    ctx.fillStyle = zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee');
+                    ctx.fillText(tLeft, 25, 35);
+
+                    const tRight = 'Kamera 2';
+                    const twR = Math.ceil(ctx.measureText(tRight).width);
+                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                    ctx.fillRect(halfW + gap + 14, 14, twR + 22, 30);
+                    ctx.fillStyle = '#e9d5ff';
+                    ctx.fillText(tRight, halfW + gap + 25, 35);
+                  }
+                }
+              } else {
+                const activeVid = (isDual && activeCam === 2 && rv2 && rv2.readyState >= 2) ? rv2 : rv1;
+                if (activeVid.readyState >= 2) {
+                  ctx.fillStyle = '#000';
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  drawVideoInBox(activeVid, 0, 0, canvas.width, canvas.height);
+
+                  if (showLabel) {
+                    const txt = (isDual ? `Kamera ${activeCam}` : 'DelayCam') + speedSuffix;
+                    ctx.font = 'bold 16px sans-serif';
+                    const tw = Math.ceil(ctx.measureText(txt).width);
+                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                    ctx.fillRect(14, 14, tw + 24, 30);
+                    ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
+                    ctx.fillText(txt, 26, 35);
+                  }
+                }
+              }
               const pct = Math.min(100, Math.round((outNow / Math.max(0.1, expectedOutDur)) * 100));
               const spdInfo = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
               if ($('export-progress-fill')) $('export-progress-fill').style.width = `${pct}%`;
@@ -5301,6 +5478,7 @@
         // Regie-Schnitt Events
         bind('btn-cut-cam1', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 1); });
         bind('btn-cut-cam2', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 2); });
+        bind('btn-cut-both', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 'both'); });
         bind('btn-export-director', 'click', exportDirectorVideo);
         bind('btn-cancel-export', 'click', () => { state.exportAbort = true; });
         bind('btn-download-exported', 'click', () => {
@@ -5402,17 +5580,18 @@
           if (!file || !state.activeClip) return;
           showToast(`Lade Audio "${file.name}"...`, 'info', 2500);
           try {
+            const inferredMime = inferAudioMime(file.name, file.type);
             const buf = await file.arrayBuffer();
-            const info = await computeAudioPeaks(buf);
+            const info = await computeAudioPeaks(buf, inferredMime);
             if (!info.duration || info.duration <= 0) {
-              showToast('Audio-Datei konnte nicht dekodiert werden. Bitte MP3, WAV, M4A oder OGG wählen.', 'error', 4500);
+              showToast('Diese Datei konnte nicht als Audio geladen werden. Bitte eine gültige MP3-, WAV-, M4A- oder OGG-Datei wählen.', 'error', 4500);
               return;
             }
             const outDur = getOutputDuration(state.activeClip);
             const dur = Number(info.duration.toFixed(2));
             const track = {
               name: file.name,
-              mimeType: file.type || 'audio/mpeg',
+              mimeType: inferredMime,
               buffer: buf,
               durationSec: dur,
               trimStartSec: 0,
