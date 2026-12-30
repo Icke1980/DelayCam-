@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.11 – 5-Reiter Regie-Studio (Zuschnitt, Perspektive, Tempo, Audio &amp; Sync)</title>
+  <title>DelayCam v6.12 – Stabiler Regie-Export (kein Absturz, exakte Dauer, Vollbild &amp; Cam-2-Schutz)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.11)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.12)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -647,13 +647,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.11 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.12 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.11</span>
+      <span class="version-badge">v6.12</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -672,7 +672,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.11</span>
+        <span class="version-badge">v6.12</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -715,16 +715,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.11: Kompaktes 5-Reiter Regie-Studio (Zuschnitt, Perspektive, Tempo, Audio, Sync &amp; Drift) – einzeln auf- &amp; zuklappbar, damit das Video immer im Blick bleibt!
+          Neu in v6.12: Stabiler Regie-Export ohne 30s-Absturz (RAM- &amp; Codec-Schutz), exakte Clip-Länge ohne MSE-Lücken, echtes Vollbild bei 1 Kamera &amp; kein Ausfall von Kamera 2!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.11</strong></span>
-      <span class="version-badge">v6.11</span>
-      <span>· 5-Reiter Regie-Studio · Live-Modus nach Speichern · Video-Zuschnitt · MP3-Audio · 1080p60</span>
+      <span><strong>DelayCam v6.12</strong></span>
+      <span class="version-badge">v6.12</span>
+      <span>· Absturzfreier Regie-Export · Exakte Länge · Vollbild-Format · Cam-2-Frame-Schutz · 5-Reiter Studio</span>
     </div>
   </main>
 
@@ -1029,7 +1029,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.11</span>
+          <span class="version-badge">v6.12</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1513,7 +1513,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.11: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.12: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1529,7 +1529,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.11
+       HAUPTANWENDUNG: DelayCam v6.12
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1543,7 +1543,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.11';
+        const APP_VERSION = 'v6.12';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2584,7 +2584,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.11 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.12 aktiv?`);
                 }
                 return;
               }
@@ -3413,12 +3413,47 @@
             tx.onerror = () => reject(tx.error);
           });
         }
+        function getClipByIdFromDB(id) {
+          return new Promise((resolve, reject) => {
+            if (!state.db) return resolve(null);
+            const tx = state.db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get(id);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+        }
+
+        // Lädt für die Galerie-Übersicht nur leichtgewichtige Metadaten (spart Hunderte MB RAM auf Tablets!)
         function getAllClipsFromDB() {
           return new Promise((resolve, reject) => {
             if (!state.db) return resolve([]);
+            const list = [];
             const tx = state.db.transaction(DB_STORE, 'readonly');
-            const req = tx.objectStore(DB_STORE).getAll();
-            req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+            const req = tx.objectStore(DB_STORE).openCursor();
+            req.onsuccess = (e) => {
+              const cursor = e.target.result;
+              if (cursor) {
+                const c = cursor.value;
+                if (c) {
+                  list.push({
+                    id: c.id,
+                    name: c.name,
+                    createdAt: c.createdAt,
+                    format: c.format,
+                    durationSec: c.durationSec,
+                    width: c.width,
+                    height: c.height,
+                    fps: c.fps,
+                    sizeBytes: c.sizeBytes,
+                    isDual: !!(c.format === 'dual-segments-v6' && Array.isArray(c.cam2Segments) && c.cam2Segments.length > 0)
+                  });
+                }
+                cursor.continue();
+              } else {
+                list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                resolve(list);
+              }
+            };
             req.onerror = () => reject(req.error);
           });
         }
@@ -3443,7 +3478,7 @@
           }
           container.innerHTML = '';
           for (const clip of state.clipsList) {
-            const isDual = clip.format === 'dual-segments-v6' && Array.isArray(clip.cam2Segments) && clip.cam2Segments.length > 0;
+            const isDual = (typeof clip.isDual === 'boolean') ? clip.isDual : (clip.format === 'dual-segments-v6' && Array.isArray(clip.cam2Segments) && clip.cam2Segments.length > 0);
             const isDirector = clip.format === 'director-export-v6';
             const card = document.createElement('div');
             card.className = 'clip-card' + (state.activeClip && state.activeClip.id === clip.id ? ' selected' : '');
@@ -3455,7 +3490,7 @@
               <div class="clip-sub"><span>⏱ ${clip.durationSec || 0}s · ${clip.width || 1280}×${clip.height || 720}</span></div>
               <div class="clip-sub"><span>${dateStr}</span><span>${formatBytes(clip.sizeBytes || 0)}</span></div>
             `;
-            card.addEventListener('click', () => loadClipIntoPlayer(clip));
+            card.addEventListener('click', () => loadClipIntoPlayer(clip.id));
             container.appendChild(card);
           }
         }
@@ -3536,6 +3571,12 @@
                   sb.mode = 'sequence';
                   for (const seg of segments) {
                     if (this.mediaSource !== ms || ms.readyState !== 'open') return resolve();
+                    if (sb.buffered.length > 0) {
+                      try {
+                        // Setzt den nächsten Segment-Start exakt an das Ende des gepufferten Bereichs (verhindert 0.5s Audio-Überhang-Lücken -> 31.6s bleibt 31.6s!)
+                        sb.timestampOffset = sb.buffered.end(sb.buffered.length - 1);
+                      } catch (_) {}
+                    }
                     await new Promise((res, rej) => {
                       const onEnd = () => { clean(); res(); };
                       const onErr = (e) => { clean(); rej(e); };
@@ -3544,7 +3585,12 @@
                       try { sb.appendBuffer(seg.buffer.slice(0)); } catch (err) { clean(); rej(err); }
                     });
                   }
-                  if (this.mediaSource === ms && ms.readyState === 'open' && !sb.updating) ms.endOfStream();
+                  if (this.mediaSource === ms && ms.readyState === 'open' && !sb.updating) {
+                    if (sb.buffered.length > 0) {
+                      try { ms.duration = sb.buffered.end(sb.buffered.length - 1); } catch (_) {}
+                    }
+                    ms.endOfStream();
+                  }
                   await waitForMeta();
 
                   // Schutz vor abgeschnittenem MSE-Puffer (verhindert 2MB-Abbruch bei Export)
@@ -3614,12 +3660,29 @@
             return (b && b.length > 0) ? b.start(0) : 0;
           }
 
+          skipGapProactive() {
+            if (this.engine !== 'mse' || !this.videoEl || !this.videoEl.buffered) return false;
+            const b = this.videoEl.buffered;
+            if (b.length < 2) return false;
+            const t = this.videoEl.currentTime;
+            for (let i = 0; i < b.length - 1; i++) {
+              if (t >= b.end(i) - 0.08 && t < b.start(i + 1)) {
+                try {
+                  this.videoEl.currentTime = b.start(i + 1) + 0.015;
+                  if (this.videoEl.paused) this.videoEl.play().catch(() => {});
+                  return true;
+                } catch (_) {}
+              }
+            }
+            return false;
+          }
+
           skipGapIfStalled() {
             if (this.engine !== 'mse' || !this.videoEl || !this.videoEl.buffered) return false;
             const b = this.videoEl.buffered;
             const t = this.videoEl.currentTime;
             for (let i = 0; i < b.length - 1; i++) {
-              if (t >= b.end(i) - 0.25 && t < b.start(i + 1)) {
+              if (t >= b.end(i) - 0.35 && t < b.start(i + 1)) {
                 try {
                   this.videoEl.currentTime = b.start(i + 1) + 0.015;
                   if (this.videoEl.paused) this.videoEl.play().catch(() => {});
@@ -3642,6 +3705,8 @@
             if (this.engine === 'playlist') return this.totalDur;
             const bufEnd = this.getBufferedEnd();
             const vidDur = (Number.isFinite(this.videoEl.duration) && this.videoEl.duration > 0) ? this.videoEl.duration : 0;
+            // Im MSE-Modus niemals über das echte gepufferte Ende hinaus aufblähen
+            if (this.engine === 'mse' && bufEnd > 0) return bufEnd;
             return Math.max(bufEnd, vidDur) || this.totalDur;
           }
 
@@ -4030,6 +4095,8 @@
               state.cpSyncRafId = null;
               return;
             }
+            state.cpPlayer1.skipGapProactive();
+            if (isActiveClipDual() && state.cpPlayer2) state.cpPlayer2.skipGapProactive();
             const cur = state.cpPlayer1.getCurrentTime();
 
             // Video-Zuschnitt (Ende) in der Vorschau sauber einhalten
@@ -4119,9 +4186,19 @@
           return activeCam;
         }
 
-        async function loadClipIntoPlayer(clip) {
+        async function loadClipIntoPlayer(clipOrId) {
           stopClipSyncRaf();
           cleanupExternalAudioUrl();
+          let clip = clipOrId;
+          if (typeof clipOrId === 'string') {
+            clip = await getClipByIdFromDB(clipOrId);
+          } else if (clip && !clip.cam1Segments && !clip.segments && clip.id) {
+            clip = await getClipByIdFromDB(clip.id);
+          }
+          if (!clip) {
+            showToast('Clip konnte nicht aus dem Speicher geladen werden.', 'error');
+            return;
+          }
           if (!state.cpPlayer1) state.cpPlayer1 = new SegmentPlaybackEngine($('clipVideo1'));
           if (!state.cpPlayer2) state.cpPlayer2 = new SegmentPlaybackEngine($('clipVideo2'));
           state.cpPlayer1.cleanup();
@@ -4840,7 +4917,16 @@
           state.exportAbort = false;
           stopClipSyncRaf();
           stopSoloAudioPreview();
-          if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
+
+          // Hintergrund-Streams während des Exports pausieren (gibt 2 Hardware-Video-Decoder auf dem Tablet frei -> kein 30s-Absturz!)
+          const hadLivePreview = !!state.livePreviewVisible;
+          if (hadLivePreview) {
+            if (state.mode === 'tablet') sendCommandToCameras('live-stop');
+            ['liveVideo1', 'liveVideo2'].forEach(id => {
+              const lv = $(id);
+              if (lv) { lv.pause(); lv.srcObject = null; }
+            });
+          } else if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
             stopBufferingCompletely(false, true);
           }
 
@@ -4909,7 +4995,8 @@
             }
 
             const startOffset1 = eng1.getStartOffset();
-            const totalDur = Math.max(eng1.getDuration(), clip.durationSec || 0, 1);
+            const eng1Dur = eng1.getDuration();
+            const totalDur = Math.max(eng1Dur > 0 ? eng1Dur : (clip.durationSec || 1), 0.5);
             const trimBounds = getClipTrimBounds(clip, totalDur);
             const exportStart1 = Math.max(startOffset1, trimBounds.start);
             const exportEnd1 = Math.min(totalDur, Math.max(exportStart1 + 0.2, trimBounds.end));
@@ -4966,47 +5053,71 @@
             }
             await Promise.all(waitList);
 
-            // Optimale Canvas-Auflösung anhand der echten dekodierten Videogrößen berechnen
-            const cutsList = Array.isArray(clip.cuts) ? clip.cuts : [{ time: 0, cam: 1 }];
-            const hasBothCut = isDual && cutsList.some(c => c.cam === 'both');
+            // Optimale Canvas-Auflösung im nativen Seitenverhältnis von Kamera 1 (z. B. 720×1280 bei Hochformat, 1280×720 bei Querformat):
+            // -> 1 Kamera füllt 100 % des Bildschirms aus (kein kleines Fenster mehr!)
+            // -> 2 Kameras nebeneinander füllen 100 % der vollen Breite (exakt so groß wie in der Vorschau!)
+            // -> 37 % weniger Pixel/GPU-Last als 1280×1138 -> kein 30s-Absturz auf dem Tablet!
             const w1 = rv1.videoWidth || clip.width || 1280;
             const h1 = rv1.videoHeight || clip.height || 720;
-            const w2 = (isDual && rv2 && rv2.videoWidth) ? rv2.videoWidth : w1;
-            const h2 = (isDual && rv2 && rv2.videoHeight) ? rv2.videoHeight : h1;
             const maxDim = 1280;
+            const scale = Math.max(w1, h1) > maxDim ? (maxDim / Math.max(w1, h1)) : 1;
             const canvas = document.createElement('canvas');
-
-            if (hasBothCut && w1 < h1 && w2 < h2) {
-              // Zwei Hochformat-Kameras nebeneinander -> exakt kombiniertes Seitenverhältnis (z. B. 1280×1138 statt gequetschtem 16:9!)
-              const combinedAspect = (w1 / Math.max(1, h1)) + (w2 / Math.max(1, h2));
-              if (combinedAspect >= 1) {
-                canvas.width = maxDim;
-                canvas.height = Math.max(2, Math.round((maxDim / combinedAspect) / 2) * 2);
-              } else {
-                canvas.height = maxDim;
-                canvas.width = Math.max(2, Math.round((maxDim * combinedAspect) / 2) * 2);
-              }
-            } else {
-              // Quell-Seitenverhältnis 1:1 erhalten (100 % bildfüllend bei Einzelkamera, maximale Breite bei Nebeneinander)
-              const scale = Math.max(w1, h1) > maxDim ? (maxDim / Math.max(w1, h1)) : 1;
-              canvas.width = Math.max(2, Math.round((w1 * scale) / 2) * 2);
-              canvas.height = Math.max(2, Math.round((h1 * scale) / 2) * 2);
-            }
-
+            canvas.width = Math.max(2, Math.round((w1 * scale) / 2) * 2);
+            canvas.height = Math.max(2, Math.round((h1 * scale) / 2) * 2);
             const ctx = canvas.getContext('2d');
-            const drawVideoInBox = (vid, bx, by, bw, bh, alignX = 'center') => {
-              if (!vid || vid.readyState < 2) return;
-              const vw = vid.videoWidth || bw;
-              const vh = vid.videoHeight || bh;
-              const ratio = Math.min(bw / vw, bh / vh);
-              const dw = vw * ratio, dh = vh * ratio;
+
+            // Letzte-Frame-Puffer pro Kamera: verhindert schwarze Bildhälfte bei Segmentwechsel, Gap-Skip oder Sync-Seek!
+            const lastFrame1 = document.createElement('canvas');
+            const lastFrame2 = document.createElement('canvas');
+            const lfCtx1 = lastFrame1.getContext('2d');
+            const lfCtx2 = lastFrame2.getContext('2d');
+            let hasLastFrame1 = false;
+            let hasLastFrame2 = false;
+
+            const captureLastFrame = (vid, bufCanvas, bufCtx) => {
+              if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return false;
+              const s = Math.max(vid.videoWidth, vid.videoHeight) > 720 ? (720 / Math.max(vid.videoWidth, vid.videoHeight)) : 1;
+              const tw = Math.max(2, Math.round((vid.videoWidth * s) / 2) * 2);
+              const th = Math.max(2, Math.round((vid.videoHeight * s) / 2) * 2);
+              if (bufCanvas.width !== tw || bufCanvas.height !== th) {
+                bufCanvas.width = tw;
+                bufCanvas.height = th;
+              }
+              try {
+                bufCtx.drawImage(vid, 0, 0, tw, th);
+                return true;
+              } catch (_) { return false; }
+            };
+
+            // Initiale Frames direkt vor Start sichern
+            if (captureLastFrame(rv1, lastFrame1, lfCtx1)) hasLastFrame1 = true;
+            if (rv2 && captureLastFrame(rv2, lastFrame2, lfCtx2)) hasLastFrame2 = true;
+
+            const drawSourceInBox = (srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center') => {
+              if (!srcEl || !srcW || !srcH) return;
+              const ratio = Math.min(bw / srcW, bh / srcH);
+              const dw = srcW * ratio, dh = srcH * ratio;
               let dx = bx + (bw - dw) / 2;
               if (alignX === 'right') dx = bx + (bw - dw);
               else if (alignX === 'left') dx = bx;
-              ctx.drawImage(vid, dx, by + (bh - dh) / 2, dw, dh);
+              ctx.drawImage(srcEl, dx, by + (bh - dh) / 2, dw, dh);
             };
-            const targetFps = Math.min(30, clip.fps || 30);
 
+            const drawCamInBox = (camIdx, bx, by, bw, bh, alignX = 'center') => {
+              const vid = camIdx === 2 ? rv2 : rv1;
+              const bufCanvas = camIdx === 2 ? lastFrame2 : lastFrame1;
+              const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
+              if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+                drawSourceInBox(vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
+                if (captureLastFrame(vid, bufCanvas, bufCtx)) {
+                  if (camIdx === 2) hasLastFrame2 = true; else hasLastFrame1 = true;
+                }
+              } else if ((camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0) {
+                drawSourceInBox(bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
+              }
+            };
+
+            const targetFps = 30;
             const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
@@ -5064,8 +5175,8 @@
 
             const outStream = new MediaStream(outTracks);
             const mime = pickBestMime(outTracks.length > 1);
-            const estBps = Math.round(((clip.sizeBytes || 0) / Math.max(1, totalDur)) * 4.2);
-            const targetBps = clamp(estBps || 3800000, 3200000, 5500000);
+            // Ausgewogene Bitrate (2.6–3.4 Mbps): gestochen scharf auf 720p, schont Tablet-RAM bei 30s-Clips!
+            const targetBps = 3000000;
             const recorder = new MediaRecorder(outStream, { mimeType: mime, videoBitsPerSecond: targetBps });
             const chunks = [];
             let recorderError = null;
@@ -5077,7 +5188,7 @@
             });
 
             const exportStartWallMs = Date.now();
-            recorder.start(500);
+            recorder.start(1000);
             await rv1.play();
             if (isDual && rv2 && startT2 >= 0 && startT2 < dur2 - 0.05) rv2.play().catch(() => {});
 
@@ -5128,6 +5239,8 @@
             let finished = false;
             let lastT1 = exportStart1;
             let lastProgressAt = Date.now();
+            let lastT2 = Math.max(0, startT2);
+            let lastProgress2At = Date.now();
             let lastDrawAt = 0;
             let lastRv2HardSeekAt = 0;
 
@@ -5150,39 +5263,44 @@
 
             const drawFrame = () => {
               if (finished) return;
-              lastDrawAt = Date.now();
+              const nowMs = Date.now();
+              // Auf ~30 fps drosseln (verhindert unnötige 60-120Hz GPU-Last auf Tablets!)
+              if (nowMs - lastDrawAt < 30) return;
+              lastDrawAt = nowMs;
 
               if (state.exportAbort || recorderError) { finishRecording(); return; }
+
+              // Proaktiver Lücken-Sprung auf BEIDEN Kameras (verhindert 700ms Hänger & Cam-2-Ausfälle!)
+              eng1.skipGapProactive();
+              if (isDual && eng2) eng2.skipGapProactive();
 
               const t1 = eng1.getCurrentTime();
               if (t1 > lastT1 + 0.003) {
                 lastT1 = t1;
-                lastProgressAt = Date.now();
+                lastProgressAt = nowMs;
               } else {
-                const stalledMs = Date.now() - lastProgressAt;
-                if (stalledMs > 700) {
+                const stalledMs = nowMs - lastProgressAt;
+                if (stalledMs > 500) {
                   if (!eng1.skipGapIfStalled()) {
-                    if (stalledMs > 1400 && t1 < exportEnd1 - 0.35) {
+                    if (stalledMs > 1100 && t1 < exportEnd1 - 0.35) {
                       if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
                         eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
                       } else {
                         eng1.seekTo(t1 + 0.15);
                         rv1.play().catch(() => {});
                       }
-                      lastProgressAt = Date.now();
-                    } else if (stalledMs > 3000) {
+                      lastProgressAt = nowMs;
+                    } else if (stalledMs > 2600) {
                       finishRecording();
                       return;
                     }
                   } else {
-                    lastProgressAt = Date.now();
+                    lastProgressAt = nowMs;
                   }
                 }
               }
 
-              const atEnd = (t1 >= exportEnd1 - 0.04) || (eng1.engine === 'playlist'
-                ? eng1.isFinished()
-                : eng1.isFinished());
+              const atEnd = (t1 >= exportEnd1 - 0.04) || eng1.isFinished();
               if (atEnd) {
                 finishRecording();
                 return;
@@ -5193,7 +5311,7 @@
               const targetR1 = clamp(zoneRate, 0.25, 4.0);
               if (Math.abs(rv1.playbackRate - targetR1) > 0.005) rv1.playbackRate = targetR1;
 
-              // Drift-kompensierte Nachführung von Cam 2 inkl. Tempo-Zone
+              // Drift-kompensierte Nachführung + Stall-Schutz für Kamera 2
               if (isDual && eng2 && rv2) {
                 const rv2Base = clamp(targetR1 * syncRate, 0.2, 4.0);
                 const targetT2 = mapCam1ToCam2Time(t1, clip);
@@ -5201,23 +5319,34 @@
                   if (!rv2.paused) rv2.pause();
                 } else if (!rv2.seeking) {
                   const curT2 = eng2.getCurrentTime();
+                  if (Math.abs(curT2 - lastT2) > 0.003) {
+                    lastT2 = curT2;
+                    lastProgress2At = nowMs;
+                  } else if (!rv2.paused && nowMs - lastProgress2At > 450) {
+                    if (!eng2.skipGapIfStalled() && nowMs - lastRv2HardSeekAt > 600) {
+                      eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
+                      rv2.play().catch(() => {});
+                      lastRv2HardSeekAt = nowMs;
+                    }
+                    lastProgress2At = nowMs;
+                  }
                   const err = targetT2 - curT2;
                   if (rv2.paused) {
-                    if (Math.abs(err) > 0.08 && Date.now() - lastRv2HardSeekAt > 450) {
-                      eng2.seekTo(targetT2);
-                      lastRv2HardSeekAt = Date.now();
+                    if (Math.abs(err) > 0.08 && nowMs - lastRv2HardSeekAt > 500) {
+                      eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
+                      lastRv2HardSeekAt = nowMs;
                     }
                     rv2.playbackRate = rv2Base;
                     rv2.play().catch(() => {});
                   } else if (Math.abs(err) < 0.03) {
                     if (Math.abs(rv2.playbackRate - rv2Base) > 0.005) rv2.playbackRate = rv2Base;
-                  } else if (Math.abs(err) <= 0.3) {
-                    const factor = 1 + clamp(err * 0.55, -0.08, 0.08);
+                  } else if (Math.abs(err) <= 0.35) {
+                    const factor = 1 + clamp(err * 0.5, -0.08, 0.08);
                     rv2.playbackRate = Number(clamp(rv2Base * factor, 0.2, 4.0).toFixed(4));
-                  } else if (Date.now() - lastRv2HardSeekAt > 450) {
-                    eng2.seekTo(clamp(targetT2, 0, dur2));
+                  } else if (nowMs - lastRv2HardSeekAt > 550) {
+                    eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
                     rv2.playbackRate = rv2Base;
-                    lastRv2HardSeekAt = Date.now();
+                    lastRv2HardSeekAt = nowMs;
                   }
                 }
               }
@@ -5255,48 +5384,43 @@
               const activeCam = isDual ? getActiveCamAtTime(t1) : 1;
               const speedSuffix = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
 
+              ctx.fillStyle = '#000';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+
               if (isDual && activeCam === 'both') {
-                if (rv1.readyState >= 2 || (rv2 && rv2.readyState >= 2)) {
-                  ctx.fillStyle = '#000';
-                  ctx.fillRect(0, 0, canvas.width, canvas.height);
-                  const gap = 4;
-                  const halfW = Math.floor((canvas.width - gap) / 2);
-                  drawVideoInBox(rv1, 0, 0, halfW, canvas.height, 'right');
-                  if (rv2) drawVideoInBox(rv2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
+                const gap = 4;
+                const halfW = Math.floor((canvas.width - gap) / 2);
+                drawCamInBox(1, 0, 0, halfW, canvas.height, 'right');
+                drawCamInBox(2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
 
-                  if (showLabel) {
-                    ctx.font = 'bold 16px sans-serif';
-                    const tLeft = 'Kamera 1' + speedSuffix;
-                    const twL = Math.ceil(ctx.measureText(tLeft).width);
-                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                    ctx.fillRect(14, 14, twL + 22, 30);
-                    ctx.fillStyle = zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee');
-                    ctx.fillText(tLeft, 25, 35);
+                if (showLabel) {
+                  ctx.font = 'bold 16px sans-serif';
+                  const tLeft = 'Kamera 1' + speedSuffix;
+                  const twL = Math.ceil(ctx.measureText(tLeft).width);
+                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  ctx.fillRect(14, 14, twL + 22, 30);
+                  ctx.fillStyle = zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee');
+                  ctx.fillText(tLeft, 25, 35);
 
-                    const tRight = 'Kamera 2';
-                    const twR = Math.ceil(ctx.measureText(tRight).width);
-                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                    ctx.fillRect(halfW + gap + 14, 14, twR + 22, 30);
-                    ctx.fillStyle = '#e9d5ff';
-                    ctx.fillText(tRight, halfW + gap + 25, 35);
-                  }
+                  const tRight = 'Kamera 2';
+                  const twR = Math.ceil(ctx.measureText(tRight).width);
+                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  ctx.fillRect(halfW + gap + 14, 14, twR + 22, 30);
+                  ctx.fillStyle = '#e9d5ff';
+                  ctx.fillText(tRight, halfW + gap + 25, 35);
                 }
               } else {
-                const activeVid = (isDual && activeCam === 2 && rv2 && rv2.readyState >= 2) ? rv2 : rv1;
-                if (activeVid.readyState >= 2) {
-                  ctx.fillStyle = '#000';
-                  ctx.fillRect(0, 0, canvas.width, canvas.height);
-                  drawVideoInBox(activeVid, 0, 0, canvas.width, canvas.height);
+                const targetCam = (isDual && activeCam === 2) ? 2 : 1;
+                drawCamInBox(targetCam, 0, 0, canvas.width, canvas.height, 'center');
 
-                  if (showLabel) {
-                    const txt = (isDual ? `Kamera ${activeCam}` : 'DelayCam') + speedSuffix;
-                    ctx.font = 'bold 16px sans-serif';
-                    const tw = Math.ceil(ctx.measureText(txt).width);
-                    ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                    ctx.fillRect(14, 14, tw + 24, 30);
-                    ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
-                    ctx.fillText(txt, 26, 35);
-                  }
+                if (showLabel) {
+                  const txt = (isDual ? `Kamera ${targetCam}` : 'DelayCam') + speedSuffix;
+                  ctx.font = 'bold 16px sans-serif';
+                  const tw = Math.ceil(ctx.measureText(txt).width);
+                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  ctx.fillRect(14, 14, tw + 24, 30);
+                  ctx.fillStyle = targetCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
+                  ctx.fillText(txt, 26, 35);
                 }
               }
               const pct = Math.min(100, Math.round((outNow / Math.max(0.1, expectedOutDur)) * 100));
@@ -5321,12 +5445,12 @@
             if (recorderError) throw recorderError;
 
             // Decoder & AudioContext VOR dem Speichern freigeben (schont Tablet-RAM!)
-            const recordedDur = Math.max(
-              sourceTimeToOutputTime(Math.min(lastT1, exportEnd1), speedZones, exportStart1),
-              Math.min(expectedOutDur, (Date.now() - exportStartWallMs) / 1000),
-              0.25
-            );
+            const wallElapsed = (Date.now() - exportStartWallMs) / 1000;
+            const mediaElapsed = sourceTimeToOutputTime(Math.min(lastT1, exportEnd1), speedZones, exportStart1);
+            const recordedDur = Math.max(0.25, Math.min(mediaElapsed, wallElapsed + 1.5));
             const outW = canvas.width, outH = canvas.height;
+            lastFrame1.width = 0; lastFrame1.height = 0;
+            lastFrame2.width = 0; lastFrame2.height = 0;
             cleanupRenderResources();
 
             if (!state.exportAbort && chunks.length > 0) {
@@ -5374,6 +5498,14 @@
             if ($('btn-export-director')) $('btn-export-director').disabled = false;
             if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = false;
             if ($('export-progress-box')) $('export-progress-box').classList.add('hidden');
+            // Hintergrund-Live-Bild nach Export sauber wiederherstellen
+            if (hadLivePreview && state.livePreviewVisible) {
+              if (state.mode === 'tablet') sendCommandToCameras('live-restart');
+              else if (state.mode === 'local' && state.localStream && $('liveVideo1')) {
+                $('liveVideo1').srcObject = state.localStream;
+                $('liveVideo1').play().catch(() => {});
+              }
+            }
             // Aktiven Clip wieder in die Vorschau laden, falls Galerie noch offen ist
             if (state.activeClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
               loadClipIntoPlayer(state.activeClip);
