@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.7 – Dual-Kamera, Regie Split-Screen, MP3-Audio &amp; Delay-Lock</title>
+  <title>DelayCam v6.8 – 1080p60 Default, Live-Start, Auto-Stop beim Speichern &amp; Regie-Schnitt</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.7)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.8)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -595,13 +595,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.7 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.8 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.7</span>
+      <span class="version-badge">v6.8</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -620,7 +620,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.7</span>
+        <span class="version-badge">v6.8</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -663,16 +663,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.7: Im Regie-Schnitt beide Kameras nebeneinander (◫ Split-Screen) einblenden + robuster MP3-Audio-Import &amp; -Export!
+          Neu in v6.8: Handys vorkonfiguriert auf 1080p Full HD @ 60 fps, Tablet startet direkt im Live-Bild &amp; stoppt den verzögerten Stream beim Speichern!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.7</strong></span>
-      <span class="version-badge">v6.7</span>
-      <span>· Regie Split-Screen (Beide) · MP3-Audio-Spur · Tempo-Bereiche · Delay-Lock &amp; Lücken-Watchdog</span>
+      <span><strong>DelayCam v6.8</strong></span>
+      <span class="version-badge">v6.8</span>
+      <span>· 1080p60 Vorkonfiguration · Live-Bild beim Start · Auto-Stop beim Speichern · Regie Split-Screen &amp; MP3-Audio</span>
     </div>
   </main>
 
@@ -719,8 +719,8 @@
             <select id="sender-res-select" class="select-input">
               <option value="360p">360p (640×360)</option>
               <option value="480p">480p (854×480)</option>
-              <option value="720p" selected>720p HD</option>
-              <option value="1080p">1080p Full HD</option>
+              <option value="720p">720p HD</option>
+              <option value="1080p" selected>1080p Full HD</option>
               <option value="1440p">1440p 2K</option>
               <option value="2160p">4K (2160p)</option>
             </select>
@@ -730,8 +730,8 @@
             <select id="sender-fps-select" class="select-input">
               <option value="15">15 fps</option>
               <option value="24">24 fps</option>
-              <option value="30" selected>30 fps</option>
-              <option value="60">60 fps</option>
+              <option value="30">30 fps</option>
+              <option value="60" selected>60 fps</option>
               <option value="90">90 fps</option>
               <option value="120">120 fps</option>
             </select>
@@ -782,12 +782,12 @@
       <div class="control-group">
         <select id="local-res-select" class="select-input" style="width: auto; min-height: 38px; padding: 4px 8px; font-size: 0.82rem;">
           <option value="360p">360p</option><option value="480p">480p</option>
-          <option value="720p" selected>720p</option><option value="1080p">1080p</option>
+          <option value="720p">720p</option><option value="1080p" selected>1080p</option>
           <option value="1440p">1440p</option><option value="2160p">4K</option>
         </select>
         <select id="local-fps-select" class="select-input" style="width: auto; min-height: 38px; padding: 4px 8px; font-size: 0.82rem;">
           <option value="15">15 fps</option><option value="24">24 fps</option>
-          <option value="30" selected>30 fps</option><option value="60">60 fps</option>
+          <option value="30">30 fps</option><option value="60" selected>60 fps</option>
           <option value="90">90 fps</option><option value="120">120 fps</option>
         </select>
         <button id="btn-local-flip" class="btn btn-sm" type="button">🔄 Kamera</button>
@@ -977,7 +977,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.7</span>
+          <span class="version-badge">v6.8</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1392,7 +1392,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.7: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.8: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1408,7 +1408,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.7
+       HAUPTANWENDUNG: DelayCam v6.8
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1422,9 +1422,9 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.7';
+        const APP_VERSION = 'v6.8';
         const SEGMENT_MS = 2000;
-        const BP_DROP_BYTES = 4 * 1024 * 1024;
+        const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
         const DB_NAME = 'DelayCamDB_v6';
         const DB_STORE = 'clips';
@@ -1478,12 +1478,12 @@
           mode: 'home',
           roomCode: '',
           facingMode: 'environment',
-          resolutionKey: '720p',
-          requestedFps: 30,
+          resolutionKey: '1080p',
+          requestedFps: 60,
           qualityPreset: 'med',
-          actualWidth: 1280,
-          actualHeight: 720,
-          actualFps: 30,
+          actualWidth: 1920,
+          actualHeight: 1080,
+          actualFps: 60,
           micMuted: false,
           mirrored: false,
           localStream: null,
@@ -1502,6 +1502,7 @@
           senderRetryTimer: null,
           senderStreamingPaused: false,
           senderLiveActive: false,
+          senderLiveCallAt: 0,
 
           delaySeconds: 10,
           clipDurationSec: 20,
@@ -1570,7 +1571,7 @@
             this.micAvailable = true;
             this.clockOffsetMs = 0;
             this.hasClockSync = false;
-            this.meta = { width: 1280, height: 720, fps: 30, mimeType: 'video/webm;codecs=vp8,opus', version: APP_VERSION };
+            this.meta = { width: 1920, height: 1080, fps: 60, mimeType: 'video/webm;codecs=vp8,opus', version: APP_VERSION };
             this.segmentsReceived = 0;
             this.bytesWindow = 0;
             this.kbps = 0;
@@ -2122,6 +2123,9 @@
           setModePill(role === 'cam1' ? 'Kamera 1 aktiv' : 'Kamera 2 aktiv', role === 'cam1' ? 'ok' : 'purple');
           setConnectionPill('Starte Kamera...', 'warn');
 
+          if ($('sender-res-select')) $('sender-res-select').value = state.resolutionKey;
+          if ($('sender-fps-select')) $('sender-fps-select').value = String(state.requestedFps);
+          if ($('sender-quality-select')) $('sender-quality-select').value = state.qualityPreset;
           const isCam2 = role === 'cam2';
           if ($('sender-role-badge')) $('sender-role-badge').textContent = isCam2 ? 'KAMERA 2 (RÜCKANSICHT)' : 'KAMERA 1 (HAUPT)';
           if ($('sender-code-box')) $('sender-code-box').classList.toggle('cam2-box', isCam2);
@@ -2207,9 +2211,22 @@
             state.senderTabletConn = conn;
             setSenderPill('sender-monitor-pill', 'sender-monitor-text', 'Tablet verbunden', 'ok');
             setConnectionPill(`Verbunden (${state.roomCode})`, 'ok');
-            showToast('Mit Tablet verbunden – 2s-Segment-Stream startet!', 'success', 2600);
             sendSenderHello(conn);
-            startSenderSegmentLoop((buf, ws, we, durMs, mime) => sendSegmentToTablet(state.senderTabletConn, buf, ws, we, durMs, mime));
+            const wantLive = !!(conn.metadata && conn.metadata.startLive);
+            if (wantLive) {
+              state.senderLiveActive = true;
+              state.senderStreamingPaused = true;
+              stopSenderSegmentRecorder();
+              if ($('sender-mode-stat')) $('sender-mode-stat').textContent = 'Modus: 🔴 Live-Vorschau';
+              showToast('Mit Tablet verbunden – 🔴 Live-Bild aktiv!', 'success', 2600);
+              startSenderLiveCall();
+            } else {
+              state.senderLiveActive = false;
+              state.senderStreamingPaused = false;
+              if ($('sender-mode-stat')) $('sender-mode-stat').textContent = 'Modus: Puffer-Aufnahme';
+              showToast('Mit Tablet verbunden – 2s-Segment-Stream startet!', 'success', 2600);
+              startSenderSegmentLoop((buf, ws, we, durMs, mime) => sendSegmentToTablet(state.senderTabletConn, buf, ws, we, durMs, mime));
+            }
           });
           conn.on('data', (msg) => {
             if (!msg || typeof msg !== 'object') return;
@@ -2269,6 +2286,13 @@
             if ($('sender-mode-stat')) $('sender-mode-stat').textContent = 'Modus: Puffer-Aufnahme';
             startSenderSegmentLoop((buf, ws, we, durMs, mime) => sendSegmentToTablet(state.senderTabletConn, buf, ws, we, durMs, mime));
           } else if (cmd === 'live-start') {
+            const recentlyStarted = state.senderLiveActive && state.senderLiveCall && (Date.now() - state.senderLiveCallAt < 2500);
+            state.senderLiveActive = true;
+            state.senderStreamingPaused = true;
+            stopSenderSegmentRecorder();
+            if ($('sender-mode-stat')) $('sender-mode-stat').textContent = 'Modus: 🔴 Live-Vorschau';
+            if (!recentlyStarted) startSenderLiveCall();
+          } else if (cmd === 'live-restart') {
             state.senderLiveActive = true;
             state.senderStreamingPaused = true;
             stopSenderSegmentRecorder();
@@ -2294,6 +2318,7 @@
         function startSenderLiveCall() {
           closeSenderLiveCall();
           if (!state.peer || !state.localStream || !state.roomCode) return;
+          state.senderLiveCallAt = Date.now();
           try { state.senderLiveCall = state.peer.call(peerIdFor(state.roomCode, 'tablet'), state.localStream, { metadata: { cam: state.mode === 'cam2' ? 2 : 1 } }); } catch (_) {}
         }
         function closeSenderLiveCall() { if (state.senderLiveCall) { try { state.senderLiveCall.close(); } catch (_) {} state.senderLiveCall = null; } }
@@ -2309,8 +2334,8 @@
         function startMonitorMode() {
           cleanupAll();
           state.mode = 'tablet';
-          state.isBufferingStopped = false;
-          state.livePreviewVisible = false;
+          state.isBufferingStopped = true;
+          state.livePreviewVisible = true;
           state.baseRate = 1.0;
           state.audioSourceCam = 1;
           state.playerMuted = false;
@@ -2331,7 +2356,14 @@
           updateRemoteMicUI();
           applyAudioSourceSelection();
           updateDelayLockUI();
+          setLivePreviewMode(true, false);
           updateStopButtonUI();
+          if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+          if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
+          if ($('buffer-title')) $('buffer-title').textContent = 'Bereit zum Verbinden (Live-Bild)';
+          if ($('buffer-subtitle')) $('buffer-subtitle').textContent = 'Gib oben den 4-stelligen Raumcode ein – startet direkt im Live-Bild.';
+          if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = '0%';
+          if ($('timeline-status')) $('timeline-status').textContent = '🔴 Live-Bild (bereit zum Verbinden)';
           requestWakeLock();
           if ($('input-room-code')) $('input-room-code').focus();
         }
@@ -2363,16 +2395,17 @@
           const code = (overrideCode !== null ? String(overrideCode) : (inp ? inp.value : '')).replace(/\D/g, '').trim();
           if (code.length !== 4) { showToast('Bitte gib einen 4-stelligen Raumcode ein.', 'warning'); return; }
 
+          const startInLive = !!state.livePreviewVisible;
           destroyPeerOnly();
           state.roomCode = code;
-          state.isBufferingStopped = false;
+          state.isBufferingStopped = startInLive;
           state.delayLockActive = true;
           state.smoothedDrift = 0;
           state.lastHardSeekAt = 0;
           state.cam2EdgePaused = false;
           updateDelayLockUI();
 
-          setLivePreviewMode(false, false);
+          setLivePreviewMode(startInLive, false);
           updateStopButtonUI();
           hideSignalErrorBanner();
           if ($('version-mismatch-banner')) $('version-mismatch-banner').classList.add('hidden');
@@ -2382,8 +2415,14 @@
 
           if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
           if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
-          if ($('buffer-title')) $('buffer-title').textContent = `Verbinde mit Raum ${code}...`;
-          if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `0.0 / ${state.delaySeconds} Sek.`;
+          if (startInLive) {
+            if ($('buffer-title')) $('buffer-title').textContent = `Verbinde Live-Bild (Raum ${code})...`;
+            if ($('buffer-subtitle')) $('buffer-subtitle').textContent = 'Warte auf Live-Kamera...';
+            if ($('timeline-status')) $('timeline-status').textContent = '🔴 Live-Vorschau (verbinde...)';
+          } else {
+            if ($('buffer-title')) $('buffer-title').textContent = `Verbinde mit Raum ${code}...`;
+            if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `0.0 / ${state.delaySeconds} Sek.`;
+          }
           if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = '0%';
           setConnectionPill(`Verbinde (${code})...`, 'warn');
           setDiag('diag-signal', `Suche Raum ${code}...`, 'warn');
@@ -2410,6 +2449,11 @@
                   cam.liveVideoEl.classList.remove('hidden');
                   cam.liveVideoEl.play().catch(() => {});
                 }
+                if (state.livePreviewVisible) {
+                  if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
+                  if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+                  if ($('timeline-status')) $('timeline-status').textContent = '🔴 Live-Vorschau aktiv (Puffer gestoppt)';
+                }
               });
             });
 
@@ -2417,14 +2461,14 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.7 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.8 aktiv?`);
                 }
                 return;
               }
               showSignalErrorBanner('Signaling-Fehler: ' + (err.type || err.message));
             });
 
-            const c1 = peer.connect(peerIdFor(code, 'cam1'), { reliable: true, serialization: 'binary' });
+            const c1 = peer.connect(peerIdFor(code, 'cam1'), { reliable: true, serialization: 'binary', metadata: { startLive: startInLive } });
             attachMonitorCameraConn('cam1', c1);
           } catch (err) {
             setConnectionPill('Fehler', 'err');
@@ -2449,7 +2493,7 @@
               state.layoutMode = state.preferredSplitOrient;
               showToast(`📱 Kamera 2 verbunden – Split-Screen aktiv!`, 'success', 3200);
             } else {
-              if ($('buffer-title')) $('buffer-title').textContent = 'Puffere Stream...';
+              if ($('buffer-title')) $('buffer-title').textContent = state.livePreviewVisible ? 'Starte Live-Bild...' : 'Puffere Stream...';
             }
             updateLayoutUI();
             if (state.livePreviewVisible) { try { conn.send({ type: 'cmd', cmd: 'live-start' }); } catch (_) {} }
@@ -2643,7 +2687,11 @@
           if (!state.isSavingClip && $('btn-save-clip')) $('btn-save-clip').textContent = `💾 Clip speichern (${avail.toFixed(1)}s)`;
 
           if (state.mode === 'tablet') {
-            setDiag('diag-signal', (c1.connected ? `K1: ${c1.kbps} KB/s` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: ${c2.kbps} KB/s` : ''), c1.connected ? 'ok' : 'warn');
+            if (state.livePreviewVisible) {
+              setDiag('diag-signal', (c1.connected ? 'K1: 🔴 Live' : 'K1: Aus') + ((c2 && c2.connected) ? ' · K2: 🔴 Live' : ''), c1.connected ? 'ok' : 'warn');
+            } else {
+              setDiag('diag-signal', (c1.connected ? `K1: ${c1.kbps} KB/s` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: ${c2.kbps} KB/s` : ''), c1.connected ? 'ok' : 'warn');
+            }
           } else {
             setDiag('diag-signal', 'Lokal (2s-Segmente)', 'ok');
           }
@@ -2912,7 +2960,7 @@
           }
         }
 
-        function stopBufferingCompletely(forLivePreview = false) {
+        function stopBufferingCompletely(forLivePreview = false, silentToast = false) {
           state.isBufferingStopped = true;
           updateStopButtonUI();
           if (state.mode === 'tablet') sendCommandToCameras(forLivePreview ? 'live-start' : 'buffer-stop');
@@ -2933,7 +2981,7 @@
             if ($('hud-offset-1')) $('hud-offset-1').textContent = '⏹ Gestoppt';
             if ($('hud-offset-2')) $('hud-offset-2').textContent = '⏹ Gestoppt';
             if ($('timeline-status')) $('timeline-status').textContent = 'Puffer gestoppt';
-            showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2600);
+            if (!silentToast) showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2600);
           }
           updatePlayPauseButton();
         }
@@ -3009,6 +3057,8 @@
           if ($('btn-request-again')) $('btn-request-again').classList.add('hidden');
           if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.add('hidden');
 
+          if ($('local-res-select')) $('local-res-select').value = state.resolutionKey;
+          if ($('local-fps-select')) $('local-fps-select').value = String(state.requestedFps);
           state.delayLockActive = true;
           initMonitorEngines(); updateLayoutUI(); updateRemoteMicUI(); updateDelayLockUI(); updateStopButtonUI(); await requestWakeLock();
           try {
@@ -3184,10 +3234,21 @@
             await saveClipToDB(record);
             await refreshClipsFromDB();
 
+            // Verzögerten Stream beim Speichern automatisch stoppen
+            const stoppedStream = !state.isBufferingStopped;
+            if (stoppedStream) stopBufferingCompletely(false, true);
+
             if ($('btn-save-clip')) $('btn-save-clip').textContent = '✓ Gespeichert!';
             if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '✓ Gespeichert!';
-            showToast(`✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert!`, 'success');
-            setTimeout(() => { state.isSavingClip = false; }, 1400);
+            showToast(
+              `✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert${stoppedStream ? ' – verzögerter Stream gestoppt!' : '!'}`,
+              'success',
+              4000
+            );
+            setTimeout(() => {
+              state.isSavingClip = false;
+              if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '💾 Clip speichern';
+            }, 1400);
           } catch (err) {
             state.isSavingClip = false;
             showToast('Speichern fehlgeschlagen: ' + err.message, 'error');
@@ -4528,6 +4589,9 @@
           state.exportAbort = false;
           stopClipSyncRaf();
           stopSoloAudioPreview();
+          if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
+            stopBufferingCompletely(false, true);
+          }
 
           // AudioContext direkt in der Benutzer-Geste anlegen (verhindert suspended auf Android Chrome)
           let audioCtx = null;
@@ -5164,7 +5228,9 @@
             if (state.mode === 'cam1' || state.mode === 'cam2') {
               if ($('sender-preview')) $('sender-preview').srcObject = stream;
               sendSenderHello(state.senderTabletConn);
-              if (state.senderTabletConn && state.senderTabletConn.open && !state.senderStreamingPaused && !state.senderLiveActive) {
+              if (state.senderTabletConn && state.senderTabletConn.open && state.senderLiveActive) {
+                startSenderLiveCall();
+              } else if (state.senderTabletConn && state.senderTabletConn.open && !state.senderStreamingPaused && !state.senderLiveActive) {
                 startSenderSegmentLoop((buf, ws, we, durMs, mime) => sendSegmentToTablet(state.senderTabletConn, buf, ws, we, durMs, mime));
               }
             } else if (state.mode === 'local') {
@@ -5190,7 +5256,15 @@
         bind('input-room-code', 'keydown', (e) => { if (e.key === 'Enter') connectMonitorToRoom(); });
         bind('btn-banner-reconnect', 'click', () => connectMonitorToRoom(state.roomCode));
         bind('btn-reconnect-all', 'click', () => connectMonitorToRoom(state.roomCode));
-        bind('btn-request-again', 'click', () => { sendCommandToCameras('buffer-start'); showToast('Stream erneut angefordert.', 'info', 2200); });
+        bind('btn-request-again', 'click', () => {
+          if (state.livePreviewVisible) {
+            sendCommandToCameras('live-restart');
+            showToast('Live-Bild erneut angefordert.', 'info', 2200);
+          } else {
+            sendCommandToCameras('buffer-start');
+            showToast('Stream erneut angefordert.', 'info', 2200);
+          }
+        });
         bind('btn-layout-side', 'click', () => { state.preferredSplitOrient = 'side-by-side'; state.layoutMode = 'side-by-side'; saveSplitOrient('side-by-side'); updateLayoutUI(); });
         bind('btn-layout-stacked', 'click', () => { state.preferredSplitOrient = 'stacked'; state.layoutMode = 'stacked'; saveSplitOrient('stacked'); updateLayoutUI(); });
         bind('btn-layout-cam1', 'click', () => { state.layoutMode = 'cam1'; updateLayoutUI(); });
