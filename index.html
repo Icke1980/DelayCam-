@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.10 – Live-Modus nach Speichern, Vollformat-Regie &amp; Monotone Schnittfarben</title>
+  <title>DelayCam v6.11 – 5-Reiter Regie-Studio (Zuschnitt, Perspektive, Tempo, Audio &amp; Sync)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.10)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.11)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -566,17 +566,48 @@
     .hud-tag.speed-slow { border-color: var(--amber); background: rgba(245, 158, 11, 0.24); color: #fde68a; }
     .hud-tag.speed-fast { border-color: var(--emerald); background: rgba(16, 185, 129, 0.24); color: #bbf7d0; }
 
-    /* Aufklappbare Bereiche: Sync-Abgleich & Regie-Schnitt */
-    details.studio-section {
+    /* Kompaktes 5-Reiter Regie-Studio (Tabs einzeln auf- & zuklappbar) */
+    .studio-tabs-shell {
       background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 10px;
     }
-    details.studio-section > summary {
-      cursor: pointer; font-weight: 800; font-size: 0.94rem; list-style: none;
+    .studio-tabs-header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
-    details.studio-section > summary::-webkit-details-marker { display: none; }
-    .studio-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .studio-tabs-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
+    }
+    .studio-tab-btn {
+      flex: 1 1 118px; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-sm);
+      background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-main);
+      font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .studio-tab-btn:hover { background: var(--bg-card-hover); border-color: var(--cyan); }
+    .studio-tab-btn.active {
+      background: linear-gradient(135deg, var(--cyan-bright), var(--cyan));
+      border-color: var(--cyan-bright); color: var(--cyan-dark);
+      box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);
+    }
+    .studio-tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 1px 6px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      background: rgba(148, 163, 184, 0.22); color: var(--text-main); line-height: 1.3;
+    }
+    .studio-tab-btn.has-data:not(.active) { border-color: rgba(16, 185, 129, 0.55); }
+    .studio-tab-btn.has-data:not(.active) .studio-tab-badge { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
+    .studio-tab-btn.active .studio-tab-badge { background: rgba(4, 47, 46, 0.22); color: var(--cyan-dark); }
+    .studio-tab-arrow { font-size: 0.72rem; opacity: 0.8; }
+    .studio-tab-panel {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+      animation: fadeUp 0.14s ease-out;
+    }
+    .studio-export-footer {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+    }
 
     .cut-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
     .cut-item {
@@ -616,13 +647,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.10 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.11 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.10</span>
+      <span class="version-badge">v6.11</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -641,7 +672,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.10</span>
+        <span class="version-badge">v6.11</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -684,16 +715,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.10: Nach dem Speichern direkt zurück in den Live-Modus, monotone Schnittfarben auf dem Zeitstrahl &amp; maximale Bildgröße beim Regie-Schnitt!
+          Neu in v6.11: Kompaktes 5-Reiter Regie-Studio (Zuschnitt, Perspektive, Tempo, Audio, Sync &amp; Drift) – einzeln auf- &amp; zuklappbar, damit das Video immer im Blick bleibt!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.10</strong></span>
-      <span class="version-badge">v6.10</span>
-      <span>· Live-Modus nach Speichern · Maximale Regie-Bildgröße · Monotone Schnittfarben · Video-Zuschnitt · 1080p60</span>
+      <span><strong>DelayCam v6.11</strong></span>
+      <span class="version-badge">v6.11</span>
+      <span>· 5-Reiter Regie-Studio · Live-Modus nach Speichern · Video-Zuschnitt · MP3-Audio · 1080p60</span>
     </div>
   </main>
 
@@ -998,7 +1029,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.10</span>
+          <span class="version-badge">v6.11</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1111,20 +1142,262 @@
         </div>
 
         <!-- =========================================================
-             NEU A (v6.3): ZEITSTEMPEL, SYNC & DRIFT-KOMPENSATION (CAM 1 ↔ CAM 2)
+             NEU (v6.11): KOMPAKTES 5-REITER REGIE-STUDIO (EINZELN AUF- & ZUKLAPPBAR)
              ========================================================= -->
-        <details id="sync-studio-section" class="studio-section hidden">
-          <summary>
-            <span>⏱ Sync &amp; Drift-Kompensation (Kam 1 ↔ Kam 2)</span>
-            <span id="sync-summary-pill" class="pill ok">Versatz: 0 ms · Drift: 0.00 %</span>
-          </summary>
-          <div class="studio-body">
-            <div style="font-size: 0.84rem; color: var(--text-muted);" id="sync-info-text">
+        <div id="director-studio-section" class="studio-tabs-shell hidden">
+          <div class="studio-tabs-header">
+            <strong id="director-studio-title" style="font-size: 0.94rem;">🎬 Regie-Studio (5 Reiter – tippen zum Auf-/Zuklappen)</strong>
+            <div class="control-group">
+              <span id="director-cuts-pill" class="pill purple">1 Schnittpunkt</span>
+              <span id="director-outdur-pill" class="pill ok">Export: 0.0s</span>
+            </div>
+          </div>
+
+          <!-- 5 Reiter (Tabs) -->
+          <div class="studio-tabs-bar" role="tablist" aria-label="Regie-Werkzeuge">
+            <button id="tab-btn-trim" class="studio-tab-btn" data-tab="trim" type="button" role="tab" aria-selected="false">
+              <span>✂️ Zuschnitt</span>
+              <span id="tab-badge-trim" class="studio-tab-badge hidden">Aktiv</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-cuts" class="studio-tab-btn" data-tab="cuts" type="button" role="tab" aria-selected="false">
+              <span>📹 Perspektive</span>
+              <span id="tab-badge-cuts" class="studio-tab-badge">1</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-speed" class="studio-tab-btn" data-tab="speed" type="button" role="tab" aria-selected="false">
+              <span>⏱ Tempo</span>
+              <span id="tab-badge-speed" class="studio-tab-badge hidden">0</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-audio" class="studio-tab-btn" data-tab="audio" type="button" role="tab" aria-selected="false">
+              <span>🎵 Audio</span>
+              <span id="tab-badge-audio" class="studio-tab-badge hidden">AN</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-sync" class="studio-tab-btn" data-tab="sync" type="button" role="tab" aria-selected="false">
+              <span>🔄 Sync &amp; Drift</span>
+              <span id="tab-badge-sync" class="studio-tab-badge">0ms</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+          </div>
+
+          <!-- REITER 1: Video zuschneiden (Vorne & Hinten) -->
+          <div id="tab-panel-trim" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>✂️ Video zuschneiden (Vorne &amp; Hinten)</span>
+              <div class="control-group">
+                <span id="vid-trim-pill" class="pill">Gesamt: 0.0s</span>
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
+                  <input id="chk-preview-trim" type="checkbox" checked style="width: 16px; height: 16px;" />
+                  In Vorschau begrenzen
+                </label>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <button id="btn-vtrim-set-start" class="btn btn-sm btn-primary" type="button">📍 Anfang hier setzen</button>
+              <button id="btn-vtrim-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende hier setzen</button>
+              <button id="btn-vtrim-preview" class="btn btn-sm" type="button">▶ Zuschnitt testen</button>
+              <button id="btn-vtrim-export" class="btn btn-sm btn-emerald" type="button">💾 Zuschnitt speichern</button>
+              <button id="btn-vtrim-reset" class="btn btn-xs btn-danger hidden" type="button">↺ Zurücksetzen</button>
+            </div>
+
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Video-Start: <strong id="txt-vtrim-start">00:00.0</strong></span>
+              <input id="rng-vtrim-start" type="range" min="0" max="10" step="0.05" value="0" />
+              <div class="control-group">
+                <button id="btn-vt-s-m1" class="btn btn-xs" type="button">-1s</button>
+                <button id="btn-vt-s-m01" class="btn btn-xs" type="button">-0.1s</button>
+                <button id="btn-vt-s-p01" class="btn btn-xs" type="button">+0.1s</button>
+                <button id="btn-vt-s-p1" class="btn btn-xs" type="button">+1s</button>
+              </div>
+            </div>
+
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: #fde68a;">✂️ Video-Ende: <strong id="txt-vtrim-end">00:10.0</strong></span>
+              <input id="rng-vtrim-end" type="range" min="0" max="10" step="0.05" value="10" />
+              <div class="control-group">
+                <button id="btn-vt-e-m1" class="btn btn-xs" type="button">-1s</button>
+                <button id="btn-vt-e-m01" class="btn btn-xs" type="button">-0.1s</button>
+                <button id="btn-vt-e-p01" class="btn btn-xs" type="button">+0.1s</button>
+                <button id="btn-vt-e-p1" class="btn btn-xs" type="button">+1s</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REITER 2: Perspektivwechsel (nur bei Dual-Clips) -->
+          <div id="tab-panel-cuts" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>📹 Perspektivwechsel (Cam 1 · Cam 2 · Beide nebeneinander)</span>
+            </div>
+            <div class="control-row">
+              <button id="btn-cut-cam1" class="btn btn-cut-c1" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 1</button>
+              <button id="btn-cut-cam2" class="btn btn-cut-c2" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 2</button>
+              <button id="btn-cut-both" class="btn btn-cut-both" type="button" style="flex: 1; min-width: 145px;">◫ Ab hier: Beide</button>
+            </div>
+            <div id="director-cut-list" class="cut-list"></div>
+          </div>
+
+          <!-- REITER 3: Tempo-Bereiche (Zeitlupe & Zeitraffer) -->
+          <div id="tab-panel-speed" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>⏱ Tempo-Bereiche (Zeitlupe &amp; Zeitraffer)</span>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
+                <input id="chk-preview-speedzones" type="checkbox" checked style="width: 16px; height: 16px;" />
+                In Vorschau aktiv
+              </label>
+            </div>
+
+            <div class="control-row">
+              <button id="btn-spd-set-start" class="btn btn-sm btn-primary" type="button">📍 Start merken</button>
+              <span id="txt-spd-start" class="pill">Start: 00:00.0</span>
+              <button id="btn-spd-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende merken</button>
+              <span id="txt-spd-end" class="pill">Ende: 00:03.0</span>
+            </div>
+
+            <div class="control-row">
+              <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Tempo:</span>
+              <button class="btn btn-xs spd-rate-btn" data-spd="0.25" type="button">🐢 0.25x</button>
+              <button class="btn btn-xs spd-rate-btn btn-active" data-spd="0.5" type="button">🐢 0.5x</button>
+              <button class="btn btn-xs spd-rate-btn" data-spd="0.75" type="button">🐢 0.75x</button>
+              <button class="btn btn-xs spd-rate-btn" data-spd="1.5" type="button">⚡ 1.5x</button>
+              <button class="btn btn-xs spd-rate-btn" data-spd="2" type="button">⚡ 2x</button>
+              <button class="btn btn-xs spd-rate-btn" data-spd="3" type="button">⚡ 3x</button>
+              <button class="btn btn-xs spd-rate-btn" data-spd="4" type="button">⚡ 4x</button>
+            </div>
+
+            <div class="control-row">
+              <button id="btn-spd-add" class="btn btn-sm btn-emerald" type="button">➕ Tempo-Bereich hinzufügen</button>
+              <button id="btn-spd-add-3s" class="btn btn-sm" type="button">⚡ Schnell: Ab hier +3s</button>
+              <button id="btn-spd-clear-all" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle löschen</button>
+            </div>
+
+            <div id="director-speed-list" class="cut-list"></div>
+          </div>
+
+          <!-- REITER 4: Audio-Spur / Musik -->
+          <div id="tab-panel-audio" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>🎵 Audio-Spur / Musik (Einfügen, Schneiden &amp; Verschieben)</span>
+              <span id="audio-track-pill" class="pill">Keine Audio-Datei</span>
+            </div>
+
+            <!-- Original-Ton Lautstärke (immer nutzbar) -->
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: var(--text-muted);">📹 Original-Ton: <strong id="txt-orig-vol" style="color: var(--text-main);">100 %</strong></span>
+              <input id="rng-orig-vol" type="range" min="0" max="1" step="0.05" value="1" />
+              <button id="btn-orig-vol-toggle" class="btn btn-xs" type="button">🔇 Stumm</button>
+            </div>
+
+            <!-- Datei wählen / entfernen (ohne restriktiven accept-Filter, damit MP3 auf allen Android-Tablets auswählbar ist) -->
+            <div class="control-row">
+              <input id="input-audio-file" type="file" class="hidden" />
+              <button id="btn-audio-upload" class="btn btn-sm btn-purple" type="button">📂 Audio / MP3 einfügen</button>
+              <button id="btn-audio-toggle-en" class="btn btn-sm btn-emerald hidden" type="button">🔊 Audio: AN</button>
+              <button id="btn-audio-preview" class="btn btn-sm hidden" type="button">▶ Ausschnitt vorhören</button>
+              <button id="btn-audio-remove" class="btn btn-xs btn-danger hidden" type="button">🗑️ Entfernen</button>
+            </div>
+
+            <!-- Audio-Editor (sichtbar sobald Audio geladen ist) -->
+            <div id="audio-editor-box" class="hidden" style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                <span id="txt-audio-filename" style="color: #f3e8ff; font-weight: 700;">—</span>
+                <span id="txt-audio-summary">Ausschnitt: 0.0s · Im Video: 00:00.0 – 00:00.0</span>
+              </div>
+
+              <!-- Wellenform-Vorschau (Tippen zum Vorhören ab Stelle) -->
+              <div id="audio-wave-wrap" class="audio-wave-wrap" title="Tippen zum Vorhören ab dieser Stelle">
+                <canvas id="audio-wave-canvas" width="720" height="68"></canvas>
+              </div>
+
+              <!-- Schneiden: Start & Ende innerhalb der Audio-Datei -->
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Audio-Start: <strong id="txt-aud-trim-start">00:00.0</strong></span>
+                <input id="rng-aud-trim-start" type="range" min="0" max="10" step="0.05" value="0" />
+                <div class="control-group">
+                  <button id="btn-aud-ts-m1" class="btn btn-xs" type="button">-1s</button>
+                  <button id="btn-aud-ts-m01" class="btn btn-xs" type="button">-0.1s</button>
+                  <button id="btn-aud-ts-p01" class="btn btn-xs" type="button">+0.1s</button>
+                  <button id="btn-aud-ts-p1" class="btn btn-xs" type="button">+1s</button>
+                  <button id="btn-aud-ts-here" class="btn btn-xs btn-primary" type="button" title="Aktuelle Vorhör-Position als Start">📍</button>
+                </div>
+              </div>
+
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: #fde68a;">✂️ Audio-Ende: <strong id="txt-aud-trim-end">00:10.0</strong></span>
+                <input id="rng-aud-trim-end" type="range" min="0" max="10" step="0.05" value="10" />
+                <div class="control-group">
+                  <button id="btn-aud-te-m1" class="btn btn-xs" type="button">-1s</button>
+                  <button id="btn-aud-te-m01" class="btn btn-xs" type="button">-0.1s</button>
+                  <button id="btn-aud-te-p01" class="btn btn-xs" type="button">+0.1s</button>
+                  <button id="btn-aud-te-p1" class="btn btn-xs" type="button">+1s</button>
+                  <button id="btn-aud-te-here" class="btn btn-xs btn-warn" type="button" title="Aktuelle Vorhör-Position als Ende">🏁</button>
+                </div>
+              </div>
+
+              <!-- Verschieben: Startzeitpunkt auf der Video-Zeitleiste (Export-Zeit) -->
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: #f0abfc;">↔️ Start im Video: <strong id="txt-aud-vid-start">00:00.0</strong></span>
+                <input id="rng-aud-vid-start" type="range" min="0" max="30" step="0.05" value="0" />
+                <div class="control-group">
+                  <button id="btn-aud-vs-m1" class="btn btn-xs" type="button">-1s</button>
+                  <button id="btn-aud-vs-m02" class="btn btn-xs" type="button">-0.2s</button>
+                  <button id="btn-aud-vs-p02" class="btn btn-xs" type="button">+0.2s</button>
+                  <button id="btn-aud-vs-p1" class="btn btn-xs" type="button">+1s</button>
+                  <button id="btn-aud-vs-playhead" class="btn btn-xs btn-purple" type="button" title="Auf aktuelle Video-Position setzen">📍 Video</button>
+                </div>
+              </div>
+
+              <!-- Anpassen: Audio-Lautstärke, Fade-In, Fade-Out, Loop -->
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: #6ee7b7;">🎵 Audio-Pegel: <strong id="txt-aud-vol">85 %</strong></span>
+                <input id="rng-aud-vol" type="range" min="0" max="1" step="0.05" value="0.85" />
+                <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;">
+                  <input id="chk-aud-loop" type="checkbox" style="width: 16px; height: 16px;" />
+                  🔁 Loop
+                </label>
+              </div>
+
+              <div class="control-row">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                  Fade-In:
+                  <select id="sel-aud-fadein" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
+                    <option value="0">Aus</option>
+                    <option value="0.3" selected>0.3s</option>
+                    <option value="0.5">0.5s</option>
+                    <option value="1">1.0s</option>
+                    <option value="2">2.0s</option>
+                    <option value="3">3.0s</option>
+                  </select>
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                  Fade-Out:
+                  <select id="sel-aud-fadeout" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
+                    <option value="0">Aus</option>
+                    <option value="0.5" selected>0.5s</option>
+                    <option value="1">1.0s</option>
+                    <option value="2">2.0s</option>
+                    <option value="3">3.0s</option>
+                  </select>
+                </label>
+                <button id="btn-aud-fit-video" class="btn btn-xs" type="button" title="Audio-Ende automatisch an Video-Länge anpassen">📏 An Video-Länge anpassen</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REITER 5: Sync & Drift-Kompensation (nur bei Dual-Clips) -->
+          <div id="tab-panel-sync" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>🔄 Sync &amp; Drift-Kompensation (Kam 1 ↔ Kam 2)</span>
+              <span id="sync-summary-pill" class="pill ok">Versatz: 0 ms · Drift: 0.00 %</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);" id="sync-info-text">
               Versatz Cam 2: 0 ms · Tempo Cam 2: 1.0000x (0.00 %) · Auto: 0 ms / 1.0000x
             </div>
 
             <!-- Nur Cam 2 bewegen (gilt für Punkt A und Punkt B) -->
-            <div class="panel" style="padding: 10px 12px; background: var(--bg-surface);">
+            <div class="panel" style="padding: 10px 12px; background: var(--bg-app);">
               <div class="control-row" style="justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
                 <span style="font-size: 0.82rem; color: #e9d5ff; font-weight: 800;">🎯 Nur Cam 2 feinjustieren (während Pause):</span>
                 <div class="control-group">
@@ -1145,7 +1418,7 @@
                 <button id="btn-sync-anchor1" class="btn btn-sm btn-primary" type="button">📍 A1: Cam 1 merken</button>
                 <span id="txt-anchor1" style="font-size: 0.82rem; color: var(--text-muted);">Noch nicht gesetzt</span>
               </div>
-              <div class="control-row" style="margin-bottom: 12px;">
+              <div class="control-row" style="margin-bottom: 10px;">
                 <button id="btn-sync-anchor2" class="btn btn-sm btn-emerald" type="button">📍 A2: Cam 2 angleichen (Start-Sync)</button>
                 <span id="txt-anchor2" style="font-size: 0.82rem; color: var(--text-muted);">—</span>
               </div>
@@ -1198,246 +1471,28 @@
               <button id="btn-drift-zero" class="btn btn-xs" type="button">↺ Nur Drift = 0% (1.000x)</button>
             </div>
           </div>
-        </details>
 
-        <!-- =========================================================
-             NEU C (v6.5): REGIE-SCHNITT, TEMPO-BEREICHE & AUDIO-SPUR
-             ========================================================= -->
-        <details id="director-studio-section" class="studio-section hidden" open>
-          <summary>
-            <span id="director-studio-title">🎬 Regie-Schnitt, Tempo &amp; Audio</span>
+          <!-- Dauerhafte Export-Fußzeile (immer direkt erreichbar) -->
+          <div class="studio-export-footer">
+            <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; color: var(--text-muted); cursor: pointer;">
+              <input id="chk-export-label" type="checkbox" style="width: 18px; height: 18px;" />
+              Kamera-/Tempo-Einblendung im Video anzeigen
+            </label>
             <div class="control-group">
-              <span id="director-cuts-pill" class="pill purple">1 Schnittpunkt</span>
-              <span id="director-outdur-pill" class="pill ok">Export: 0.0s</span>
-            </div>
-          </summary>
-          <div class="studio-body">
-            <!-- 0. Video zuschneiden (Vorne & Hinten) -->
-            <div id="director-trim-block" class="studio-subcard">
-              <div class="studio-subcard-title">
-                <span>✂️ Video zuschneiden (Vorne &amp; Hinten)</span>
-                <div class="control-group">
-                  <span id="vid-trim-pill" class="pill">Gesamt: 0.0s</span>
-                  <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
-                    <input id="chk-preview-trim" type="checkbox" checked style="width: 16px; height: 16px;" />
-                    In Vorschau begrenzen
-                  </label>
-                </div>
-              </div>
-
-              <div class="control-row">
-                <button id="btn-vtrim-set-start" class="btn btn-sm btn-primary" type="button">📍 Anfang hier setzen</button>
-                <button id="btn-vtrim-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende hier setzen</button>
-                <button id="btn-vtrim-preview" class="btn btn-sm" type="button">▶ Zuschnitt testen</button>
-                <button id="btn-vtrim-export" class="btn btn-sm btn-emerald" type="button">💾 Zuschnitt speichern</button>
-                <button id="btn-vtrim-reset" class="btn btn-xs btn-danger hidden" type="button">↺ Zurücksetzen</button>
-              </div>
-
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Video-Start: <strong id="txt-vtrim-start">00:00.0</strong></span>
-                <input id="rng-vtrim-start" type="range" min="0" max="10" step="0.05" value="0" />
-                <div class="control-group">
-                  <button id="btn-vt-s-m1" class="btn btn-xs" type="button">-1s</button>
-                  <button id="btn-vt-s-m01" class="btn btn-xs" type="button">-0.1s</button>
-                  <button id="btn-vt-s-p01" class="btn btn-xs" type="button">+0.1s</button>
-                  <button id="btn-vt-s-p1" class="btn btn-xs" type="button">+1s</button>
-                </div>
-              </div>
-
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: #fde68a;">✂️ Video-Ende: <strong id="txt-vtrim-end">00:10.0</strong></span>
-                <input id="rng-vtrim-end" type="range" min="0" max="10" step="0.05" value="10" />
-                <div class="control-group">
-                  <button id="btn-vt-e-m1" class="btn btn-xs" type="button">-1s</button>
-                  <button id="btn-vt-e-m01" class="btn btn-xs" type="button">-0.1s</button>
-                  <button id="btn-vt-e-p01" class="btn btn-xs" type="button">+0.1s</button>
-                  <button id="btn-vt-e-p1" class="btn btn-xs" type="button">+1s</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 1. Perspektivwechsel (nur bei Dual-Clips) -->
-            <div id="director-cuts-block" class="studio-subcard">
-              <div class="studio-subcard-title">
-                <span>📹 Perspektivwechsel (Cam 1 · Cam 2 · Beide nebeneinander)</span>
-              </div>
-              <div class="control-row">
-                <button id="btn-cut-cam1" class="btn btn-cut-c1" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 1</button>
-                <button id="btn-cut-cam2" class="btn btn-cut-c2" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 2</button>
-                <button id="btn-cut-both" class="btn btn-cut-both" type="button" style="flex: 1; min-width: 145px;">◫ Ab hier: Beide</button>
-              </div>
-              <div id="director-cut-list" class="cut-list"></div>
-            </div>
-
-            <!-- 2. Tempo-Bereiche (Zeitlupe & Zeitraffer) -->
-            <div class="studio-subcard">
-              <div class="studio-subcard-title">
-                <span>⏱ Tempo-Bereiche (Zeitlupe &amp; Zeitraffer)</span>
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
-                  <input id="chk-preview-speedzones" type="checkbox" checked style="width: 16px; height: 16px;" />
-                  In Vorschau aktiv
-                </label>
-              </div>
-
-              <div class="control-row">
-                <button id="btn-spd-set-start" class="btn btn-sm btn-primary" type="button">📍 Start merken</button>
-                <span id="txt-spd-start" class="pill">Start: 00:00.0</span>
-                <button id="btn-spd-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende merken</button>
-                <span id="txt-spd-end" class="pill">Ende: 00:03.0</span>
-              </div>
-
-              <div class="control-row">
-                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Tempo:</span>
-                <button class="btn btn-xs spd-rate-btn" data-spd="0.25" type="button">🐢 0.25x</button>
-                <button class="btn btn-xs spd-rate-btn btn-active" data-spd="0.5" type="button">🐢 0.5x</button>
-                <button class="btn btn-xs spd-rate-btn" data-spd="0.75" type="button">🐢 0.75x</button>
-                <button class="btn btn-xs spd-rate-btn" data-spd="1.5" type="button">⚡ 1.5x</button>
-                <button class="btn btn-xs spd-rate-btn" data-spd="2" type="button">⚡ 2x</button>
-                <button class="btn btn-xs spd-rate-btn" data-spd="3" type="button">⚡ 3x</button>
-                <button class="btn btn-xs spd-rate-btn" data-spd="4" type="button">⚡ 4x</button>
-              </div>
-
-              <div class="control-row">
-                <button id="btn-spd-add" class="btn btn-sm btn-emerald" type="button">➕ Tempo-Bereich hinzufügen</button>
-                <button id="btn-spd-add-3s" class="btn btn-sm" type="button">⚡ Schnell: Ab hier +3s</button>
-                <button id="btn-spd-clear-all" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle löschen</button>
-              </div>
-
-              <div id="director-speed-list" class="cut-list"></div>
-            </div>
-
-            <!-- 3. Audio-Spur / Musik (Einfügen, Schneiden, Verschieben & Mischen) -->
-            <div class="studio-subcard">
-              <div class="studio-subcard-title">
-                <span>🎵 Audio-Spur / Musik (Einfügen, Schneiden &amp; Verschieben)</span>
-                <span id="audio-track-pill" class="pill">Keine Audio-Datei</span>
-              </div>
-
-              <!-- Original-Ton Lautstärke (immer nutzbar) -->
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: var(--text-muted);">📹 Original-Ton: <strong id="txt-orig-vol" style="color: var(--text-main);">100 %</strong></span>
-                <input id="rng-orig-vol" type="range" min="0" max="1" step="0.05" value="1" />
-                <button id="btn-orig-vol-toggle" class="btn btn-xs" type="button">🔇 Stumm</button>
-              </div>
-
-              <!-- Datei wählen / entfernen (ohne restriktiven accept-Filter, damit MP3 auf allen Android-Tablets auswählbar ist) -->
-              <div class="control-row">
-                <input id="input-audio-file" type="file" class="hidden" />
-                <button id="btn-audio-upload" class="btn btn-sm btn-purple" type="button">📂 Audio / MP3 einfügen</button>
-                <button id="btn-audio-toggle-en" class="btn btn-sm btn-emerald hidden" type="button">🔊 Audio: AN</button>
-                <button id="btn-audio-preview" class="btn btn-sm hidden" type="button">▶ Ausschnitt vorhören</button>
-                <button id="btn-audio-remove" class="btn btn-xs btn-danger hidden" type="button">🗑️ Entfernen</button>
-              </div>
-
-              <!-- Audio-Editor (sichtbar sobald Audio geladen ist) -->
-              <div id="audio-editor-box" class="hidden" style="display: flex; flex-direction: column; gap: 9px;">
-                <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                  <span id="txt-audio-filename" style="color: #f3e8ff; font-weight: 700;">—</span>
-                  <span id="txt-audio-summary">Ausschnitt: 0.0s · Im Video: 00:00.0 – 00:00.0</span>
-                </div>
-
-                <!-- Wellenform-Vorschau (Tippen zum Vorhören ab Stelle) -->
-                <div id="audio-wave-wrap" class="audio-wave-wrap" title="Tippen zum Vorhören ab dieser Stelle">
-                  <canvas id="audio-wave-canvas" width="720" height="68"></canvas>
-                </div>
-
-                <!-- Schneiden: Start & Ende innerhalb der Audio-Datei -->
-                <div class="inline-range-row">
-                  <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Audio-Start: <strong id="txt-aud-trim-start">00:00.0</strong></span>
-                  <input id="rng-aud-trim-start" type="range" min="0" max="10" step="0.05" value="0" />
-                  <div class="control-group">
-                    <button id="btn-aud-ts-m1" class="btn btn-xs" type="button">-1s</button>
-                    <button id="btn-aud-ts-m01" class="btn btn-xs" type="button">-0.1s</button>
-                    <button id="btn-aud-ts-p01" class="btn btn-xs" type="button">+0.1s</button>
-                    <button id="btn-aud-ts-p1" class="btn btn-xs" type="button">+1s</button>
-                    <button id="btn-aud-ts-here" class="btn btn-xs btn-primary" type="button" title="Aktuelle Vorhör-Position als Start">📍</button>
-                  </div>
-                </div>
-
-                <div class="inline-range-row">
-                  <span style="font-weight: 700; color: #fde68a;">✂️ Audio-Ende: <strong id="txt-aud-trim-end">00:10.0</strong></span>
-                  <input id="rng-aud-trim-end" type="range" min="0" max="10" step="0.05" value="10" />
-                  <div class="control-group">
-                    <button id="btn-aud-te-m1" class="btn btn-xs" type="button">-1s</button>
-                    <button id="btn-aud-te-m01" class="btn btn-xs" type="button">-0.1s</button>
-                    <button id="btn-aud-te-p01" class="btn btn-xs" type="button">+0.1s</button>
-                    <button id="btn-aud-te-p1" class="btn btn-xs" type="button">+1s</button>
-                    <button id="btn-aud-te-here" class="btn btn-xs btn-warn" type="button" title="Aktuelle Vorhör-Position als Ende">🏁</button>
-                  </div>
-                </div>
-
-                <!-- Verschieben: Startzeitpunkt auf der Video-Zeitleiste (Export-Zeit) -->
-                <div class="inline-range-row">
-                  <span style="font-weight: 700; color: #f0abfc;">↔️ Start im Video: <strong id="txt-aud-vid-start">00:00.0</strong></span>
-                  <input id="rng-aud-vid-start" type="range" min="0" max="30" step="0.05" value="0" />
-                  <div class="control-group">
-                    <button id="btn-aud-vs-m1" class="btn btn-xs" type="button">-1s</button>
-                    <button id="btn-aud-vs-m02" class="btn btn-xs" type="button">-0.2s</button>
-                    <button id="btn-aud-vs-p02" class="btn btn-xs" type="button">+0.2s</button>
-                    <button id="btn-aud-vs-p1" class="btn btn-xs" type="button">+1s</button>
-                    <button id="btn-aud-vs-playhead" class="btn btn-xs btn-purple" type="button" title="Auf aktuelle Video-Position setzen">📍 Video</button>
-                  </div>
-                </div>
-
-                <!-- Anpassen: Audio-Lautstärke, Fade-In, Fade-Out, Loop -->
-                <div class="inline-range-row">
-                  <span style="font-weight: 700; color: #6ee7b7;">🎵 Audio-Pegel: <strong id="txt-aud-vol">85 %</strong></span>
-                  <input id="rng-aud-vol" type="range" min="0" max="1" step="0.05" value="0.85" />
-                  <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;">
-                    <input id="chk-aud-loop" type="checkbox" style="width: 16px; height: 16px;" />
-                    🔁 Loop
-                  </label>
-                </div>
-
-                <div class="control-row">
-                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
-                    Fade-In:
-                    <select id="sel-aud-fadein" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
-                      <option value="0">Aus</option>
-                      <option value="0.3" selected>0.3s</option>
-                      <option value="0.5">0.5s</option>
-                      <option value="1">1.0s</option>
-                      <option value="2">2.0s</option>
-                      <option value="3">3.0s</option>
-                    </select>
-                  </label>
-                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
-                    Fade-Out:
-                    <select id="sel-aud-fadeout" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
-                      <option value="0">Aus</option>
-                      <option value="0.5" selected>0.5s</option>
-                      <option value="1">1.0s</option>
-                      <option value="2">2.0s</option>
-                      <option value="3">3.0s</option>
-                    </select>
-                  </label>
-                  <button id="btn-aud-fit-video" class="btn btn-xs" type="button" title="Audio-Ende automatisch an Video-Länge anpassen">📏 An Video-Länge anpassen</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Export-Optionen & Start -->
-            <div class="control-row" style="justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--border);">
-              <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; color: var(--text-muted); cursor: pointer;">
-                <input id="chk-export-label" type="checkbox" style="width: 18px; height: 18px;" />
-                Kamera-/Tempo-Einblendung im Video anzeigen
-              </label>
-              <div class="control-group">
-                <button id="btn-export-director" class="btn btn-emerald" type="button">🎬 Als 1 Video erstellen</button>
-                <button id="btn-download-exported" class="btn btn-primary hidden" type="button">⬇️ Fertiges Video herunterladen (.webm)</button>
-              </div>
-            </div>
-
-            <!-- Fortschritt beim Rendern -->
-            <div id="export-progress-box" class="export-progress-box hidden">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <strong id="export-progress-text" style="font-size: 0.88rem; color: var(--cyan-bright);">Erstelle Hauptvideo... 0 %</strong>
-                <button id="btn-cancel-export" class="btn btn-xs btn-danger" type="button">✕ Abbrechen</button>
-              </div>
-              <div class="progress-track" style="width: 100%;"><div id="export-progress-fill" class="progress-fill"></div></div>
+              <button id="btn-export-director" class="btn btn-emerald" type="button">🎬 Als 1 Video erstellen</button>
+              <button id="btn-download-exported" class="btn btn-primary hidden" type="button">⬇️ Fertiges Video herunterladen (.webm)</button>
             </div>
           </div>
-        </details>
+
+          <!-- Fortschritt beim Rendern -->
+          <div id="export-progress-box" class="export-progress-box hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <strong id="export-progress-text" style="font-size: 0.88rem; color: var(--cyan-bright);">Erstelle Hauptvideo... 0 %</strong>
+              <button id="btn-cancel-export" class="btn btn-xs btn-danger" type="button">✕ Abbrechen</button>
+            </div>
+            <div class="progress-track" style="width: 100%;"><div id="export-progress-fill" class="progress-fill"></div></div>
+          </div>
+        </div>
       </div>
 
       <!-- Liste aller gespeicherten Clips -->
@@ -1458,7 +1513,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.10: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.11: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1474,7 +1529,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.10
+       HAUPTANWENDUNG: DelayCam v6.11
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1488,7 +1543,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.10';
+        const APP_VERSION = 'v6.11';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1612,6 +1667,7 @@
           spdDraftRate: 0.5,
           previewSpeedZones: true,
           previewTrimBounds: true,
+          activeStudioTab: null,
           extAudioUrl: null,
           extAudioPeaks: null,
           extAudioSoloPlaying: false,
@@ -2528,7 +2584,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.10 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.11 aktiv?`);
                 }
                 return;
               }
@@ -4106,11 +4162,15 @@
           if ($('cp-layout-group')) $('cp-layout-group').classList.toggle('hidden', !isDual);
           if ($('cp-fs-layout-cycle')) $('cp-fs-layout-cycle').classList.toggle('hidden', !isDual);
           if ($('cp-btn-download2')) $('cp-btn-download2').classList.toggle('hidden', !isDual);
-          if ($('sync-studio-section')) $('sync-studio-section').classList.toggle('hidden', !isDual);
           if ($('director-studio-section')) $('director-studio-section').classList.remove('hidden');
-          if ($('director-cuts-block')) $('director-cuts-block').classList.toggle('hidden', !isDual);
+          if ($('tab-btn-cuts')) $('tab-btn-cuts').classList.toggle('hidden', !isDual);
+          if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
           if ($('director-cuts-pill')) $('director-cuts-pill').classList.toggle('hidden', !isDual);
-          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Schnitt, Zuschnitt, Tempo & Audio' : '🎬 Video bearbeiten (Zuschnitt, Tempo & Audio)';
+          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio (5 Reiter – tippen zum Auf-/Zuklappen)' : '🎬 Video-Studio (3 Reiter – tippen zum Auf-/Zuklappen)';
+          if (!isDual && (state.activeStudioTab === 'cuts' || state.activeStudioTab === 'sync')) {
+            state.activeStudioTab = null;
+          }
+          setActiveStudioTab(state.activeStudioTab, false);
           if ($('btn-export-director')) $('btn-export-director').textContent = isDual ? '🎬 Als 1 Video erstellen' : '🎬 Bearbeitetes Video erstellen';
           if ($('cp-cut-bar')) $('cp-cut-bar').classList.toggle('hidden', !isDual);
 
@@ -4322,6 +4382,28 @@
           return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)} %`;
         }
 
+        function setActiveStudioTab(tabKey, toggleIfSame = true) {
+          const validTabs = ['trim', 'cuts', 'speed', 'audio', 'sync'];
+          let next = tabKey;
+          if (toggleIfSame && next && state.activeStudioTab === next) next = null;
+          if (next && !isActiveClipDual() && (next === 'cuts' || next === 'sync')) next = null;
+          state.activeStudioTab = next;
+
+          validTabs.forEach(k => {
+            const btn = $(`tab-btn-${k}`);
+            const panel = $(`tab-panel-${k}`);
+            const isOpen = (state.activeStudioTab === k);
+            if (btn) {
+              btn.classList.toggle('active', isOpen);
+              btn.setAttribute('aria-selected', isOpen ? 'true' : 'false');
+              const arrow = btn.querySelector('.studio-tab-arrow');
+              if (arrow) arrow.textContent = isOpen ? '▾' : '▸';
+            }
+            if (panel) panel.classList.toggle('hidden', !isOpen);
+          });
+          if (state.activeStudioTab === 'audio') drawAudioWaveform();
+        }
+
         function updateSyncUI() {
           if (!state.activeClip) return;
           const clip = state.activeClip;
@@ -4336,6 +4418,8 @@
           if ($('sync-summary-pill')) {
             $('sync-summary-pill').textContent = `Versatz: ${fmtMs(curMs)} · Drift: ${driftStr}`;
           }
+          if ($('tab-badge-sync')) $('tab-badge-sync').textContent = fmtMs(curMs);
+          if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('has-data', !!(clip.syncManual || Math.abs(curMs) >= 10 || Math.abs(curRate - 1.0) >= 0.0005));
           if ($('sync-info-text')) {
             $('sync-info-text').textContent =
               `Versatz Cam 2: ${fmtMs(curMs)} · Tempo Cam 2: ${curRate.toFixed(4)}x (${driftStr}, ${fmtMs(msPerMin)}/Min) · Auto: ${fmtMs(autoMs)} / ${autoRate.toFixed(4)}x`;
@@ -4440,6 +4524,8 @@
           const dur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || state.activeClip.durationSec || 10;
 
           if ($('director-cuts-pill')) $('director-cuts-pill').textContent = `${cuts.length} Schnittpunkt${cuts.length === 1 ? '' : 'e'}`;
+          if ($('tab-badge-cuts')) $('tab-badge-cuts').textContent = String(cuts.length);
+          if ($('tab-btn-cuts')) $('tab-btn-cuts').classList.toggle('has-data', cuts.length > 1 || (cuts[0] && cuts[0].cam !== 1));
 
           // Farbige Schnitt-Leiste rendern
           const bar = $('cp-cut-bar');
@@ -4507,6 +4593,11 @@
             }
           }
           if ($('btn-vtrim-reset')) $('btn-vtrim-reset').classList.toggle('hidden', !trim.isTrimmed);
+          if ($('tab-badge-trim')) {
+            $('tab-badge-trim').classList.toggle('hidden', !trim.isTrimmed);
+            $('tab-badge-trim').textContent = `${trim.trimmedDur.toFixed(1)}s`;
+          }
+          if ($('tab-btn-trim')) $('tab-btn-trim').classList.toggle('has-data', trim.isTrimmed);
           if ($('chk-preview-trim')) $('chk-preview-trim').checked = !!state.previewTrimBounds;
 
           if ($('rng-vtrim-start')) { $('rng-vtrim-start').max = trim.srcDur.toFixed(2); $('rng-vtrim-start').value = trim.start; }
@@ -4549,6 +4640,11 @@
           if ($('txt-spd-start')) $('txt-spd-start').textContent = `Start: ${formatTime(state.spdDraftStart)}`;
           if ($('txt-spd-end')) $('txt-spd-end').textContent = `Ende: ${formatTime(state.spdDraftEnd)}`;
           if ($('btn-spd-clear-all')) $('btn-spd-clear-all').classList.toggle('hidden', zones.length === 0);
+          if ($('tab-badge-speed')) {
+            $('tab-badge-speed').classList.toggle('hidden', zones.length === 0);
+            $('tab-badge-speed').textContent = String(zones.length);
+          }
+          if ($('tab-btn-speed')) $('tab-btn-speed').classList.toggle('has-data', zones.length > 0);
           document.querySelectorAll('.spd-rate-btn').forEach(b => b.classList.toggle('btn-active', parseFloat(b.dataset.spd) === state.spdDraftRate));
 
           // Farbige Tempo-Leiste unter der Zeitleiste
@@ -4633,6 +4729,9 @@
 
           if (!hasTrack) {
             if ($('audio-track-pill')) { $('audio-track-pill').textContent = 'Keine Audio-Datei'; $('audio-track-pill').className = 'pill'; }
+            if ($('tab-badge-audio')) $('tab-badge-audio').classList.toggle('hidden', origVol > 0.01);
+            if ($('tab-badge-audio') && origVol <= 0.01) $('tab-badge-audio').textContent = 'Stumm';
+            if ($('tab-btn-audio')) $('tab-btn-audio').classList.toggle('has-data', origVol <= 0.01);
             return;
           }
 
@@ -4649,6 +4748,11 @@
             $('audio-track-pill').textContent = track.enabled ? `🎵 Aktiv (${sliceDur.toFixed(1)}s)` : '🔇 Audio aus';
             $('audio-track-pill').className = track.enabled ? 'pill ok' : 'pill warn';
           }
+          if ($('tab-badge-audio')) {
+            $('tab-badge-audio').classList.remove('hidden');
+            $('tab-badge-audio').textContent = track.enabled ? 'AN' : 'AUS';
+          }
+          if ($('tab-btn-audio')) $('tab-btn-audio').classList.toggle('has-data', !!track.enabled);
           if ($('btn-audio-toggle-en')) {
             $('btn-audio-toggle-en').textContent = track.enabled ? '🔊 Audio: AN' : '🔇 Audio: AUS';
             $('btn-audio-toggle-en').classList.toggle('btn-emerald', !!track.enabled);
@@ -5738,6 +5842,11 @@
             : (state.activeClip.syncOffsetMs || 0);
           await setClipSyncParams(newOffset, 1.0, true);
           showToast('Drift auf 0.00 % (1.000x) gesetzt.', 'info', 2000);
+        });
+
+        // 5-Reiter Regie-Studio Tab-Umschalter (Tippen öffnet/schließt einzeln)
+        document.querySelectorAll('.studio-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => setActiveStudioTab(btn.dataset.tab, true));
         });
 
         // Video-Zuschnitt (Vorne & Hinten) Events
