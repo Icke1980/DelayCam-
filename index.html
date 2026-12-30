@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.4 – Dual-Kamera Analyse, Drift-Sync &amp; Regie-Schnitt</title>
+  <title>DelayCam v6.5 – Dual-Kamera, Regie-Schnitt, Tempo-Bereiche &amp; Audio</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.4)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.5)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -487,7 +487,7 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
-    /* Farbige Schnitt-Leiste unter dem Scrub-Balken */
+    /* Farbige Schnitt-, Tempo- & Audio-Leisten unter dem Scrub-Balken */
     .cut-bar {
       position: relative; width: 100%; height: 12px; border-radius: 6px;
       overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border);
@@ -495,6 +495,51 @@
     }
     .cut-seg-c1 { background: linear-gradient(90deg, #06b6d4, #22d3ee); height: 100%; }
     .cut-seg-c2 { background: linear-gradient(90deg, #a855f7, #f59e0b); height: 100%; }
+
+    .speed-bar {
+      position: relative; width: 100%; height: 10px; border-radius: 5px;
+      overflow: hidden; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+    }
+    .speed-seg {
+      position: absolute; top: 0; bottom: 0; height: 100%;
+    }
+    .speed-seg.slow { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .speed-seg.fast { background: linear-gradient(90deg, #10b981, #34d399); }
+
+    .audio-timeline-bar {
+      position: relative; width: 100%; height: 10px; border-radius: 5px;
+      overflow: hidden; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+    }
+    .audio-timeline-seg {
+      position: absolute; top: 0; bottom: 0; height: 100%;
+      background: linear-gradient(90deg, #ec4899, #a855f7);
+      border-radius: 4px;
+    }
+
+    .studio-subcard {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .studio-subcard-title {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; font-size: 0.88rem; font-weight: 800;
+    }
+    .audio-wave-wrap {
+      position: relative; width: 100%; height: 68px; border-radius: var(--radius-sm);
+      background: #080d1a; border: 1px solid var(--border-strong); overflow: hidden;
+      cursor: pointer;
+    }
+    .audio-wave-wrap canvas { width: 100%; height: 100%; display: block; }
+    .inline-range-row {
+      display: grid; grid-template-columns: minmax(110px, 140px) 1fr auto;
+      align-items: center; gap: 8px; font-size: 0.82rem;
+    }
+    @media (max-width: 580px) {
+      .inline-range-row { grid-template-columns: 1fr; gap: 5px; }
+    }
+    .hud-tag.speed-slow { border-color: var(--amber); background: rgba(245, 158, 11, 0.24); color: #fde68a; }
+    .hud-tag.speed-fast { border-color: var(--emerald); background: rgba(16, 185, 129, 0.24); color: #bbf7d0; }
 
     /* Aufklappbare Bereiche: Sync-Abgleich & Regie-Schnitt */
     details.studio-section {
@@ -545,13 +590,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.4 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.5 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.4</span>
+      <span class="version-badge">v6.5</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -570,7 +615,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.4</span>
+        <span class="version-badge">v6.5</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -613,16 +658,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.4: Vollständiger &amp; stabiler Regie-Schnitt-Export, Live-Abstand auf beiden Kameras &amp; Tablet-Mikrofonsteuerung für Kam 1 &amp; Kam 2.
+          Neu in v6.5: Audio-Datei im Regie-Schnitt (einfügen, schneiden, verschieben &amp; mischen) + Tempo-Bereiche für Zeitlupe (0.25x) &amp; Zeitraffer (bis 4x)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.4</strong></span>
-      <span class="version-badge">v6.4</span>
-      <span>· Variante 3 Sender-Puffer · Clip-Vollbild · Drift-Kompensation (A/B) · Regie-Schnitt Export</span>
+      <span><strong>DelayCam v6.5</strong></span>
+      <span class="version-badge">v6.5</span>
+      <span>· Variante 3 Sender-Puffer · Live-Mikrofonsteuerung · Tempo-Bereiche (Zeitlupe/Zeitraffer) · Audio-Spur &amp; Regie-Export</span>
     </div>
   </main>
 
@@ -926,7 +971,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.4</span>
+          <span class="version-badge">v6.5</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1002,10 +1047,12 @@
           </div>
         </div>
 
-        <!-- Zeitleiste + Farbige Schnitt-Leiste -->
+        <!-- Zeitleiste + Farbige Schnitt-, Tempo- & Audio-Leisten -->
         <div class="timeline-box">
           <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
-          <div id="cp-cut-bar" class="cut-bar hidden" title="Schnitt-Übersicht (Cyan = Cam 1, Lila/Amber = Cam 2)"></div>
+          <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila/Amber = Cam 2)"></div>
+          <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
+          <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
         </div>
 
         <!-- Haupt-Steuerung im Clip-Player -->
@@ -1126,28 +1173,181 @@
         </details>
 
         <!-- =========================================================
-             NEU C: REGIE-SCHNITT (1 HAUPTVIDEO AUS CAM 1 & CAM 2)
+             NEU C (v6.5): REGIE-SCHNITT, TEMPO-BEREICHE & AUDIO-SPUR
              ========================================================= -->
         <details id="director-studio-section" class="studio-section hidden" open>
           <summary>
-            <span>🎬 Regie-Schnitt (1 Video aus Cam 1 &amp; Cam 2)</span>
-            <span id="director-cuts-pill" class="pill purple">1 Schnittpunkt</span>
+            <span id="director-studio-title">🎬 Regie-Schnitt, Tempo &amp; Audio</span>
+            <div class="control-group">
+              <span id="director-cuts-pill" class="pill purple">1 Schnittpunkt</span>
+              <span id="director-outdur-pill" class="pill ok">Export: 0.0s</span>
+            </div>
           </summary>
           <div class="studio-body">
-            <!-- Perspektivwechsel-Buttons -->
-            <div class="control-row">
-              <button id="btn-cut-cam1" class="btn btn-primary" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 1</button>
-              <button id="btn-cut-cam2" class="btn btn-purple" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 2</button>
+            <!-- 1. Perspektivwechsel (nur bei Dual-Clips) -->
+            <div id="director-cuts-block" class="studio-subcard">
+              <div class="studio-subcard-title">
+                <span>📹 Perspektivwechsel (Cam 1 ↔ Cam 2)</span>
+              </div>
+              <div class="control-row">
+                <button id="btn-cut-cam1" class="btn btn-primary" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 1</button>
+                <button id="btn-cut-cam2" class="btn btn-purple" type="button" style="flex: 1; min-width: 150px;">📹 Ab hier: Cam 2</button>
+              </div>
+              <div id="director-cut-list" class="cut-list"></div>
             </div>
 
-            <!-- Schnittpunkt-Liste -->
-            <div id="director-cut-list" class="cut-list"></div>
+            <!-- 2. Tempo-Bereiche (Zeitlupe & Zeitraffer) -->
+            <div class="studio-subcard">
+              <div class="studio-subcard-title">
+                <span>⏱ Tempo-Bereiche (Zeitlupe &amp; Zeitraffer)</span>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; cursor: pointer;">
+                  <input id="chk-preview-speedzones" type="checkbox" checked style="width: 16px; height: 16px;" />
+                  In Vorschau aktiv
+                </label>
+              </div>
+
+              <div class="control-row">
+                <button id="btn-spd-set-start" class="btn btn-sm btn-primary" type="button">📍 Start merken</button>
+                <span id="txt-spd-start" class="pill">Start: 00:00.0</span>
+                <button id="btn-spd-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende merken</button>
+                <span id="txt-spd-end" class="pill">Ende: 00:03.0</span>
+              </div>
+
+              <div class="control-row">
+                <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Tempo:</span>
+                <button class="btn btn-xs spd-rate-btn" data-spd="0.25" type="button">🐢 0.25x</button>
+                <button class="btn btn-xs spd-rate-btn btn-active" data-spd="0.5" type="button">🐢 0.5x</button>
+                <button class="btn btn-xs spd-rate-btn" data-spd="0.75" type="button">🐢 0.75x</button>
+                <button class="btn btn-xs spd-rate-btn" data-spd="1.5" type="button">⚡ 1.5x</button>
+                <button class="btn btn-xs spd-rate-btn" data-spd="2" type="button">⚡ 2x</button>
+                <button class="btn btn-xs spd-rate-btn" data-spd="3" type="button">⚡ 3x</button>
+                <button class="btn btn-xs spd-rate-btn" data-spd="4" type="button">⚡ 4x</button>
+              </div>
+
+              <div class="control-row">
+                <button id="btn-spd-add" class="btn btn-sm btn-emerald" type="button">➕ Tempo-Bereich hinzufügen</button>
+                <button id="btn-spd-add-3s" class="btn btn-sm" type="button">⚡ Schnell: Ab hier +3s</button>
+                <button id="btn-spd-clear-all" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle löschen</button>
+              </div>
+
+              <div id="director-speed-list" class="cut-list"></div>
+            </div>
+
+            <!-- 3. Audio-Spur / Musik (Einfügen, Schneiden, Verschieben & Mischen) -->
+            <div class="studio-subcard">
+              <div class="studio-subcard-title">
+                <span>🎵 Audio-Spur / Musik (Einfügen, Schneiden &amp; Verschieben)</span>
+                <span id="audio-track-pill" class="pill">Keine Audio-Datei</span>
+              </div>
+
+              <!-- Original-Ton Lautstärke (immer nutzbar) -->
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">📹 Original-Ton: <strong id="txt-orig-vol" style="color: var(--text-main);">100 %</strong></span>
+                <input id="rng-orig-vol" type="range" min="0" max="1" step="0.05" value="1" />
+                <button id="btn-orig-vol-toggle" class="btn btn-xs" type="button">🔇 Stumm</button>
+              </div>
+
+              <!-- Datei wählen / entfernen -->
+              <div class="control-row">
+                <input id="input-audio-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm,.aac,.flac" class="hidden" />
+                <button id="btn-audio-upload" class="btn btn-sm btn-purple" type="button">📂 Audio-Datei einfügen</button>
+                <button id="btn-audio-toggle-en" class="btn btn-sm btn-emerald hidden" type="button">🔊 Audio: AN</button>
+                <button id="btn-audio-preview" class="btn btn-sm hidden" type="button">▶ Ausschnitt vorhören</button>
+                <button id="btn-audio-remove" class="btn btn-xs btn-danger hidden" type="button">🗑️ Entfernen</button>
+              </div>
+
+              <!-- Audio-Editor (sichtbar sobald Audio geladen ist) -->
+              <div id="audio-editor-box" class="hidden" style="display: flex; flex-direction: column; gap: 9px;">
+                <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+                  <span id="txt-audio-filename" style="color: #f3e8ff; font-weight: 700;">—</span>
+                  <span id="txt-audio-summary">Ausschnitt: 0.0s · Im Video: 00:00.0 – 00:00.0</span>
+                </div>
+
+                <!-- Wellenform-Vorschau (Tippen zum Vorhören ab Stelle) -->
+                <div id="audio-wave-wrap" class="audio-wave-wrap" title="Tippen zum Vorhören ab dieser Stelle">
+                  <canvas id="audio-wave-canvas" width="720" height="68"></canvas>
+                </div>
+
+                <!-- Schneiden: Start & Ende innerhalb der Audio-Datei -->
+                <div class="inline-range-row">
+                  <span style="font-weight: 700; color: var(--cyan-bright);">✂️ Audio-Start: <strong id="txt-aud-trim-start">00:00.0</strong></span>
+                  <input id="rng-aud-trim-start" type="range" min="0" max="10" step="0.05" value="0" />
+                  <div class="control-group">
+                    <button id="btn-aud-ts-m1" class="btn btn-xs" type="button">-1s</button>
+                    <button id="btn-aud-ts-m01" class="btn btn-xs" type="button">-0.1s</button>
+                    <button id="btn-aud-ts-p01" class="btn btn-xs" type="button">+0.1s</button>
+                    <button id="btn-aud-ts-p1" class="btn btn-xs" type="button">+1s</button>
+                    <button id="btn-aud-ts-here" class="btn btn-xs btn-primary" type="button" title="Aktuelle Vorhör-Position als Start">📍</button>
+                  </div>
+                </div>
+
+                <div class="inline-range-row">
+                  <span style="font-weight: 700; color: #fde68a;">✂️ Audio-Ende: <strong id="txt-aud-trim-end">00:10.0</strong></span>
+                  <input id="rng-aud-trim-end" type="range" min="0" max="10" step="0.05" value="10" />
+                  <div class="control-group">
+                    <button id="btn-aud-te-m1" class="btn btn-xs" type="button">-1s</button>
+                    <button id="btn-aud-te-m01" class="btn btn-xs" type="button">-0.1s</button>
+                    <button id="btn-aud-te-p01" class="btn btn-xs" type="button">+0.1s</button>
+                    <button id="btn-aud-te-p1" class="btn btn-xs" type="button">+1s</button>
+                    <button id="btn-aud-te-here" class="btn btn-xs btn-warn" type="button" title="Aktuelle Vorhör-Position als Ende">🏁</button>
+                  </div>
+                </div>
+
+                <!-- Verschieben: Startzeitpunkt auf der Video-Zeitleiste (Export-Zeit) -->
+                <div class="inline-range-row">
+                  <span style="font-weight: 700; color: #f0abfc;">↔️ Start im Video: <strong id="txt-aud-vid-start">00:00.0</strong></span>
+                  <input id="rng-aud-vid-start" type="range" min="0" max="30" step="0.05" value="0" />
+                  <div class="control-group">
+                    <button id="btn-aud-vs-m1" class="btn btn-xs" type="button">-1s</button>
+                    <button id="btn-aud-vs-m02" class="btn btn-xs" type="button">-0.2s</button>
+                    <button id="btn-aud-vs-p02" class="btn btn-xs" type="button">+0.2s</button>
+                    <button id="btn-aud-vs-p1" class="btn btn-xs" type="button">+1s</button>
+                    <button id="btn-aud-vs-playhead" class="btn btn-xs btn-purple" type="button" title="Auf aktuelle Video-Position setzen">📍 Video</button>
+                  </div>
+                </div>
+
+                <!-- Anpassen: Audio-Lautstärke, Fade-In, Fade-Out, Loop -->
+                <div class="inline-range-row">
+                  <span style="font-weight: 700; color: #6ee7b7;">🎵 Audio-Pegel: <strong id="txt-aud-vol">85 %</strong></span>
+                  <input id="rng-aud-vol" type="range" min="0" max="1" step="0.05" value="0.85" />
+                  <label style="display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;">
+                    <input id="chk-aud-loop" type="checkbox" style="width: 16px; height: 16px;" />
+                    🔁 Loop
+                  </label>
+                </div>
+
+                <div class="control-row">
+                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                    Fade-In:
+                    <select id="sel-aud-fadein" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
+                      <option value="0">Aus</option>
+                      <option value="0.3" selected>0.3s</option>
+                      <option value="0.5">0.5s</option>
+                      <option value="1">1.0s</option>
+                      <option value="2">2.0s</option>
+                      <option value="3">3.0s</option>
+                    </select>
+                  </label>
+                  <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                    Fade-Out:
+                    <select id="sel-aud-fadeout" class="select-input" style="width: auto; min-height: 32px; padding: 2px 8px; font-size: 0.8rem;">
+                      <option value="0">Aus</option>
+                      <option value="0.5" selected>0.5s</option>
+                      <option value="1">1.0s</option>
+                      <option value="2">2.0s</option>
+                      <option value="3">3.0s</option>
+                    </select>
+                  </label>
+                  <button id="btn-aud-fit-video" class="btn btn-xs" type="button" title="Audio-Ende automatisch an Video-Länge anpassen">📏 An Video-Länge anpassen</button>
+                </div>
+              </div>
+            </div>
 
             <!-- Export-Optionen & Start -->
             <div class="control-row" style="justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--border);">
               <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 0.84rem; color: var(--text-muted); cursor: pointer;">
                 <input id="chk-export-label" type="checkbox" style="width: 18px; height: 18px;" />
-                Kamera-Einblendung im Video anzeigen
+                Kamera-/Tempo-Einblendung im Video anzeigen
               </label>
               <div class="control-group">
                 <button id="btn-export-director" class="btn btn-emerald" type="button">🎬 Als 1 Video erstellen</button>
@@ -1172,7 +1372,8 @@
     </div>
   </div>
 
-  <!-- Export-Video-Elemente werden pro Regie-Export dynamisch erzeugt & danach sofort freigegeben -->
+  <!-- Audio-Element für Vorschau & Schneiden der externen Regie-Audio-Spur -->
+  <audio id="clipExtAudio" preload="auto"></audio>
 
   <script>
     /* =========================================================
@@ -1184,7 +1385,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.4: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.5: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1200,7 +1401,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.4
+       HAUPTANWENDUNG: DelayCam v6.5
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1214,7 +1415,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.4';
+        const APP_VERSION = 'v6.5';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 4 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1331,6 +1532,14 @@
           syncAnchorBT1: null,
           syncAnchorBT2: null,
           cpSyncRafId: null,
+          spdDraftStart: 0,
+          spdDraftEnd: 3,
+          spdDraftRate: 0.5,
+          previewSpeedZones: true,
+          extAudioUrl: null,
+          extAudioPeaks: null,
+          extAudioSoloPlaying: false,
+          extAudioSoloRafId: null,
           isExporting: false,
           exportAbort: false,
           lastExportedBlobUrl: null,
@@ -2110,7 +2319,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.4 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.5 aktiv?`);
                 }
                 return;
               }
@@ -2724,6 +2933,9 @@
               syncAnchorA: null,
               syncAnchorB: null,
               cuts: [{ time: 0, cam: 1 }],
+              speedZones: [],
+              audioTrack: null,
+              origAudioVolume: 1.0,
               sizeBytes: res1.bytes + res2.bytes
             };
 
@@ -3082,20 +3294,263 @@
 
         // 60fps-Sync-Schleife während der Clip-Wiedergabe:
         // Hält Cam 2 per Tempo-Anpassung (syncRate + sanfter Micro-PLL) synchron & schaltet Regie-Vorschau bildgenau um
+        /* =========================================================
+           NEU (v6.5): TEMPO-BEREICHE (ZEITLUPE/ZEITRAFFER) & AUDIO-SPUR
+           ========================================================= */
+        function normalizeSpeedZones(zones, clipDur = 3600) {
+          if (!Array.isArray(zones)) return [];
+          return zones
+            .map(z => ({
+              start: Number(clamp(Number(z.start) || 0, 0, Math.max(0.2, clipDur)).toFixed(2)),
+              end: Number(clamp(Number(z.end) || 0, 0, Math.max(0.2, clipDur)).toFixed(2)),
+              rate: Number(clamp(Number(z.rate) || 1, 0.25, 4.0).toFixed(2))
+            }))
+            .filter(z => z.end - z.start >= 0.15 && Math.abs(z.rate - 1.0) >= 0.05)
+            .sort((a, b) => a.start - b.start);
+        }
+
+        function insertSpeedZoneNonOverlapping(existingZones, newZone, clipDur) {
+          const s = Math.min(newZone.start, newZone.end);
+          const e = Math.max(newZone.start, newZone.end);
+          const cleaned = [];
+          for (const z of normalizeSpeedZones(existingZones, clipDur)) {
+            if (z.end <= s || z.start >= e) {
+              cleaned.push(z);
+            } else {
+              if (z.start < s - 0.15) cleaned.push({ start: z.start, end: s, rate: z.rate });
+              if (z.end > e + 0.15) cleaned.push({ start: e, end: z.end, rate: z.rate });
+            }
+          }
+          if (e - s >= 0.15 && Math.abs(newZone.rate - 1.0) >= 0.05) {
+            cleaned.push({ start: s, end: e, rate: newZone.rate });
+          }
+          return normalizeSpeedZones(cleaned, clipDur);
+        }
+
+        function getSpeedRateAtTime(srcSec, zones) {
+          if (!Array.isArray(zones) || zones.length === 0) return 1.0;
+          for (const z of zones) {
+            if (srcSec >= z.start - 0.01 && srcSec < z.end - 0.01) return z.rate;
+          }
+          return 1.0;
+        }
+
+        // Wandelt Quell-Videozeit (Sek.) exakt in Export-Zeit (Sek.) um
+        function sourceTimeToOutputTime(srcSec, zones, baseOffset = 0) {
+          if (srcSec <= baseOffset) return 0;
+          const sorted = normalizeSpeedZones(zones, 99999);
+          let out = 0;
+          let cursor = baseOffset;
+          for (const z of sorted) {
+            if (z.end <= cursor) continue;
+            if (z.start >= srcSec) break;
+            if (z.start > cursor) {
+              out += (z.start - cursor);
+              cursor = z.start;
+            }
+            const segEnd = Math.min(z.end, srcSec);
+            if (segEnd > cursor) {
+              out += (segEnd - cursor) / z.rate;
+              cursor = segEnd;
+            }
+          }
+          if (srcSec > cursor) out += (srcSec - cursor);
+          return out;
+        }
+
+        function getOutputDuration(clip = state.activeClip) {
+          const srcDur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || (clip && clip.durationSec) || 10;
+          const zones = (clip && clip.speedZones) || [];
+          return Math.max(0.1, sourceTimeToOutputTime(srcDur, zones, 0));
+        }
+
+        function stopSoloAudioPreview() {
+          if (state.extAudioSoloRafId !== null) {
+            cancelAnimationFrame(state.extAudioSoloRafId);
+            state.extAudioSoloRafId = null;
+          }
+          if (state.extAudioSoloPlaying) {
+            state.extAudioSoloPlaying = false;
+            const aud = $('clipExtAudio');
+            if (aud) aud.pause();
+            if ($('btn-audio-preview')) $('btn-audio-preview').textContent = '▶ Ausschnitt vorhören';
+            drawAudioWaveform();
+          }
+        }
+
+        function cleanupExternalAudioUrl() {
+          stopSoloAudioPreview();
+          const aud = $('clipExtAudio');
+          if (aud) { aud.pause(); aud.removeAttribute('src'); aud.load(); }
+          if (state.extAudioUrl) { URL.revokeObjectURL(state.extAudioUrl); state.extAudioUrl = null; }
+          state.extAudioPeaks = null;
+        }
+
+        async function computeAudioPeaks(arrayBuffer, numBars = 140) {
+          let ctx = null;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return { peaks: null, duration: 0 };
+            ctx = new AudioCtx();
+            const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+            const ch = decoded.getChannelData(0);
+            const block = Math.max(1, Math.floor(ch.length / numBars));
+            const peaks = [];
+            let maxPeak = 0.01;
+            for (let i = 0; i < numBars; i++) {
+              let peak = 0;
+              const start = i * block;
+              const end = Math.min(ch.length, start + block);
+              const step = Math.max(1, Math.floor((end - start) / 40));
+              for (let j = start; j < end; j += step) {
+                const v = Math.abs(ch[j]);
+                if (v > peak) peak = v;
+              }
+              peaks.push(peak);
+              if (peak > maxPeak) maxPeak = peak;
+            }
+            return { peaks: peaks.map(p => p / maxPeak), duration: decoded.duration };
+          } catch (_) {
+            return { peaks: null, duration: 0 };
+          } finally {
+            if (ctx) { try { ctx.close(); } catch (_) {} }
+          }
+        }
+
+        function drawAudioWaveform(playheadAudioSec = null) {
+          const canvas = $('audio-wave-canvas');
+          const track = state.activeClip && state.activeClip.audioTrack;
+          if (!canvas || !track) return;
+          const ctx = canvas.getContext('2d');
+          const w = canvas.width, h = canvas.height;
+          ctx.clearRect(0, 0, w, h);
+          ctx.fillStyle = '#080d1a';
+          ctx.fillRect(0, 0, w, h);
+
+          const dur = Math.max(0.1, track.durationSec || 1);
+          const xStart = clamp((track.trimStartSec / dur) * w, 0, w);
+          const xEnd = clamp((track.trimEndSec / dur) * w, xStart, w);
+
+          // Aktiver Ausschnitt hervorheben
+          ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+          ctx.fillRect(xStart, 0, Math.max(2, xEnd - xStart), h);
+
+          // Wellenform zeichnen
+          const peaks = state.extAudioPeaks;
+          if (Array.isArray(peaks) && peaks.length > 0) {
+            const barW = w / peaks.length;
+            for (let i = 0; i < peaks.length; i++) {
+              const bx = i * barW;
+              const inRange = (bx + barW >= xStart && bx <= xEnd);
+              const bh = Math.max(3, peaks[i] * (h - 14));
+              ctx.fillStyle = inRange ? '#22d3ee' : 'rgba(148, 163, 184, 0.28)';
+              ctx.fillRect(bx + 0.5, (h - bh) / 2, Math.max(1.5, barW - 1.5), bh);
+            }
+          } else {
+            ctx.strokeStyle = '#22d3ee';
+            ctx.beginPath(); ctx.moveTo(xStart, h / 2); ctx.lineTo(xEnd, h / 2); ctx.stroke();
+          }
+
+          // Schnitt-Grenzen (Start = Cyan, Ende = Gelb)
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillRect(Math.max(0, xStart - 1), 0, 2.5, h);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(Math.min(w - 2.5, xEnd - 1), 0, 2.5, h);
+
+          // Aktuelle Playhead-Linie
+          if (typeof playheadAudioSec === 'number' && Number.isFinite(playheadAudioSec)) {
+            const px = clamp((playheadAudioSec / dur) * w, 0, w);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(px - 1, 0, 2, h);
+          }
+        }
+
+        function syncExternalAudioPreview(curSrcSec, isPlaying) {
+          const aud = $('clipExtAudio');
+          const v1 = $('clipVideo1');
+          const clip = state.activeClip;
+          const track = clip && clip.audioTrack;
+          if (!aud || !track || !track.enabled || !state.extAudioUrl || state.extAudioSoloPlaying) {
+            if (aud && !state.extAudioSoloPlaying && !aud.paused) aud.pause();
+            return;
+          }
+
+          const zones = state.previewSpeedZones ? (clip.speedZones || []) : [];
+          const outTime = sourceTimeToOutputTime(curSrcSec, zones, 0);
+          const vidStart = Math.max(0, track.videoStartSec || 0);
+          const trimStart = Math.max(0, track.trimStartSec || 0);
+          const sliceDur = Math.max(0.1, (track.trimEndSec || track.durationSec) - trimStart);
+          const elapsed = outTime - vidStart;
+          const outDur = getOutputDuration(clip);
+          const totalPlaySpan = track.loop ? Math.max(0, outDur - vidStart) : Math.min(sliceDur, Math.max(0, outDur - vidStart));
+
+          if (!isPlaying || elapsed < 0 || elapsed >= totalPlaySpan) {
+            if (!aud.paused) aud.pause();
+            return;
+          }
+
+          const targetAudSec = track.loop ? (trimStart + (elapsed % sliceDur)) : (trimStart + elapsed);
+
+          // Fade-In / Fade-Out Hüllkurve in der Vorschau
+          let fadeGain = 1.0;
+          const fIn = Math.max(0, track.fadeInSec || 0);
+          const fOut = Math.max(0, track.fadeOutSec || 0);
+          if (fIn > 0 && elapsed < fIn) fadeGain = Math.min(fadeGain, elapsed / fIn);
+          if (fOut > 0 && (totalPlaySpan - elapsed) < fOut) fadeGain = Math.min(fadeGain, Math.max(0, (totalPlaySpan - elapsed) / fOut));
+
+          aud.muted = !!(v1 && v1.muted);
+          aud.volume = clamp((track.volume ?? 0.85) * fadeGain, 0, 1);
+          aud.playbackRate = clamp(state.cpSpeedRate, 0.25, 4.0);
+
+          if (aud.paused) {
+            try { aud.currentTime = clamp(targetAudSec, 0, Math.max(0, (track.durationSec || targetAudSec) - 0.05)); } catch (_) {}
+            aud.play().catch(() => {});
+          } else if (Math.abs(aud.currentTime - targetAudSec) > 0.22) {
+            try { aud.currentTime = clamp(targetAudSec, 0, Math.max(0, (track.durationSec || targetAudSec) - 0.05)); } catch (_) {}
+          }
+          drawAudioWaveform(targetAudSec);
+        }
+
         function startClipSyncRaf() {
           stopClipSyncRaf();
           const tick = () => {
             const v1 = $('clipVideo1'), v2 = $('clipVideo2');
             if (!v1 || v1.paused || v1.ended || !state.cpPlayer1) {
+              syncExternalAudioPreview(0, false);
               state.cpSyncRafId = null;
               return;
             }
             const cur = state.cpPlayer1.getCurrentTime();
             applyDirectorOpacityAtTime(cur);
 
+            // Tempo-Bereiche in der Vorschau live anwenden
+            const zoneRate = (state.previewSpeedZones && state.activeClip)
+              ? getSpeedRateAtTime(cur, state.activeClip.speedZones)
+              : 1.0;
+            const effRate1 = Number(clamp(state.cpSpeedRate * zoneRate, 0.1, 4.0).toFixed(3));
+            if (Math.abs(v1.playbackRate - effRate1) > 0.005) v1.playbackRate = effRate1;
+
+            // HUD-Tempo-Badge dynamisch einfärben
+            const spdHud = $('cp-hud-speed');
+            if (spdHud) {
+              spdHud.classList.remove('speed-slow', 'speed-fast');
+              if (zoneRate < 0.99) {
+                spdHud.classList.add('speed-slow');
+                spdHud.textContent = `🐢 ${effRate1}x`;
+              } else if (zoneRate > 1.01) {
+                spdHud.classList.add('speed-fast');
+                spdHud.textContent = `⚡ ${effRate1}x`;
+              } else {
+                spdHud.textContent = `${state.cpSpeedRate}x`;
+              }
+            }
+
+            // Externe Audio-Spur synchron mitführen
+            syncExternalAudioPreview(cur, true);
+
             if (isActiveClipDual() && state.cpPlayer2 && v2) {
               const syncRate = getActiveClipSyncRate();
-              const baseRate2 = state.cpSpeedRate * syncRate;
+              const baseRate2 = effRate1 * syncRate;
               const targetT2 = mapCam1ToCam2Time(cur);
               const dur2 = state.cpPlayer2.getDuration();
 
@@ -3129,6 +3584,7 @@
         }
 
         function getActiveCamAtTime(t) {
+          if (!isActiveClipDual()) return 1;
           const cuts = (state.activeClip && Array.isArray(state.activeClip.cuts) && state.activeClip.cuts.length > 0)
             ? state.activeClip.cuts
             : [{ time: 0, cam: 1 }];
@@ -3142,12 +3598,15 @@
 
         async function loadClipIntoPlayer(clip) {
           stopClipSyncRaf();
+          cleanupExternalAudioUrl();
           if (!state.cpPlayer1) state.cpPlayer1 = new SegmentPlaybackEngine($('clipVideo1'));
           if (!state.cpPlayer2) state.cpPlayer2 = new SegmentPlaybackEngine($('clipVideo2'));
           state.cpPlayer1.cleanup();
           state.cpPlayer2.cleanup();
 
           if (!Array.isArray(clip.cuts) || clip.cuts.length === 0) clip.cuts = [{ time: 0, cam: 1 }];
+          if (!Array.isArray(clip.speedZones)) clip.speedZones = [];
+          if (typeof clip.origAudioVolume !== 'number') clip.origAudioVolume = 1.0;
           if (typeof clip.syncOffsetMs !== 'number') clip.syncOffsetMs = clip.autoSyncOffsetMs || 0;
           if (typeof clip.autoSyncRate !== 'number') clip.autoSyncRate = 1.0;
 
@@ -3158,6 +3617,8 @@
           state.syncAnchorBT1 = clip.syncAnchorB ? clip.syncAnchorB.t1 : null;
           state.syncAnchorBT2 = clip.syncAnchorB ? clip.syncAnchorB.t2 : null;
           state.cpSpeedRate = 1.0;
+          state.spdDraftStart = 0;
+          state.spdDraftEnd = Math.min(3, clip.durationSec || 3);
 
           if ($('cp-btn-delete')) $('cp-btn-delete').textContent = '🗑️ Löschen';
           if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
@@ -3177,7 +3638,11 @@
           if ($('cp-fs-layout-cycle')) $('cp-fs-layout-cycle').classList.toggle('hidden', !isDual);
           if ($('cp-btn-download2')) $('cp-btn-download2').classList.toggle('hidden', !isDual);
           if ($('sync-studio-section')) $('sync-studio-section').classList.toggle('hidden', !isDual);
-          if ($('director-studio-section')) $('director-studio-section').classList.toggle('hidden', !isDual);
+          if ($('director-studio-section')) $('director-studio-section').classList.remove('hidden');
+          if ($('director-cuts-block')) $('director-cuts-block').classList.toggle('hidden', !isDual);
+          if ($('director-cuts-pill')) $('director-cuts-pill').classList.toggle('hidden', !isDual);
+          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Schnitt, Tempo & Audio' : '🎬 Regie-Studio (Tempo & Audio)';
+          if ($('btn-export-director')) $('btn-export-director').textContent = isDual ? '🎬 Als 1 Video erstellen' : '🎬 Bearbeitetes Video erstellen';
           if ($('cp-cut-bar')) $('cp-cut-bar').classList.toggle('hidden', !isDual);
 
           state.cpLayout = isDual ? state.preferredSplitOrient : 'single';
@@ -3186,6 +3651,7 @@
           [$('clipVideo1'), $('clipVideo2')].forEach((v, i) => {
             if (!v) return;
             v.playbackRate = 1.0; v.preservesPitch = true; v.muted = (i === 1);
+            if (i === 0) v.volume = clamp(clip.origAudioVolume, 0, 1);
           });
           if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton';
           updateClipSpeedButtons(1);
@@ -3193,12 +3659,10 @@
           if ($('clip-player-panel')) $('clip-player-panel').classList.remove('hidden');
           renderClipsList();
           updateSyncUI();
-          renderDirectorCutsUI();
 
           await state.cpPlayer1.loadSegments(segs1, clip.mimeType);
           if (isDual) {
             await state.cpPlayer2.loadSegments(segs2, clip.cam2MimeType || clip.mimeType);
-            // Auto-Drift aus echten Mediendauern & Zeitstempeln berechnen
             const auto = computeAutoDriftFromClip(clip, state.cpPlayer1.getDuration(), state.cpPlayer2.getDuration());
             clip.autoSyncRate = auto.rate;
             if (typeof clip.autoSyncOffsetMs !== 'number' || clip.autoSyncOffsetMs === 0) {
@@ -3213,8 +3677,32 @@
             updateSyncUI();
           }
 
+          // Gespeicherte externe Audio-Spur laden (falls vorhanden)
+          if (clip.audioTrack && clip.audioTrack.buffer) {
+            await hydrateExternalAudioTrack(clip.audioTrack);
+          }
+
+          renderDirectorCutsUI();
+          renderSpeedZonesUI();
+          renderAudioTrackUI();
+
           seekBothClipPlayers(0);
           attemptClipPlaySync();
+        }
+
+        async function hydrateExternalAudioTrack(track) {
+          cleanupExternalAudioUrl();
+          if (!track || !track.buffer) return;
+          const blob = new Blob([track.buffer], { type: track.mimeType || 'audio/mpeg' });
+          state.extAudioUrl = URL.createObjectURL(blob);
+          const aud = $('clipExtAudio');
+          if (aud) { aud.src = state.extAudioUrl; aud.load(); }
+          const info = await computeAudioPeaks(track.buffer);
+          state.extAudioPeaks = info.peaks;
+          if ((!track.durationSec || track.durationSec <= 0) && info.duration > 0) {
+            track.durationSec = Number(info.duration.toFixed(2));
+            if (!track.trimEndSec || track.trimEndSec > track.durationSec) track.trimEndSec = track.durationSec;
+          }
         }
 
         function updateClipPlayerLayoutUI() {
@@ -3271,14 +3759,21 @@
             state.cpPlayer2.seekTo(t2Sec);
           }
           applyDirectorOpacityAtTime(clampedT1);
+          const v1 = $('clipVideo1');
+          syncExternalAudioPreview(clampedT1, !!(v1 && !v1.paused && !v1.ended));
         }
 
         function attemptClipPlaySync() {
+          stopSoloAudioPreview();
           const v1 = $('clipVideo1'), v2 = $('clipVideo2');
           const isDual = isActiveClipDual();
           if (!v1) return;
-          v1.playbackRate = state.cpSpeedRate;
-          if (v2) v2.playbackRate = clamp(state.cpSpeedRate * getActiveClipSyncRate(), 0.1, 4.0);
+          const cur = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
+          const zoneRate = (state.previewSpeedZones && state.activeClip)
+            ? getSpeedRateAtTime(cur, state.activeClip.speedZones) : 1.0;
+          v1.playbackRate = clamp(state.cpSpeedRate * zoneRate, 0.1, 4.0);
+          v1.volume = clamp((state.activeClip && typeof state.activeClip.origAudioVolume === 'number') ? state.activeClip.origAudioVolume : 1.0, 0, 1);
+          if (v2) v2.playbackRate = clamp(state.cpSpeedRate * zoneRate * getActiveClipSyncRate(), 0.1, 4.0);
           const p = v1.play();
           if (p && typeof p.then === 'function') {
             p.then(() => {
@@ -3326,6 +3821,7 @@
             stopClipSyncRaf();
             v1.pause();
             if (v2) v2.pause();
+            syncExternalAudioPreview(0, false);
           }
         }
 
@@ -3502,20 +3998,218 @@
           });
         }
 
+        function updateDirectorOutputDurationBadge() {
+          if (!state.activeClip) return;
+          const srcDur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || state.activeClip.durationSec || 0;
+          const outDur = getOutputDuration(state.activeClip);
+          if ($('director-outdur-pill')) {
+            $('director-outdur-pill').textContent = Math.abs(outDur - srcDur) >= 0.15
+              ? `Export: ${outDur.toFixed(1)}s (Orig. ${srcDur.toFixed(1)}s)`
+              : `Export: ${outDur.toFixed(1)}s`;
+          }
+        }
+
+        function renderSpeedZonesUI() {
+          if (!state.activeClip) return;
+          const dur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || state.activeClip.durationSec || 10;
+          const zones = normalizeSpeedZones(state.activeClip.speedZones || [], dur);
+          state.activeClip.speedZones = zones;
+
+          if ($('txt-spd-start')) $('txt-spd-start').textContent = `Start: ${formatTime(state.spdDraftStart)}`;
+          if ($('txt-spd-end')) $('txt-spd-end').textContent = `Ende: ${formatTime(state.spdDraftEnd)}`;
+          if ($('btn-spd-clear-all')) $('btn-spd-clear-all').classList.toggle('hidden', zones.length === 0);
+          document.querySelectorAll('.spd-rate-btn').forEach(b => b.classList.toggle('btn-active', parseFloat(b.dataset.spd) === state.spdDraftRate));
+
+          // Farbige Tempo-Leiste unter der Zeitleiste
+          const bar = $('cp-speed-bar');
+          if (bar) {
+            bar.classList.toggle('hidden', zones.length === 0);
+            bar.innerHTML = '';
+            for (const z of zones) {
+              const leftPct = clamp((z.start / Math.max(0.1, dur)) * 100, 0, 100);
+              const widthPct = clamp(((z.end - z.start) / Math.max(0.1, dur)) * 100, 0, 100 - leftPct);
+              const seg = document.createElement('div');
+              seg.className = 'speed-seg ' + (z.rate < 1 ? 'slow' : 'fast');
+              seg.style.left = `${leftPct}%`;
+              seg.style.width = `${widthPct}%`;
+              seg.title = `${formatTime(z.start)} – ${formatTime(z.end)}: ${z.rate}x`;
+              bar.appendChild(seg);
+            }
+          }
+
+          // Liste der Tempo-Bereiche
+          const list = $('director-speed-list');
+          if (list) {
+            if (zones.length === 0) {
+              list.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); padding: 2px 2px;">Noch keine Tempo-Bereiche (gesamtes Video läuft mit 1.0x).</div>`;
+            } else {
+              list.innerHTML = '';
+              zones.forEach((z, idx) => {
+                const isSlow = z.rate < 1;
+                const row = document.createElement('div');
+                row.className = 'cut-item';
+                const outSpan = ((z.end - z.start) / z.rate).toFixed(1);
+                row.innerHTML = `
+                  <span class="cut-item-time" data-act="jump">${formatTime(z.start)} – ${formatTime(z.end)}</span>
+                  <span style="font-weight: 800; color: ${isSlow ? '#fde68a' : '#6ee7b7'};">${isSlow ? '🐢' : '⚡'} ${z.rate}x <small style="color: var(--text-muted); font-weight: 600;">(→ ${outSpan}s)</small></span>
+                  <div class="control-group">
+                    <button class="btn btn-xs" data-act="s-m" type="button" title="Start -0.2s">◀S</button>
+                    <button class="btn btn-xs" data-act="s-p" type="button" title="Start +0.2s">S▶</button>
+                    <button class="btn btn-xs" data-act="e-m" type="button" title="Ende -0.2s">◀E</button>
+                    <button class="btn btn-xs" data-act="e-p" type="button" title="Ende +0.2s">E▶</button>
+                    <select class="select-input" data-act="rate" style="width: auto; min-height: 30px; padding: 2px 6px; font-size: 0.78rem;">
+                      ${[0.25, 0.5, 0.75, 1.5, 2, 3, 4].map(r => `<option value="${r}" ${Math.abs(z.rate - r) < 0.01 ? 'selected' : ''}>${r}x</option>`).join('')}
+                    </select>
+                    <button class="btn btn-xs btn-danger" data-act="del" type="button">✕</button>
+                  </div>
+                `;
+                row.querySelector('[data-act="jump"]').addEventListener('click', () => seekBothClipPlayers(z.start));
+                const updateAndSave = async () => {
+                  state.activeClip.speedZones = normalizeSpeedZones(zones, dur);
+                  await saveClipToDB(state.activeClip);
+                  renderSpeedZonesUI();
+                  renderAudioTrackUI();
+                };
+                row.querySelector('[data-act="s-m"]').addEventListener('click', () => { z.start = Math.max(0, Number((z.start - 0.2).toFixed(2))); updateAndSave(); });
+                row.querySelector('[data-act="s-p"]').addEventListener('click', () => { z.start = Math.min(z.end - 0.2, Number((z.start + 0.2).toFixed(2))); updateAndSave(); });
+                row.querySelector('[data-act="e-m"]').addEventListener('click', () => { z.end = Math.max(z.start + 0.2, Number((z.end - 0.2).toFixed(2))); updateAndSave(); });
+                row.querySelector('[data-act="e-p"]').addEventListener('click', () => { z.end = Math.min(dur, Number((z.end + 0.2).toFixed(2))); updateAndSave(); });
+                row.querySelector('[data-act="rate"]').addEventListener('change', (e) => { z.rate = parseFloat(e.target.value); updateAndSave(); });
+                row.querySelector('[data-act="del"]').addEventListener('click', () => { zones.splice(idx, 1); updateAndSave(); });
+                list.appendChild(row);
+              });
+            }
+          }
+          updateDirectorOutputDurationBadge();
+        }
+
+        function renderAudioTrackUI() {
+          if (!state.activeClip) return;
+          const clip = state.activeClip;
+          const origVol = typeof clip.origAudioVolume === 'number' ? clip.origAudioVolume : 1.0;
+          if ($('rng-orig-vol')) $('rng-orig-vol').value = origVol;
+          if ($('txt-orig-vol')) $('txt-orig-vol').textContent = `${Math.round(origVol * 100)} %`;
+          if ($('btn-orig-vol-toggle')) $('btn-orig-vol-toggle').textContent = origVol <= 0.01 ? '🔊 100%' : '🔇 Stumm';
+          if ($('clipVideo1')) $('clipVideo1').volume = clamp(origVol, 0, 1);
+
+          const track = clip.audioTrack;
+          const hasTrack = !!(track && track.buffer);
+          if ($('btn-audio-toggle-en')) $('btn-audio-toggle-en').classList.toggle('hidden', !hasTrack);
+          if ($('btn-audio-preview')) $('btn-audio-preview').classList.toggle('hidden', !hasTrack);
+          if ($('btn-audio-remove')) $('btn-audio-remove').classList.toggle('hidden', !hasTrack);
+          if ($('audio-editor-box')) $('audio-editor-box').classList.toggle('hidden', !hasTrack);
+          if ($('cp-audio-bar')) $('cp-audio-bar').classList.toggle('hidden', !hasTrack || !track.enabled);
+
+          if (!hasTrack) {
+            if ($('audio-track-pill')) { $('audio-track-pill').textContent = 'Keine Audio-Datei'; $('audio-track-pill').className = 'pill'; }
+            return;
+          }
+
+          const audDur = Math.max(0.2, track.durationSec || 1);
+          const outDur = getOutputDuration(clip);
+          track.trimStartSec = Number(clamp(track.trimStartSec || 0, 0, Math.max(0, audDur - 0.15)).toFixed(2));
+          track.trimEndSec = Number(clamp(track.trimEndSec || audDur, track.trimStartSec + 0.15, audDur).toFixed(2));
+          track.videoStartSec = Number(clamp(track.videoStartSec || 0, 0, Math.max(0, outDur - 0.1)).toFixed(2));
+
+          const sliceDur = Math.max(0.1, track.trimEndSec - track.trimStartSec);
+          const vidEnd = Math.min(outDur, track.videoStartSec + (track.loop ? outDur : sliceDur));
+
+          if ($('audio-track-pill')) {
+            $('audio-track-pill').textContent = track.enabled ? `🎵 Aktiv (${sliceDur.toFixed(1)}s)` : '🔇 Audio aus';
+            $('audio-track-pill').className = track.enabled ? 'pill ok' : 'pill warn';
+          }
+          if ($('btn-audio-toggle-en')) {
+            $('btn-audio-toggle-en').textContent = track.enabled ? '🔊 Audio: AN' : '🔇 Audio: AUS';
+            $('btn-audio-toggle-en').classList.toggle('btn-emerald', !!track.enabled);
+            $('btn-audio-toggle-en').classList.toggle('btn-danger', !track.enabled);
+          }
+          if ($('txt-audio-filename')) $('txt-audio-filename').textContent = `🎵 ${track.name || 'Audio'} (Gesamt: ${formatTime(audDur)})`;
+          if ($('txt-audio-summary')) $('txt-audio-summary').textContent = `Ausschnitt: ${sliceDur.toFixed(1)}s · Im Video: ${formatTime(track.videoStartSec)} – ${formatTime(vidEnd)}`;
+
+          if ($('rng-aud-trim-start')) { $('rng-aud-trim-start').max = audDur.toFixed(2); $('rng-aud-trim-start').value = track.trimStartSec; }
+          if ($('txt-aud-trim-start')) $('txt-aud-trim-start').textContent = formatTime(track.trimStartSec);
+          if ($('rng-aud-trim-end')) { $('rng-aud-trim-end').max = audDur.toFixed(2); $('rng-aud-trim-end').value = track.trimEndSec; }
+          if ($('txt-aud-trim-end')) $('txt-aud-trim-end').textContent = formatTime(track.trimEndSec);
+          if ($('rng-aud-vid-start')) { $('rng-aud-vid-start').max = Math.max(0.5, outDur - 0.1).toFixed(2); $('rng-aud-vid-start').value = track.videoStartSec; }
+          if ($('txt-aud-vid-start')) $('txt-aud-vid-start').textContent = formatTime(track.videoStartSec);
+
+          const vol = typeof track.volume === 'number' ? track.volume : 0.85;
+          if ($('rng-aud-vol')) $('rng-aud-vol').value = vol;
+          if ($('txt-aud-vol')) $('txt-aud-vol').textContent = `${Math.round(vol * 100)} %`;
+          if ($('chk-aud-loop')) $('chk-aud-loop').checked = !!track.loop;
+          if ($('sel-aud-fadein')) $('sel-aud-fadein').value = String(track.fadeInSec ?? 0.3);
+          if ($('sel-aud-fadeout')) $('sel-aud-fadeout').value = String(track.fadeOutSec ?? 0.5);
+
+          // Audio-Position-Leiste unter der Video-Zeitleiste
+          const bar = $('cp-audio-bar');
+          if (bar && track.enabled) {
+            const leftPct = clamp((track.videoStartSec / Math.max(0.1, outDur)) * 100, 0, 100);
+            const widthPct = clamp(((vidEnd - track.videoStartSec) / Math.max(0.1, outDur)) * 100, 0, 100 - leftPct);
+            bar.innerHTML = `<div class="audio-timeline-seg" style="left:${leftPct}%; width:${widthPct}%;"></div>`;
+          }
+          drawAudioWaveform();
+        }
+
+        function startSoloAudioPreview(fromSec = null) {
+          const aud = $('clipExtAudio');
+          const track = state.activeClip && state.activeClip.audioTrack;
+          if (!aud || !track || !state.extAudioUrl) return;
+          if (state.extAudioSoloPlaying && fromSec === null) { stopSoloAudioPreview(); return; }
+
+          // Hauptvideo pausieren
+          stopClipSyncRaf();
+          if ($('clipVideo1')) $('clipVideo1').pause();
+          if ($('clipVideo2')) $('clipVideo2').pause();
+
+          const startAt = fromSec !== null
+            ? clamp(fromSec, 0, Math.max(0, track.durationSec - 0.05))
+            : track.trimStartSec;
+          state.extAudioSoloPlaying = true;
+          if ($('btn-audio-preview')) $('btn-audio-preview').textContent = '⏹ Vorhören stoppen';
+
+          aud.muted = false;
+          aud.volume = clamp(track.volume ?? 0.85, 0, 1);
+          aud.playbackRate = 1.0;
+          try { aud.currentTime = startAt; } catch (_) {}
+          aud.play().catch(() => {});
+
+          const soloTick = () => {
+            if (!state.extAudioSoloPlaying || aud.paused || aud.ended) {
+              stopSoloAudioPreview();
+              return;
+            }
+            const t = aud.currentTime;
+            drawAudioWaveform(t);
+            if (fromSec === null && t >= track.trimEndSec - 0.03) {
+              if (track.loop) {
+                try { aud.currentTime = track.trimStartSec; } catch (_) {}
+              } else {
+                stopSoloAudioPreview();
+                return;
+              }
+            }
+            state.extAudioSoloRafId = requestAnimationFrame(soloTick);
+          };
+          state.extAudioSoloRafId = requestAnimationFrame(soloTick);
+        }
+
         /* =========================================================
            REGIE-SCHNITT EXPORT: ZUSAMMENFÜGEN ZU 1 VIDEO (.WEBM)
            MIT EXAKTER DRIFT-KOMPENSATION & MEHRFACH-EXPORT-TON
            ========================================================= */
         async function exportDirectorVideo() {
-          if (state.isExporting || !state.activeClip || !isActiveClipDual()) return;
+          if (state.isExporting || !state.activeClip) return;
           const clip = state.activeClip;
+          const isDual = isActiveClipDual();
           state.isExporting = true;
           state.exportAbort = false;
           stopClipSyncRaf();
+          stopSoloAudioPreview();
 
           // AudioContext direkt in der Benutzer-Geste anlegen (verhindert suspended auf Android Chrome)
           let audioCtx = null;
           let keepAliveOsc = null;
+          let extAudioSource = null;
           try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) {
@@ -3534,11 +4228,11 @@
           if ($('btn-download-exported')) $('btn-download-exported').classList.add('hidden');
           if ($('export-progress-box')) $('export-progress-box').classList.remove('hidden');
           if ($('export-progress-fill')) $('export-progress-fill').style.width = '0%';
-          if ($('export-progress-text')) $('export-progress-text').textContent = 'Lade Videospuren...';
+          if ($('export-progress-text')) $('export-progress-text').textContent = 'Lade Video- & Audiospuren...';
 
           const rv1 = document.createElement('video');
-          const rv2 = document.createElement('video');
-          [rv1, rv2].forEach(v => {
+          const rv2 = isDual ? document.createElement('video') : null;
+          [rv1, rv2].filter(Boolean).forEach(v => {
             v.className = 'export-hidden-video';
             v.playsInline = true;
             v.setAttribute('webkit-playsinline', '');
@@ -3548,30 +4242,48 @@
           });
 
           const eng1 = new SegmentPlaybackEngine(rv1);
-          const eng2 = new SegmentPlaybackEngine(rv2);
+          const eng2 = isDual ? new SegmentPlaybackEngine(rv2) : null;
           let backupTimer = null;
 
           const cleanupRenderResources = () => {
             if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
+            if (extAudioSource) { try { extAudioSource.stop(); } catch (_) {} extAudioSource = null; }
             if (keepAliveOsc) { try { keepAliveOsc.stop(); } catch (_) {} keepAliveOsc = null; }
             eng1.cleanup();
-            eng2.cleanup();
+            if (eng2) eng2.cleanup();
             if (rv1.parentNode) rv1.parentNode.removeChild(rv1);
-            if (rv2.parentNode) rv2.parentNode.removeChild(rv2);
+            if (rv2 && rv2.parentNode) rv2.parentNode.removeChild(rv2);
             if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
           };
 
           try {
-            await eng1.loadSegments(clip.cam1Segments, clip.mimeType, { autoAdvancePlaylist: true });
-            await eng2.loadSegments(clip.cam2Segments, clip.cam2MimeType || clip.mimeType, { autoAdvancePlaylist: true });
+            const segs1 = clip.cam1Segments || clip.segments || [];
+            await eng1.loadSegments(segs1, clip.mimeType, { autoAdvancePlaylist: true });
+            if (isDual && eng2) {
+              await eng2.loadSegments(clip.cam2Segments, clip.cam2MimeType || clip.mimeType, { autoAdvancePlaylist: true });
+            }
 
             const startOffset1 = eng1.getStartOffset();
             const totalDur = Math.max(eng1.getDuration(), clip.durationSec || 0, 1);
-            const dur2 = eng2.getDuration() || totalDur;
-            const syncRate = getActiveClipSyncRate(clip);
-            const startT2 = mapCam1ToCam2Time(startOffset1, clip);
+            const dur2 = (isDual && eng2) ? (eng2.getDuration() || totalDur) : 0;
+            const syncRate = isDual ? getActiveClipSyncRate(clip) : 1.0;
+            const startT2 = isDual ? mapCam1ToCam2Time(startOffset1, clip) : 0;
+            const speedZones = normalizeSpeedZones(clip.speedZones || [], totalDur);
+            const expectedOutDur = Math.max(0.5, sourceTimeToOutputTime(totalDur, speedZones, startOffset1));
             const showLabel = !!($('chk-export-label') && $('chk-export-label').checked);
-            const driftBadge = formatDriftPct(syncRate);
+            const driftBadge = isDual ? `Drift ${formatDriftPct(syncRate)}` : '1-Kam';
+
+            // Externe Audio-Datei vorab dekodieren (falls vorhanden & aktiviert)
+            const extTrack = (clip.audioTrack && clip.audioTrack.enabled && clip.audioTrack.buffer) ? clip.audioTrack : null;
+            let extAudioBuffer = null;
+            if (extTrack && audioCtx) {
+              try {
+                if ($('export-progress-text')) $('export-progress-text').textContent = 'Dekodiere Audio-Spur...';
+                extAudioBuffer = await audioCtx.decodeAudioData(extTrack.buffer.slice(0));
+              } catch (_) {
+                showToast('Hinweis: Externe Audio-Datei konnte nicht dekodiert werden.', 'warning', 3500);
+              }
+            }
 
             // Canvas-Auflösung (max. 1280px längste Seite für Hoch- & Querformat)
             const srcW = rv1.videoWidth || clip.width || 1280;
@@ -3587,16 +4299,27 @@
             const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
-            // Tonspur sicher per WebAudio einbinden (primär Kam 1; falls nur Kam 2 Mik an war, Kam 2)
-            const useCam2Audio = (clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
-            const audioVid = useCam2Audio ? rv2 : rv1;
+            // WebAudio-Mixer (Original-Ton + Externe Audio-Spur + Keep-Alive)
+            const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 1) : 1.0;
+            const useCam2Audio = isDual && (clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
+            const audioVid = (useCam2Audio && rv2) ? rv2 : rv1;
+            let destNode = null;
+
             if (audioCtx) {
               try {
                 if (audioCtx.state === 'suspended') await audioCtx.resume();
-                audioVid.muted = false;
-                const srcNode = audioCtx.createMediaElementSource(audioVid);
-                const destNode = audioCtx.createMediaStreamDestination();
-                srcNode.connect(destNode);
+                destNode = audioCtx.createMediaStreamDestination();
+
+                if (origVol > 0.01) {
+                  audioVid.muted = false;
+                  const srcNode = audioCtx.createMediaElementSource(audioVid);
+                  const origGain = audioCtx.createGain();
+                  origGain.gain.value = origVol;
+                  srcNode.connect(origGain);
+                  origGain.connect(destNode);
+                } else {
+                  audioVid.muted = true;
+                }
 
                 // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger bei Segmentwechseln
                 const silentGain = audioCtx.createGain();
@@ -3624,10 +4347,13 @@
               recorder.onstop = () => resolve();
             });
 
+            const initZoneRate = getSpeedRateAtTime(startOffset1, speedZones);
             eng1.seekTo(startOffset1);
-            eng2.seekTo(Math.max(0, startT2));
-            rv1.playbackRate = 1.0;
-            rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
+            rv1.playbackRate = clamp(initZoneRate, 0.25, 4.0);
+            if (isDual && eng2 && rv2) {
+              eng2.seekTo(Math.max(0, startT2));
+              rv2.playbackRate = clamp(initZoneRate * syncRate, 0.2, 4.0);
+            }
 
             // Auf erstes dekodiertes Bild warten
             await new Promise((res) => {
@@ -3637,9 +4363,54 @@
               rv1.addEventListener('canplay', done, { once: true });
             });
 
+            const exportStartWallMs = Date.now();
             recorder.start(500);
             await rv1.play();
-            if (startT2 >= 0 && startT2 < dur2 - 0.05) rv2.play().catch(() => {});
+            if (isDual && rv2 && startT2 >= 0 && startT2 < dur2 - 0.05) rv2.play().catch(() => {});
+
+            // Externe Audio-Spur exakt auf die Export-Zeitleiste (mit Trim, Verschiebung, Pegel & Fades) einplanen
+            if (extTrack && extAudioBuffer && audioCtx && destNode) {
+              try {
+                const t0Ctx = audioCtx.currentTime;
+                const trimS = clamp(extTrack.trimStartSec || 0, 0, Math.max(0, extAudioBuffer.duration - 0.1));
+                const trimE = clamp(extTrack.trimEndSec || extAudioBuffer.duration, trimS + 0.1, extAudioBuffer.duration);
+                const sliceDur = Math.max(0.1, trimE - trimS);
+                const vidStart = Math.max(0, extTrack.videoStartSec || 0);
+                const maxPlay = Math.max(0, expectedOutDur - vidStart);
+                const playDur = extTrack.loop ? maxPlay : Math.min(sliceDur, maxPlay);
+
+                if (playDur > 0.05) {
+                  const src = audioCtx.createBufferSource();
+                  src.buffer = extAudioBuffer;
+                  if (extTrack.loop) {
+                    src.loop = true;
+                    src.loopStart = trimS;
+                    src.loopEnd = trimE;
+                  }
+                  const extGain = audioCtx.createGain();
+                  const vol = clamp(extTrack.volume ?? 0.85, 0, 1);
+                  const fIn = Math.min(Math.max(0, extTrack.fadeInSec || 0), playDur / 2);
+                  const fOut = Math.min(Math.max(0, extTrack.fadeOutSec || 0), playDur / 2);
+                  const startCtx = t0Ctx + vidStart;
+
+                  if (fIn > 0.02) {
+                    extGain.gain.setValueAtTime(0.0001, startCtx);
+                    extGain.gain.linearRampToValueAtTime(Math.max(0.0001, vol), startCtx + fIn);
+                  } else {
+                    extGain.gain.setValueAtTime(Math.max(0.0001, vol), startCtx);
+                  }
+                  if (fOut > 0.02) {
+                    extGain.gain.setValueAtTime(Math.max(0.0001, vol), startCtx + playDur - fOut);
+                    extGain.gain.linearRampToValueAtTime(0.0001, startCtx + playDur);
+                  }
+
+                  src.connect(extGain);
+                  extGain.connect(destNode);
+                  src.start(startCtx, trimS, playDur);
+                  extAudioSource = src;
+                }
+              } catch (_) {}
+            }
 
             let finished = false;
             let lastT1 = startOffset1;
@@ -3652,7 +4423,8 @@
               finished = true;
               if (backupTimer) { clearInterval(backupTimer); backupTimer = null; }
               rv1.pause();
-              rv2.pause();
+              if (rv2) rv2.pause();
+              if (extAudioSource) { try { extAudioSource.stop(); } catch (_) {} extAudioSource = null; }
               // Letzte Encoder-Frames sauber flushen, bevor stop() aufgerufen wird
               setTimeout(() => {
                 if (recorder.state === 'recording') {
@@ -3669,14 +4441,14 @@
               if (state.exportAbort || recorderError) { finishRecording(); return; }
 
               const t1 = eng1.getCurrentTime();
-              if (t1 > lastT1 + 0.01) {
+              if (t1 > lastT1 + 0.003) {
                 lastT1 = t1;
                 lastProgressAt = Date.now();
               } else {
                 const stalledMs = Date.now() - lastProgressAt;
-                if (stalledMs > 600) {
+                if (stalledMs > 700) {
                   if (!eng1.skipGapIfStalled()) {
-                    if (stalledMs > 1200 && t1 < totalDur - 0.35) {
+                    if (stalledMs > 1400 && t1 < totalDur - 0.35) {
                       if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
                         eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
                       } else {
@@ -3684,7 +4456,7 @@
                         rv1.play().catch(() => {});
                       }
                       lastProgressAt = Date.now();
-                    } else if (stalledMs > 2800) {
+                    } else if (stalledMs > 3000) {
                       finishRecording();
                       return;
                     }
@@ -3702,34 +4474,42 @@
                 return;
               }
 
-              // Drift-kompensierte Nachführung von Cam 2 ohne Seek-Sturm
-              const targetT2 = mapCam1ToCam2Time(t1, clip);
-              if (targetT2 < 0 || targetT2 >= dur2 - 0.04) {
-                if (!rv2.paused) rv2.pause();
-              } else if (!rv2.seeking) {
-                const curT2 = eng2.getCurrentTime();
-                const err = targetT2 - curT2;
-                if (rv2.paused) {
-                  if (Math.abs(err) > 0.08 && Date.now() - lastRv2HardSeekAt > 450) {
-                    eng2.seekTo(targetT2);
+              // Tempo-Zone (Zeitlupe / Zeitraffer) live beim Rendern anwenden
+              const zoneRate = getSpeedRateAtTime(t1, speedZones);
+              const targetR1 = clamp(zoneRate, 0.25, 4.0);
+              if (Math.abs(rv1.playbackRate - targetR1) > 0.005) rv1.playbackRate = targetR1;
+
+              // Drift-kompensierte Nachführung von Cam 2 inkl. Tempo-Zone
+              if (isDual && eng2 && rv2) {
+                const rv2Base = clamp(targetR1 * syncRate, 0.2, 4.0);
+                const targetT2 = mapCam1ToCam2Time(t1, clip);
+                if (targetT2 < 0 || targetT2 >= dur2 - 0.04) {
+                  if (!rv2.paused) rv2.pause();
+                } else if (!rv2.seeking) {
+                  const curT2 = eng2.getCurrentTime();
+                  const err = targetT2 - curT2;
+                  if (rv2.paused) {
+                    if (Math.abs(err) > 0.08 && Date.now() - lastRv2HardSeekAt > 450) {
+                      eng2.seekTo(targetT2);
+                      lastRv2HardSeekAt = Date.now();
+                    }
+                    rv2.playbackRate = rv2Base;
+                    rv2.play().catch(() => {});
+                  } else if (Math.abs(err) < 0.03) {
+                    if (Math.abs(rv2.playbackRate - rv2Base) > 0.005) rv2.playbackRate = rv2Base;
+                  } else if (Math.abs(err) <= 0.3) {
+                    const factor = 1 + clamp(err * 0.55, -0.08, 0.08);
+                    rv2.playbackRate = Number(clamp(rv2Base * factor, 0.2, 4.0).toFixed(4));
+                  } else if (Date.now() - lastRv2HardSeekAt > 450) {
+                    eng2.seekTo(clamp(targetT2, 0, dur2));
+                    rv2.playbackRate = rv2Base;
                     lastRv2HardSeekAt = Date.now();
                   }
-                  rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
-                  rv2.play().catch(() => {});
-                } else if (Math.abs(err) < 0.03) {
-                  rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
-                } else if (Math.abs(err) <= 0.3) {
-                  const factor = 1 + clamp(err * 0.55, -0.08, 0.08);
-                  rv2.playbackRate = Number(clamp(syncRate * factor, 0.5, 2.0).toFixed(4));
-                } else if (Date.now() - lastRv2HardSeekAt > 450) {
-                  eng2.seekTo(clamp(targetT2, 0, dur2));
-                  rv2.playbackRate = clamp(syncRate, 0.5, 2.0);
-                  lastRv2HardSeekAt = Date.now();
                 }
               }
 
-              const activeCam = getActiveCamAtTime(t1);
-              const activeVid = (activeCam === 2 && rv2.readyState >= 2) ? rv2 : rv1;
+              const activeCam = isDual ? getActiveCamAtTime(t1) : 1;
+              const activeVid = (isDual && activeCam === 2 && rv2 && rv2.readyState >= 2) ? rv2 : rv1;
 
               if (activeVid.readyState >= 2) {
                 ctx.fillStyle = '#000';
@@ -3743,17 +4523,22 @@
                 ctx.drawImage(activeVid, dx, dy, dw, dh);
 
                 if (showLabel) {
-                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                  ctx.fillRect(14, 14, 118, 30);
-                  ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : '#22d3ee';
+                  const speedSuffix = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
+                  const txt = (isDual ? `Kamera ${activeCam}` : 'DelayCam') + speedSuffix;
                   ctx.font = 'bold 16px sans-serif';
-                  ctx.fillText(`Kamera ${activeCam}`, 26, 35);
+                  const tw = Math.ceil(ctx.measureText(txt).width);
+                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  ctx.fillRect(14, 14, tw + 24, 30);
+                  ctx.fillStyle = activeCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
+                  ctx.fillText(txt, 26, 35);
                 }
               }
 
-              const pct = Math.min(100, Math.round((t1 / Math.max(0.1, totalDur)) * 100));
+              const outNow = sourceTimeToOutputTime(t1, speedZones, startOffset1);
+              const pct = Math.min(100, Math.round((outNow / Math.max(0.1, expectedOutDur)) * 100));
+              const spdInfo = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
               if ($('export-progress-fill')) $('export-progress-fill').style.width = `${pct}%`;
-              if ($('export-progress-text')) $('export-progress-text').textContent = `Erstelle Hauptvideo... ${pct} % · ${formatTime(t1)} / ${formatTime(totalDur)} (Drift ${driftBadge})`;
+              if ($('export-progress-text')) $('export-progress-text').textContent = `Erstelle Video... ${pct} % · ${formatTime(outNow)} / ${formatTime(expectedOutDur)} (${driftBadge}${spdInfo})`;
             };
 
             const rafLoop = () => {
@@ -3772,7 +4557,7 @@
             if (recorderError) throw recorderError;
 
             // Decoder & AudioContext VOR dem Speichern freigeben (schont Tablet-RAM!)
-            const recordedDur = Math.max(lastT1 - startOffset1, 0.5);
+            const recordedDur = Math.max((Date.now() - exportStartWallMs) / 1000, sourceTimeToOutputTime(lastT1, speedZones, startOffset1), 0.5);
             const outW = canvas.width, outH = canvas.height;
             cleanupRenderResources();
 
@@ -3794,6 +4579,9 @@
                 mimeType: mime,
                 cam1Segments: [{ buffer: finalBuf, duration: recordedDur }],
                 cam2Segments: null,
+                speedZones: [],
+                audioTrack: null,
+                origAudioVolume: 1.0,
                 sizeBytes: finalBuf.byteLength
               };
               await saveClipToDB(newRecord);
@@ -3850,6 +4638,7 @@
         function openClipsModal() { refreshClipsFromDB(); if ($('modal-clips')) $('modal-clips').classList.remove('hidden'); }
         function closeClipsModal() {
           stopClipSyncRaf();
+          cleanupExternalAudioUrl();
           if (isClipInFullscreen()) exitClipFullscreen();
           if (state.cpPlayer1) state.cpPlayer1.cleanup();
           if (state.cpPlayer2) state.cpPlayer2.cleanup();
@@ -4092,6 +4881,7 @@
         });
         bind('clipVideo1', 'pause', () => {
           stopClipSyncRaf();
+          syncExternalAudioPreview(0, false);
           if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
           if ($('cp-fs-play')) $('cp-fs-play').textContent = '▶ Play';
           if ($('cp-play-overlay')) $('cp-play-overlay').classList.remove('hidden');
@@ -4101,6 +4891,7 @@
             state.cpPlayer1.loadPlaylistIdx(state.cpPlayer1.idx + 1, 0, true); return;
           }
           stopClipSyncRaf();
+          syncExternalAudioPreview(0, false);
           if ($('clipVideo2')) $('clipVideo2').pause();
           if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
           if ($('cp-fs-play')) $('cp-fs-play').textContent = '▶ Play';
@@ -4141,7 +4932,7 @@
           if ($('clipVideo2')) $('clipVideo2').playbackRate = clamp(r * getActiveClipSyncRate(), 0.1, 4.0);
           updateClipSpeedButtons(r);
         }));
-        bind('cp-btn-mute', 'click', () => { const v1 = $('clipVideo1'); if (!v1) return; v1.muted = !v1.muted; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = v1.muted ? '🔇 Stumm' : '🔊 Ton'; });
+        bind('cp-btn-mute', 'click', () => { const v1 = $('clipVideo1'); if (!v1) return; v1.muted = !v1.muted; if ($('clipExtAudio')) $('clipExtAudio').muted = v1.muted; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = v1.muted ? '🔇 Stumm' : '🔊 Ton'; });
 
         // Sync- & Drift-Abgleich Events (Punkt A + Punkt B + Feintuning)
         function nudgeCam2Only(deltaSec) {
@@ -4252,6 +5043,227 @@
           document.body.appendChild(a); a.click(); document.body.removeChild(a);
         });
 
+        // Tempo-Bereiche (Zeitlupe & Zeitraffer) Events
+        bind('chk-preview-speedzones', 'change', () => {
+          state.previewSpeedZones = !!$('chk-preview-speedzones').checked;
+          if (!state.previewSpeedZones && $('clipVideo1')) {
+            $('clipVideo1').playbackRate = state.cpSpeedRate;
+            if ($('clipVideo2')) $('clipVideo2').playbackRate = clamp(state.cpSpeedRate * getActiveClipSyncRate(), 0.1, 4.0);
+          }
+        });
+        document.querySelectorAll('.spd-rate-btn').forEach(b => b.addEventListener('click', () => {
+          state.spdDraftRate = parseFloat(b.dataset.spd) || 0.5;
+          document.querySelectorAll('.spd-rate-btn').forEach(x => x.classList.toggle('btn-active', parseFloat(x.dataset.spd) === state.spdDraftRate));
+        }));
+        bind('btn-spd-set-start', 'click', () => {
+          if (!state.cpPlayer1) return;
+          state.spdDraftStart = Number(state.cpPlayer1.getCurrentTime().toFixed(2));
+          if (state.spdDraftEnd <= state.spdDraftStart + 0.2) {
+            const dur = state.cpPlayer1.getDuration() || (state.activeClip && state.activeClip.durationSec) || 10;
+            state.spdDraftEnd = Number(Math.min(dur, state.spdDraftStart + 3).toFixed(2));
+          }
+          renderSpeedZonesUI();
+          showToast(`Tempo-Start gesetzt: ${formatTime(state.spdDraftStart)}`, 'info', 1800);
+        });
+        bind('btn-spd-set-end', 'click', () => {
+          if (!state.cpPlayer1) return;
+          state.spdDraftEnd = Number(state.cpPlayer1.getCurrentTime().toFixed(2));
+          renderSpeedZonesUI();
+          showToast(`Tempo-Ende gesetzt: ${formatTime(state.spdDraftEnd)}`, 'info', 1800);
+        });
+        bind('btn-spd-add', 'click', async () => {
+          if (!state.activeClip) return;
+          const dur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || state.activeClip.durationSec || 10;
+          const s = Math.min(state.spdDraftStart, state.spdDraftEnd);
+          const e = Math.max(state.spdDraftStart, state.spdDraftEnd);
+          if (e - s < 0.2) { showToast('Bitte wähle einen Bereich von mind. 0.2 Sekunden (Start & Ende setzen).', 'warning'); return; }
+          state.activeClip.speedZones = insertSpeedZoneNonOverlapping(state.activeClip.speedZones, { start: s, end: e, rate: state.spdDraftRate }, dur);
+          await saveClipToDB(state.activeClip);
+          renderSpeedZonesUI();
+          renderAudioTrackUI();
+          showToast(`✅ Tempo-Bereich ${formatTime(s)} – ${formatTime(e)} (${state.spdDraftRate}x) gespeichert!`, 'success', 2600);
+        });
+        bind('btn-spd-add-3s', 'click', async () => {
+          if (!state.activeClip || !state.cpPlayer1) return;
+          const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 10;
+          const s = Number(state.cpPlayer1.getCurrentTime().toFixed(2));
+          const e = Number(Math.min(dur, s + 3.0).toFixed(2));
+          if (e - s < 0.2) { showToast('Zu nah am Clip-Ende.', 'warning'); return; }
+          state.spdDraftStart = s; state.spdDraftEnd = e;
+          state.activeClip.speedZones = insertSpeedZoneNonOverlapping(state.activeClip.speedZones, { start: s, end: e, rate: state.spdDraftRate }, dur);
+          await saveClipToDB(state.activeClip);
+          renderSpeedZonesUI();
+          renderAudioTrackUI();
+          showToast(`✅ ${state.spdDraftRate}x von ${formatTime(s)} bis ${formatTime(e)} hinzugefügt!`, 'success', 2400);
+        });
+        bind('btn-spd-clear-all', 'click', async () => {
+          if (!state.activeClip) return;
+          state.activeClip.speedZones = [];
+          await saveClipToDB(state.activeClip);
+          renderSpeedZonesUI();
+          renderAudioTrackUI();
+          showToast('Alle Tempo-Bereiche gelöscht.', 'info', 2000);
+        });
+
+        // Audio-Spur Events (Einfügen, Schneiden, Verschieben & Anpassen)
+        let audioSaveDebounceTimer = null;
+        function saveAudioTrackChanges(immediate = false) {
+          if (!state.activeClip) return;
+          renderAudioTrackUI();
+          if (audioSaveDebounceTimer) { clearTimeout(audioSaveDebounceTimer); audioSaveDebounceTimer = null; }
+          if (immediate) {
+            saveClipToDB(state.activeClip).catch(() => {});
+          } else {
+            audioSaveDebounceTimer = setTimeout(() => {
+              audioSaveDebounceTimer = null;
+              if (state.activeClip) saveClipToDB(state.activeClip).catch(() => {});
+            }, 400);
+          }
+        }
+        bind('rng-orig-vol', 'input', () => {
+          if (!state.activeClip) return;
+          state.activeClip.origAudioVolume = parseFloat($('rng-orig-vol').value);
+          saveAudioTrackChanges(false);
+        });
+        bind('btn-orig-vol-toggle', 'click', async () => {
+          if (!state.activeClip) return;
+          state.activeClip.origAudioVolume = (state.activeClip.origAudioVolume > 0.01) ? 0.0 : 1.0;
+          saveAudioTrackChanges(true);
+        });
+        bind('btn-audio-upload', 'click', () => { if ($('input-audio-file')) { $('input-audio-file').value = ''; $('input-audio-file').click(); } });
+        bind('input-audio-file', 'change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !state.activeClip) return;
+          showToast(`Lade Audio "${file.name}"...`, 'info', 2500);
+          try {
+            const buf = await file.arrayBuffer();
+            const info = await computeAudioPeaks(buf);
+            if (!info.duration || info.duration <= 0) {
+              showToast('Audio-Datei konnte nicht dekodiert werden. Bitte MP3, WAV, M4A oder OGG wählen.', 'error', 4500);
+              return;
+            }
+            const outDur = getOutputDuration(state.activeClip);
+            const dur = Number(info.duration.toFixed(2));
+            const track = {
+              name: file.name,
+              mimeType: file.type || 'audio/mpeg',
+              buffer: buf,
+              durationSec: dur,
+              trimStartSec: 0,
+              trimEndSec: Number(Math.min(dur, outDur).toFixed(2)),
+              videoStartSec: 0,
+              volume: 0.85,
+              fadeInSec: 0.3,
+              fadeOutSec: 0.5,
+              loop: false,
+              enabled: true
+            };
+            state.activeClip.audioTrack = track;
+            await hydrateExternalAudioTrack(track);
+            saveAudioTrackChanges(true);
+            showToast(`🎵 "${file.name}" (${formatTime(dur)}) eingefügt!`, 'success', 3200);
+          } catch (err) {
+            showToast('Audio-Fehler: ' + err.message, 'error', 4500);
+          }
+        });
+        bind('btn-audio-toggle-en', 'click', async () => {
+          if (!state.activeClip || !state.activeClip.audioTrack) return;
+          state.activeClip.audioTrack.enabled = !state.activeClip.audioTrack.enabled;
+          if (!state.activeClip.audioTrack.enabled) stopSoloAudioPreview();
+          saveAudioTrackChanges(true);
+        });
+        bind('btn-audio-preview', 'click', () => startSoloAudioPreview(null));
+        bind('btn-audio-remove', 'click', async () => {
+          if (!state.activeClip) return;
+          cleanupExternalAudioUrl();
+          state.activeClip.audioTrack = null;
+          saveAudioTrackChanges(true);
+          showToast('Audio-Spur entfernt.', 'info', 2200);
+        });
+        bind('audio-wave-wrap', 'click', (e) => {
+          const track = state.activeClip && state.activeClip.audioTrack;
+          if (!track) return;
+          const rect = $('audio-wave-wrap').getBoundingClientRect();
+          const frac = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+          startSoloAudioPreview(frac * track.durationSec);
+        });
+
+        function adjustAudioTrim(which, val, isDelta = false) {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          const dur = Math.max(0.2, t.durationSec || 1);
+          if (which === 'start') {
+            const next = isDelta ? (t.trimStartSec + val) : val;
+            t.trimStartSec = Number(clamp(next, 0, Math.max(0, t.trimEndSec - 0.15)).toFixed(2));
+          } else if (which === 'end') {
+            const next = isDelta ? (t.trimEndSec + val) : val;
+            t.trimEndSec = Number(clamp(next, Math.min(dur, t.trimStartSec + 0.15), dur).toFixed(2));
+          } else if (which === 'vid') {
+            const outDur = getOutputDuration(state.activeClip);
+            const next = isDelta ? (t.videoStartSec + val) : val;
+            t.videoStartSec = Number(clamp(next, 0, Math.max(0, outDur - 0.1)).toFixed(2));
+          }
+          saveAudioTrackChanges();
+        }
+        bind('rng-aud-trim-start', 'input', () => adjustAudioTrim('start', parseFloat($('rng-aud-trim-start').value), false));
+        bind('btn-aud-ts-m1', 'click', () => adjustAudioTrim('start', -1, true));
+        bind('btn-aud-ts-m01', 'click', () => adjustAudioTrim('start', -0.1, true));
+        bind('btn-aud-ts-p01', 'click', () => adjustAudioTrim('start', 0.1, true));
+        bind('btn-aud-ts-p1', 'click', () => adjustAudioTrim('start', 1, true));
+        bind('btn-aud-ts-here', 'click', () => { const aud = $('clipExtAudio'); if (aud) adjustAudioTrim('start', aud.currentTime, false); });
+
+        bind('rng-aud-trim-end', 'input', () => adjustAudioTrim('end', parseFloat($('rng-aud-trim-end').value), false));
+        bind('btn-aud-te-m1', 'click', () => adjustAudioTrim('end', -1, true));
+        bind('btn-aud-te-m01', 'click', () => adjustAudioTrim('end', -0.1, true));
+        bind('btn-aud-te-p01', 'click', () => adjustAudioTrim('end', 0.1, true));
+        bind('btn-aud-te-p1', 'click', () => adjustAudioTrim('end', 1, true));
+        bind('btn-aud-te-here', 'click', () => { const aud = $('clipExtAudio'); if (aud) adjustAudioTrim('end', aud.currentTime, false); });
+
+        bind('rng-aud-vid-start', 'input', () => adjustAudioTrim('vid', parseFloat($('rng-aud-vid-start').value), false));
+        bind('btn-aud-vs-m1', 'click', () => adjustAudioTrim('vid', -1, true));
+        bind('btn-aud-vs-m02', 'click', () => adjustAudioTrim('vid', -0.2, true));
+        bind('btn-aud-vs-p02', 'click', () => adjustAudioTrim('vid', 0.2, true));
+        bind('btn-aud-vs-p1', 'click', () => adjustAudioTrim('vid', 1, true));
+        bind('btn-aud-vs-playhead', 'click', () => {
+          if (!state.cpPlayer1 || !state.activeClip) return;
+          const outT = sourceTimeToOutputTime(state.cpPlayer1.getCurrentTime(), state.activeClip.speedZones || [], 0);
+          adjustAudioTrim('vid', outT, false);
+          showToast(`Audio-Start auf Video-Position ${formatTime(outT)} gesetzt.`, 'info', 2000);
+        });
+        bind('rng-aud-vol', 'input', () => {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          t.volume = parseFloat($('rng-aud-vol').value);
+          saveAudioTrackChanges();
+        });
+        bind('chk-aud-loop', 'change', () => {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          t.loop = !!$('chk-aud-loop').checked;
+          saveAudioTrackChanges();
+        });
+        bind('sel-aud-fadein', 'change', () => {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          t.fadeInSec = parseFloat($('sel-aud-fadein').value) || 0;
+          saveAudioTrackChanges();
+        });
+        bind('sel-aud-fadeout', 'change', () => {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          t.fadeOutSec = parseFloat($('sel-aud-fadeout').value) || 0;
+          saveAudioTrackChanges();
+        });
+        bind('btn-aud-fit-video', 'click', () => {
+          const t = state.activeClip && state.activeClip.audioTrack;
+          if (!t) return;
+          const outDur = getOutputDuration(state.activeClip);
+          const remaining = Math.max(0.2, outDur - (t.videoStartSec || 0));
+          t.trimEndSec = Number(clamp(t.trimStartSec + remaining, t.trimStartSec + 0.15, t.durationSec).toFixed(2));
+          saveAudioTrackChanges();
+          showToast('Audio-Ende an Video-Länge angepasst.', 'success', 2000);
+        });
+
         bind('cp-btn-rename', 'click', async () => {
           if (!state.activeClip) return;
           const inp = $('cp-rename-input'), tit = $('cp-title'), btn = $('cp-btn-rename');
@@ -4274,6 +5286,7 @@
             return;
           }
           stopClipSyncRaf();
+          cleanupExternalAudioUrl();
           const id = state.activeClip.id;
           if (state.cpPlayer1) state.cpPlayer1.cleanup(); if (state.cpPlayer2) state.cpPlayer2.cleanup();
           state.activeClip = null; if ($('clip-player-panel')) $('clip-player-panel').classList.add('hidden');
