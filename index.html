@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.9 – Video-Zuschnitt (Trim), 1080p60, Live-Start &amp; Regie-Schnitt</title>
+  <title>DelayCam v6.10 – Live-Modus nach Speichern, Vollformat-Regie &amp; Monotone Schnittfarben</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.9)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.10)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -153,6 +153,12 @@
     .btn-emerald:hover { filter: brightness(1.08); }
     .btn-purple { background: rgba(168, 85, 247, 0.24); border-color: rgba(168, 85, 247, 0.6); color: #f3e8ff; }
     .btn-purple:hover { background: rgba(168, 85, 247, 0.36); }
+    .btn-cut-c1 { background: #06b6d4; border-color: #22d3ee; color: #042f2e; }
+    .btn-cut-c1:hover { filter: brightness(1.08); }
+    .btn-cut-c2 { background: #a855f7; border-color: #c084fc; color: #faf5ff; }
+    .btn-cut-c2:hover { filter: brightness(1.08); }
+    .btn-cut-both { background: #10b981; border-color: #34d399; color: #052e16; }
+    .btn-cut-both:hover { filter: brightness(1.08); }
     .btn-seek { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.48); color: #fde68a; }
     .btn-seek:hover { background: rgba(245, 158, 11, 0.26); }
     .btn-warn { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
@@ -448,21 +454,22 @@
 
     /* Clip-Player Video Grid: Single, Side-by-Side, Stacked, AND Flicker-Free Director Mode */
     .cp-video-grid {
-      position: relative; width: 100%; background: #000; border-radius: var(--radius-md);
+      position: relative; width: 100%; height: clamp(280px, 54vh, 620px); flex-shrink: 0;
+      background: #000; border-radius: var(--radius-md);
       overflow: hidden; border: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px;
     }
     .cp-video-grid.dual-side-by-side { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-    .cp-video-grid.dual-stacked { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(380px, 58vh, 660px); }
+    .cp-video-grid.dual-stacked { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(380px, 60vh, 680px); }
 
     /* Regie-Vorschau (1 Bild): Beide Videos liegen exakt übereinander -> kein display:none -> kein Android-Flackern! */
     .cp-video-grid.dual-director {
-      display: block; position: relative; aspect-ratio: 16 / 9; max-height: 52vh;
+      display: block; position: relative; width: 100%; height: clamp(280px, 54vh, 620px); flex-shrink: 0;
     }
     .cp-video-grid.dual-director.fs-fallback,
     .cp-video-grid.dual-director:fullscreen,
     .cp-video-grid.dual-director:-webkit-full-screen {
-      aspect-ratio: auto !important; max-height: none !important;
+      aspect-ratio: auto !important; max-height: none !important; height: 100dvh !important;
     }
     .cp-video-grid.dual-director .cp-video-slot {
       position: absolute !important; top: 0 !important; bottom: 0 !important;
@@ -474,8 +481,10 @@
     .cp-video-grid.dual-director .cp-video-slot.dir-inactive { left: 0; width: 100%; opacity: 0; z-index: 1; pointer-events: none; }
     .cp-video-grid.dual-director .cp-video-slot.dir-split-left { left: 0; width: calc(50% - 1.5px); opacity: 1; z-index: 2; }
     .cp-video-grid.dual-director .cp-video-slot.dir-split-right { left: calc(50% + 1.5px); width: calc(50% - 1.5px); opacity: 1; z-index: 2; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-split-left video { object-position: right center; }
+    .cp-video-grid.dual-director .cp-video-slot.dir-split-right video { object-position: left center; }
 
-    .cp-video-slot { position: relative; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: 46vh; background: #000; overflow: hidden; }
+    .cp-video-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
     .cp-video-grid.dual-stacked .cp-video-slot { aspect-ratio: auto; max-height: none; min-height: 0; }
     .cp-video-slot video { width: 100%; height: 100%; object-fit: contain; display: block; }
 
@@ -507,9 +516,10 @@
       overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border);
       display: flex;
     }
-    .cut-seg-c1 { background: linear-gradient(90deg, #06b6d4, #22d3ee); height: 100%; }
-    .cut-seg-c2 { background: linear-gradient(90deg, #a855f7, #f59e0b); height: 100%; }
-    .cut-seg-both { background: linear-gradient(135deg, #22d3ee 0%, #10b981 50%, #a855f7 100%); height: 100%; }
+    .cut-seg-c1 { background: #06b6d4; height: 100%; border-right: 1px solid rgba(11, 18, 32, 0.45); }
+    .cut-seg-c2 { background: #a855f7; height: 100%; border-right: 1px solid rgba(11, 18, 32, 0.45); }
+    .cut-seg-both { background: #10b981; height: 100%; border-right: 1px solid rgba(11, 18, 32, 0.45); }
+    .cut-bar > div:last-child { border-right: none; }
 
     .speed-bar {
       position: relative; width: 100%; height: 10px; border-radius: 5px;
@@ -606,13 +616,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.9 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.10 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.9</span>
+      <span class="version-badge">v6.10</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -631,7 +641,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.9</span>
+        <span class="version-badge">v6.10</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -674,16 +684,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.9: Gespeicherte Videos vorne &amp; hinten zuschneiden (Trimmen inkl. Vorschau &amp; Export) + 1080p60 Default, Live-Start &amp; Regie-Schnitt!
+          Neu in v6.10: Nach dem Speichern direkt zurück in den Live-Modus, monotone Schnittfarben auf dem Zeitstrahl &amp; maximale Bildgröße beim Regie-Schnitt!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.9</strong></span>
-      <span class="version-badge">v6.9</span>
-      <span>· Video-Zuschnitt (Vorne/Hinten) · 1080p60 Default · Live-Start · Auto-Stop beim Speichern · Regie Split-Screen &amp; MP3-Audio</span>
+      <span><strong>DelayCam v6.10</strong></span>
+      <span class="version-badge">v6.10</span>
+      <span>· Live-Modus nach Speichern · Maximale Regie-Bildgröße · Monotone Schnittfarben · Video-Zuschnitt · 1080p60</span>
     </div>
   </main>
 
@@ -988,7 +998,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.9</span>
+          <span class="version-badge">v6.10</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1068,7 +1078,7 @@
         <div class="timeline-box">
           <input id="cp-slider" type="range" min="0" max="10" step="0.01" value="0" aria-label="Clip-Zeitleiste" />
           <div id="cp-trim-bar" class="trim-bar hidden" title="Video-Zuschnitt (Grün/Cyan = behalten, Rot schraffiert = weggeschnitten)"></div>
-          <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila/Amber = Cam 2, Grün-Mix = Beide nebeneinander)"></div>
+          <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila = Cam 2, Grün = Beide nebeneinander)"></div>
           <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
           <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
         </div>
@@ -1252,9 +1262,9 @@
                 <span>📹 Perspektivwechsel (Cam 1 · Cam 2 · Beide nebeneinander)</span>
               </div>
               <div class="control-row">
-                <button id="btn-cut-cam1" class="btn btn-primary" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 1</button>
-                <button id="btn-cut-cam2" class="btn btn-purple" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 2</button>
-                <button id="btn-cut-both" class="btn btn-emerald" type="button" style="flex: 1; min-width: 145px;">◫ Ab hier: Beide</button>
+                <button id="btn-cut-cam1" class="btn btn-cut-c1" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 1</button>
+                <button id="btn-cut-cam2" class="btn btn-cut-c2" type="button" style="flex: 1; min-width: 130px;">📹 Ab hier: Cam 2</button>
+                <button id="btn-cut-both" class="btn btn-cut-both" type="button" style="flex: 1; min-width: 145px;">◫ Ab hier: Beide</button>
               </div>
               <div id="director-cut-list" class="cut-list"></div>
             </div>
@@ -1448,7 +1458,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.9: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.10: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1464,7 +1474,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.9
+       HAUPTANWENDUNG: DelayCam v6.10
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1478,7 +1488,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.9';
+        const APP_VERSION = 'v6.10';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2518,7 +2528,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.9 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.10 aktiv?`);
                 }
                 return;
               }
@@ -3293,14 +3303,14 @@
             await saveClipToDB(record);
             await refreshClipsFromDB();
 
-            // Verzögerten Stream beim Speichern automatisch stoppen
-            const stoppedStream = !state.isBufferingStopped;
-            if (stoppedStream) stopBufferingCompletely(false, true);
+            // Verzögerung stoppen und direkt in den Live-Modus umschalten
+            const switchedToLive = (state.mode === 'tablet' || state.mode === 'local') && !state.livePreviewVisible;
+            if (switchedToLive) setLivePreviewMode(true, true);
 
             if ($('btn-save-clip')) $('btn-save-clip').textContent = '✓ Gespeichert!';
             if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '✓ Gespeichert!';
             showToast(
-              `✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert${stoppedStream ? ' – verzögerter Stream gestoppt!' : '!'}`,
+              `✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert${switchedToLive ? ' – 🔴 Live-Modus aktiv!' : '!'}`,
               'success',
               4000
             );
@@ -4819,29 +4829,77 @@
               }
             }
 
-            // Canvas-Auflösung: Bei Hochformat + Nebeneinander-Schnitt automatisch 1280x720 (wie Regie-Vorschau), sonst Quellformat
+            // Zuerst auf Start-Position springen & ersten Frame dekodieren, damit videoWidth/videoHeight 100 % exakt sind!
+            const initZoneRate = getSpeedRateAtTime(exportStart1, speedZones);
+            const waitSeekReady = (vid, targetSec) => new Promise((res) => {
+              if (!vid) return res();
+              let settled = false;
+              const done = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(tm);
+                vid.removeEventListener('seeked', onReady);
+                vid.removeEventListener('canplay', onReady);
+                res();
+              };
+              const onReady = () => {
+                if (vid.readyState >= 2 && (!vid.seeking || Math.abs((vid.currentTime || 0) - targetSec) < 0.25)) done();
+              };
+              const tm = setTimeout(done, 1500);
+              vid.addEventListener('seeked', onReady);
+              vid.addEventListener('canplay', onReady);
+              if (vid.readyState >= 2 && !vid.seeking && Math.abs((vid.currentTime || 0) - targetSec) < 0.08) done();
+            });
+
+            eng1.seekTo(exportStart1);
+            rv1.playbackRate = clamp(initZoneRate, 0.25, 4.0);
+            const waitList = [waitSeekReady(rv1, exportStart1)];
+            if (isDual && eng2 && rv2) {
+              const clampedStartT2 = clamp(Math.max(0, startT2), 0, Math.max(0, dur2 - 0.05));
+              eng2.seekTo(clampedStartT2);
+              rv2.playbackRate = clamp(initZoneRate * syncRate, 0.2, 4.0);
+              waitList.push(waitSeekReady(rv2, clampedStartT2));
+            }
+            await Promise.all(waitList);
+
+            // Optimale Canvas-Auflösung anhand der echten dekodierten Videogrößen berechnen
             const cutsList = Array.isArray(clip.cuts) ? clip.cuts : [{ time: 0, cam: 1 }];
             const hasBothCut = isDual && cutsList.some(c => c.cam === 'both');
-            const srcW = rv1.videoWidth || clip.width || 1280;
-            const srcH = rv1.videoHeight || clip.height || 720;
+            const w1 = rv1.videoWidth || clip.width || 1280;
+            const h1 = rv1.videoHeight || clip.height || 720;
+            const w2 = (isDual && rv2 && rv2.videoWidth) ? rv2.videoWidth : w1;
+            const h2 = (isDual && rv2 && rv2.videoHeight) ? rv2.videoHeight : h1;
             const maxDim = 1280;
             const canvas = document.createElement('canvas');
-            if (hasBothCut && srcW < srcH) {
-              canvas.width = 1280;
-              canvas.height = 720;
+
+            if (hasBothCut && w1 < h1 && w2 < h2) {
+              // Zwei Hochformat-Kameras nebeneinander -> exakt kombiniertes Seitenverhältnis (z. B. 1280×1138 statt gequetschtem 16:9!)
+              const combinedAspect = (w1 / Math.max(1, h1)) + (w2 / Math.max(1, h2));
+              if (combinedAspect >= 1) {
+                canvas.width = maxDim;
+                canvas.height = Math.max(2, Math.round((maxDim / combinedAspect) / 2) * 2);
+              } else {
+                canvas.height = maxDim;
+                canvas.width = Math.max(2, Math.round((maxDim * combinedAspect) / 2) * 2);
+              }
             } else {
-              const scale = Math.max(srcW, srcH) > maxDim ? (maxDim / Math.max(srcW, srcH)) : 1;
-              canvas.width = Math.max(2, Math.round((srcW * scale) / 2) * 2);
-              canvas.height = Math.max(2, Math.round((srcH * scale) / 2) * 2);
+              // Quell-Seitenverhältnis 1:1 erhalten (100 % bildfüllend bei Einzelkamera, maximale Breite bei Nebeneinander)
+              const scale = Math.max(w1, h1) > maxDim ? (maxDim / Math.max(w1, h1)) : 1;
+              canvas.width = Math.max(2, Math.round((w1 * scale) / 2) * 2);
+              canvas.height = Math.max(2, Math.round((h1 * scale) / 2) * 2);
             }
+
             const ctx = canvas.getContext('2d');
-            const drawVideoInBox = (vid, bx, by, bw, bh) => {
+            const drawVideoInBox = (vid, bx, by, bw, bh, alignX = 'center') => {
               if (!vid || vid.readyState < 2) return;
               const vw = vid.videoWidth || bw;
               const vh = vid.videoHeight || bh;
               const ratio = Math.min(bw / vw, bh / vh);
               const dw = vw * ratio, dh = vh * ratio;
-              ctx.drawImage(vid, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+              let dx = bx + (bw - dw) / 2;
+              if (alignX === 'right') dx = bx + (bw - dw);
+              else if (alignX === 'left') dx = bx;
+              ctx.drawImage(vid, dx, by + (bh - dh) / 2, dw, dh);
             };
             const targetFps = Math.min(30, clip.fps || 30);
 
@@ -4913,39 +4971,6 @@
             const exportDonePromise = new Promise((resolve) => {
               recorder.onstop = () => resolve();
             });
-
-            const initZoneRate = getSpeedRateAtTime(exportStart1, speedZones);
-            const waitSeekReady = (vid, targetSec) => new Promise((res) => {
-              if (!vid) return res();
-              let settled = false;
-              const done = () => {
-                if (settled) return;
-                settled = true;
-                clearTimeout(tm);
-                vid.removeEventListener('seeked', onReady);
-                vid.removeEventListener('canplay', onReady);
-                res();
-              };
-              const onReady = () => {
-                if (vid.readyState >= 2 && (!vid.seeking || Math.abs((vid.currentTime || 0) - targetSec) < 0.25)) done();
-              };
-              const tm = setTimeout(done, 1500);
-              vid.addEventListener('seeked', onReady);
-              vid.addEventListener('canplay', onReady);
-              if (vid.readyState >= 2 && !vid.seeking && Math.abs((vid.currentTime || 0) - targetSec) < 0.08) done();
-            });
-
-            eng1.seekTo(exportStart1);
-            rv1.playbackRate = clamp(initZoneRate, 0.25, 4.0);
-            const waitList = [waitSeekReady(rv1, exportStart1)];
-            if (isDual && eng2 && rv2) {
-              const clampedStartT2 = clamp(Math.max(0, startT2), 0, Math.max(0, dur2 - 0.05));
-              eng2.seekTo(clampedStartT2);
-              rv2.playbackRate = clamp(initZoneRate * syncRate, 0.2, 4.0);
-              waitList.push(waitSeekReady(rv2, clampedStartT2));
-            }
-            // Warten bis Start-Position (inkl. Video-Zuschnitt) sauber dekodiert ist
-            await Promise.all(waitList);
 
             const exportStartWallMs = Date.now();
             recorder.start(500);
@@ -5132,8 +5157,8 @@
                   ctx.fillRect(0, 0, canvas.width, canvas.height);
                   const gap = 4;
                   const halfW = Math.floor((canvas.width - gap) / 2);
-                  drawVideoInBox(rv1, 0, 0, halfW, canvas.height);
-                  if (rv2) drawVideoInBox(rv2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height);
+                  drawVideoInBox(rv1, 0, 0, halfW, canvas.height, 'right');
+                  if (rv2) drawVideoInBox(rv2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
 
                   if (showLabel) {
                     ctx.font = 'bold 16px sans-serif';
