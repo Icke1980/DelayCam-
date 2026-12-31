@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.38 – Bild-Größenumschalter (Kompakt/Groß) wiederhergestellt neben Neustart</title>
+  <title>DelayCam v6.39 – Standardmäßig großes Vorschau-Bild &amp; eigener Reiter „Zoom &amp; Horizont“</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.38)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.39)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -668,9 +668,6 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .clip-player-panel.studio-tab-open .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
-      height: clamp(210px, 34vh, 380px);
-    }
-    .clip-player-panel.studio-tab-open.preview-tall .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
       height: clamp(280px, 48vh, 520px);
     }
     .frames-step-grid {
@@ -771,13 +768,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.38 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.39 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.38</span>
+      <span class="version-badge">v6.39</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -798,7 +795,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.38</span>
+        <span class="version-badge">v6.39</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -841,15 +838,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.38: Die Umschalt-Funktion „↕ Bild: Kompakt / Groß“ für die fixierte Video-Vorschau ist wieder da – jetzt direkt rechts neben dem „↺ Neustart“-Button!
+          Neu in v6.39: Standardmäßig großes Vorschau-Bild beim Bearbeiten (ohne Kompakt-Button) und eigener Reiter „🔍 Zoom &amp; Horizont“ sauber getrennt von „🎨 Filter“!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.38</strong></span>
-      <span class="version-badge">v6.38</span>
+      <span><strong>DelayCam v6.39</strong></span>
+      <span class="version-badge">v6.39</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1153,7 +1150,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.38</span>
+          <span class="version-badge">v6.39</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1258,7 +1255,6 @@
           <div class="control-group">
             <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
             <button id="cp-btn-restart" class="btn" type="button" title="An den Anfang (bzw. Zuschnitt-Start) springen">↺ Neustart</button>
-            <button id="btn-cp-preview-size" class="btn hidden" type="button" title="Höhe der fixierten Video-Vorschau umschalten">↕ Bild: Kompakt</button>
           </div>
           <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
         </div>
@@ -1289,8 +1285,13 @@
               <span class="studio-tab-arrow">▸</span>
             </button>
             <button id="tab-btn-look" class="studio-tab-btn" data-tab="look" type="button" role="tab" aria-selected="false">
-              <span>🎨 Filter &amp; Bild</span>
+              <span>🎨 Filter</span>
               <span id="tab-badge-look" class="studio-tab-badge hidden">Look</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-geo" class="studio-tab-btn" data-tab="geo" type="button" role="tab" aria-selected="false">
+              <span>🔍 Zoom &amp; Horizont</span>
+              <span id="tab-badge-geo" class="studio-tab-badge hidden">Zoom</span>
               <span class="studio-tab-arrow">▸</span>
             </button>
             <button id="tab-btn-fx" class="studio-tab-btn" data-tab="fx" type="button" role="tab" aria-selected="false">
@@ -1461,35 +1462,45 @@
               </div>
             </div>
 
-            <!-- Bildausschnitt, Digital-Zoom, Horizont & Spiegeln -->
-            <div class="fx-divider">
-              <div class="studio-subcard-title">
-                <span>🔍 Zoom, Bildausschnitt &amp; Horizont</span>
-                <div class="control-group">
-                  <button id="btn-fx-fliph" class="btn btn-xs" type="button">🪞 Spiegeln: AUS</button>
-                  <button id="btn-fx-reset-geo" class="btn btn-xs" type="button">↺ Ausschnitt Reset</button>
-                </div>
+          </div>
+
+          <!-- REITER: 🔍 Zoom, Bildausschnitt & Horizont -->
+          <div id="tab-panel-geo" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>🔍 Zoom, Bildausschnitt &amp; Horizont</span>
+              <div class="control-group">
+                <button id="btn-fx-fliph" class="btn btn-xs" type="button">🪞 Spiegeln: AUS</button>
+                <button id="btn-fx-reset-geo" class="btn btn-xs btn-danger hidden" type="button">↺ Ausschnitt Reset</button>
               </div>
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: var(--cyan-bright);">🔍 Zoom: <strong id="txt-fx-zoom">1.00x</strong></span>
-                <input id="rng-fx-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
-                <button id="btn-fx-zoom-r" class="btn btn-xs" type="button">1x</button>
-              </div>
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: var(--text-muted);">↔️ Pos. X: <strong id="txt-fx-panx" style="color: var(--text-main);">0 %</strong></span>
-                <input id="rng-fx-panx" type="range" min="-45" max="45" step="1" value="0" />
-                <button id="btn-fx-panx-r" class="btn btn-xs" type="button">0</button>
-              </div>
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: var(--text-muted);">↕️ Pos. Y: <strong id="txt-fx-pany" style="color: var(--text-main);">0 %</strong></span>
-                <input id="rng-fx-pany" type="range" min="-45" max="45" step="1" value="0" />
-                <button id="btn-fx-pany-r" class="btn btn-xs" type="button">0</button>
-              </div>
-              <div class="inline-range-row">
-                <span style="font-weight: 700; color: #fde68a;">📐 Horizont: <strong id="txt-fx-rot">0.0°</strong></span>
-                <input id="rng-fx-rot" type="range" min="-10" max="10" step="0.5" value="0" />
-                <button id="btn-fx-rot-r" class="btn btn-xs" type="button">0°</button>
-              </div>
+            </div>
+
+            <div id="geo-target-group" class="control-row hidden">
+              <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Anpassen für:</span>
+              <button id="btn-geo-target-both" class="btn btn-xs btn-active" type="button">Beide Kams</button>
+              <button id="btn-geo-target-cam1" class="btn btn-xs" type="button">Nur Kam 1</button>
+              <button id="btn-geo-target-cam2" class="btn btn-xs" type="button">Nur Kam 2</button>
+              <button id="btn-geo-copy-c1c2" class="btn btn-xs btn-purple" type="button" title="Ausschnitt von Kamera 1 auf Kamera 2 kopieren">📋 K1→K2</button>
+            </div>
+
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: var(--cyan-bright);">🔍 Zoom: <strong id="txt-fx-zoom">1.00x</strong></span>
+              <input id="rng-fx-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+              <button id="btn-fx-zoom-r" class="btn btn-xs" type="button">1x</button>
+            </div>
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: var(--text-muted);">↔️ Pos. X: <strong id="txt-fx-panx" style="color: var(--text-main);">0 %</strong></span>
+              <input id="rng-fx-panx" type="range" min="-45" max="45" step="1" value="0" />
+              <button id="btn-fx-panx-r" class="btn btn-xs" type="button">0</button>
+            </div>
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: var(--text-muted);">↕️ Pos. Y: <strong id="txt-fx-pany" style="color: var(--text-main);">0 %</strong></span>
+              <input id="rng-fx-pany" type="range" min="-45" max="45" step="1" value="0" />
+              <button id="btn-fx-pany-r" class="btn btn-xs" type="button">0</button>
+            </div>
+            <div class="inline-range-row">
+              <span style="font-weight: 700; color: #fde68a;">📐 Horizont: <strong id="txt-fx-rot">0.0°</strong></span>
+              <input id="rng-fx-rot" type="range" min="-10" max="10" step="0.5" value="0" />
+              <button id="btn-fx-rot-r" class="btn btn-xs" type="button">0°</button>
             </div>
           </div>
 
@@ -1854,7 +1865,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.38: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.39: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1870,7 +1881,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.38
+       HAUPTANWENDUNG: DelayCam v6.39
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1884,7 +1895,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.38';
+        const APP_VERSION = 'v6.39';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3678,7 +3689,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.38 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.39 aktiv?`);
                 }
                 return;
               }
@@ -6282,6 +6293,7 @@
           if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
           if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio' : '🎬 Video-Studio';
           if ($('fx-target-group')) $('fx-target-group').classList.toggle('hidden', !isDual);
+          if ($('geo-target-group')) $('geo-target-group').classList.toggle('hidden', !isDual);
           if ($('lbl-fx-crossfade')) $('lbl-fx-crossfade').classList.toggle('hidden', !isDual);
           if (!isDual && (state.activeStudioTab === 'cuts' || state.activeStudioTab === 'sync')) {
             state.activeStudioTab = null;
@@ -6521,21 +6533,14 @@
         }
 
         function setActiveStudioTab(tabKey, toggleIfSame = true) {
-          const validTabs = ['trim', 'cuts', 'speed', 'look', 'fx', 'frames', 'audio', 'sync'];
+          const validTabs = ['trim', 'cuts', 'speed', 'look', 'geo', 'fx', 'frames', 'audio', 'sync'];
           let next = tabKey;
           if (toggleIfSame && next && state.activeStudioTab === next) next = null;
           if (next && !isActiveClipDual() && (next === 'cuts' || next === 'sync')) next = null;
           state.activeStudioTab = next;
 
           const hasOpen = !!state.activeStudioTab;
-          const cpPanel = $('clip-player-panel');
-          if (cpPanel) cpPanel.classList.toggle('studio-tab-open', hasOpen);
-          const sizeBtn = $('btn-cp-preview-size');
-          if (sizeBtn) {
-            sizeBtn.classList.toggle('hidden', !hasOpen);
-            const tall = !!(cpPanel && cpPanel.classList.contains('preview-tall'));
-            sizeBtn.textContent = tall ? '↕ Bild: Groß' : '↕ Bild: Kompakt';
-          }
+          if ($('clip-player-panel')) $('clip-player-panel').classList.toggle('studio-tab-open', hasOpen);
 
           validTabs.forEach(k => {
             const btn = $(`tab-btn-${k}`);
@@ -6862,10 +6867,13 @@
           updateDirectorOutputDurationBadge();
         }
 
-        function isCamFxModified(c) {
+        function isCamColorModified(c) {
           if (!c) return false;
-          return c.brightness !== 100 || c.contrast !== 100 || c.saturate !== 100 || c.warmth !== 0 ||
-                 Math.abs((c.zoom || 1) - 1) > 0.01 || (c.panX || 0) !== 0 || (c.panY || 0) !== 0 ||
+          return c.brightness !== 100 || c.contrast !== 100 || c.saturate !== 100 || c.warmth !== 0;
+        }
+        function isCamGeoModified(c) {
+          if (!c) return false;
+          return Math.abs((c.zoom || 1) - 1) > 0.01 || (c.panX || 0) !== 0 || (c.panY || 0) !== 0 ||
                  Math.abs(c.rotate || 0) > 0.05 || !!c.flipH;
         }
 
@@ -6881,10 +6889,13 @@
           // Look-Buttons markieren
           document.querySelectorAll('.look-btn').forEach(b => b.classList.toggle('active', b.dataset.look === (vfx.look || 'none')));
 
-          // Zielwahl-Buttons (Beide / Kam 1 / Kam 2)
+          // Zielwahl-Buttons (Beide / Kam 1 / Kam 2) in Filter & Zoom synchron halten
           if ($('btn-fx-target-both')) $('btn-fx-target-both').classList.toggle('btn-active', state.fxEditTarget === 'both');
           if ($('btn-fx-target-cam1')) $('btn-fx-target-cam1').classList.toggle('btn-active', state.fxEditTarget === 'cam1');
           if ($('btn-fx-target-cam2')) $('btn-fx-target-cam2').classList.toggle('btn-active', state.fxEditTarget === 'cam2');
+          if ($('btn-geo-target-both')) $('btn-geo-target-both').classList.toggle('btn-active', state.fxEditTarget === 'both');
+          if ($('btn-geo-target-cam1')) $('btn-geo-target-cam1').classList.toggle('btn-active', state.fxEditTarget === 'cam1');
+          if ($('btn-geo-target-cam2')) $('btn-geo-target-cam2').classList.toggle('btn-active', state.fxEditTarget === 'cam2');
           if ($('chk-fx-cinemabars')) $('chk-fx-cinemabars').checked = !!vfx.cinemaBars;
 
           // Regler & Texte
@@ -6921,8 +6932,9 @@
           if ($('sel-fx-titledur')) $('sel-fx-titledur').value = String(vfx.titleDurSec || 3);
           if ($('sel-fx-titlepos')) $('sel-fx-titlepos').value = vfx.titlePos || 'center';
 
-          // Badges für Filter & Bild sowie Effekte
-          const hasLook = (vfx.look && vfx.look !== 'none') || (vfx.vignette || 0) > 0 || !!vfx.cinemaBars || isCamFxModified(vfx.cam1) || (isDual && isCamFxModified(vfx.cam2));
+          // Badges für Filter, Zoom & Horizont sowie Effekte
+          const hasLook = (vfx.look && vfx.look !== 'none') || (vfx.vignette || 0) > 0 || !!vfx.cinemaBars || isCamColorModified(vfx.cam1) || (isDual && isCamColorModified(vfx.cam2));
+          const hasGeo = isCamGeoModified(vfx.cam1) || (isDual && isCamGeoModified(vfx.cam2));
           if ($('btn-fx-reset-all')) $('btn-fx-reset-all').classList.toggle('hidden', !hasLook);
           if ($('btn-fx-compare')) $('btn-fx-compare').classList.toggle('hidden', !hasLook);
           if ($('tab-badge-look')) {
@@ -6931,6 +6943,13 @@
             $('tab-badge-look').textContent = (lk && lk.short) ? lk.short : 'Aktiv';
           }
           if ($('tab-btn-look')) $('tab-btn-look').classList.toggle('has-data', hasLook);
+
+          if ($('btn-fx-reset-geo')) $('btn-fx-reset-geo').classList.toggle('hidden', !hasGeo);
+          if ($('tab-badge-geo')) {
+            $('tab-badge-geo').classList.toggle('hidden', !hasGeo);
+            $('tab-badge-geo').textContent = (targetCam.zoom > 1.01) ? `${targetCam.zoom.toFixed(1)}x` : 'Aktiv';
+          }
+          if ($('tab-btn-geo')) $('tab-btn-geo').classList.toggle('has-data', hasGeo);
 
           const effCount = (vfx.fadeInSec > 0 ? 1 : 0) + (vfx.fadeOutSec > 0 ? 1 : 0) + (isDual && vfx.crossfadeSec > 0 ? 1 : 0) + (vfx.timerMode && vfx.timerMode !== 'off' ? 1 : 0) + ((vfx.titleText || '').trim() ? 1 : 0);
           if ($('btn-eff-reset')) $('btn-eff-reset').classList.toggle('hidden', effCount === 0);
@@ -7190,7 +7209,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.38'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.39'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8979,13 +8998,6 @@
           if (wasPlaying) attemptClipPlaySync();
           if (e.currentTarget) e.currentTarget.blur();
         });
-        bind('btn-cp-preview-size', 'click', (e) => {
-          const panel = $('clip-player-panel');
-          if (!panel) return;
-          const tall = panel.classList.toggle('preview-tall');
-          if ($('btn-cp-preview-size')) $('btn-cp-preview-size').textContent = tall ? '↕ Bild: Groß' : '↕ Bild: Kompakt';
-          if (e.currentTarget) e.currentTarget.blur();
-        });
         bind('cp-play-overlay', 'click', (e) => { e.stopPropagation(); toggleClipPlaySync(); });
         bind('cp-btn-fullscreen', 'click', () => { if (isClipInFullscreen()) exitClipFullscreen(); else enterClipFullscreen(); });
         bind('cp-fs-exit', 'click', (e) => { e.stopPropagation(); exitClipFullscreen(); });
@@ -9382,12 +9394,24 @@
         bind('btn-fx-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
         bind('btn-fx-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
         bind('btn-fx-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
+        bind('btn-geo-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
+        bind('btn-geo-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
+        bind('btn-geo-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
         bind('btn-fx-copy-c1c2', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
-          state.activeClip.videoFx.cam2 = Object.assign({}, state.activeClip.videoFx.cam1);
+          const c1 = state.activeClip.videoFx.cam1, c2 = state.activeClip.videoFx.cam2;
+          c2.brightness = c1.brightness; c2.contrast = c1.contrast; c2.saturate = c1.saturate; c2.warmth = c1.warmth;
           saveVideoFxChanges(true);
-          showToast('📋 Bild-Einstellungen von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
+          showToast('📋 Filter-Werte von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
+        });
+        bind('btn-geo-copy-c1c2', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const c1 = state.activeClip.videoFx.cam1, c2 = state.activeClip.videoFx.cam2;
+          c2.zoom = c1.zoom; c2.panX = c1.panX; c2.panY = c1.panY; c2.rotate = c1.rotate; c2.flipH = c1.flipH;
+          saveVideoFxChanges(true);
+          showToast('📋 Ausschnitt &amp; Horizont von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
         });
         bind('chk-fx-cinemabars', 'change', () => {
           if (!state.activeClip) return;
@@ -9476,10 +9500,9 @@
           vfx.look = 'none';
           vfx.vignette = 0;
           vfx.cinemaBars = false;
-          vfx.cam1 = createDefaultCamFx();
-          vfx.cam2 = createDefaultCamFx();
+          [vfx.cam1, vfx.cam2].forEach(c => { c.brightness = 100; c.contrast = 100; c.saturate = 100; c.warmth = 0; });
           saveVideoFxChanges(true);
-          showToast('Alle Bild- & Farbfilter zurückgesetzt.', 'info', 2000);
+          showToast('Alle Farbfilter zurückgesetzt.', 'info', 2000);
         });
 
         // Effekte-Reiter (Fade, Crossfade, Stoppuhr, Titel)
