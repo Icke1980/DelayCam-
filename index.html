@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.32 – Aufgeräumte Clip-Galerie (Vollbild-Icon &amp; Ton oben, eigener Frames-Reiter ±1/±5/±10)</title>
+  <title>DelayCam v6.33 – Clip-Galerie Feinschliff (Vollbild rechts, Umschalter Nebeneinander/Kam 1/Kam 2, 2×3 Frames-Raster)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.32)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.33)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -472,7 +472,7 @@
       padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
 
-    /* Clip-Player Video Grid: Single, Side-by-Side, Stacked, AND Flicker-Free Director Mode */
+    /* Clip-Player Video Grid: Single, Side-by-Side, & Flicker-Free Single-Cam / Director Mode */
     .cp-video-grid {
       position: relative; width: 100%; height: clamp(280px, 54vh, 620px); flex-shrink: 0;
       background: #000; border-radius: var(--radius-md);
@@ -482,7 +482,6 @@
     .cp-video-grid.dual-side-by-side { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
     .cp-video-grid.dual-side-by-side #cp-slot-1 video { object-position: right center; }
     .cp-video-grid.dual-side-by-side #cp-slot-2 video { object-position: left center; }
-    .cp-video-grid.dual-stacked { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(380px, 60vh, 680px); }
 
     /* Regie-Vorschau (1 Bild): Beide Videos liegen exakt übereinander -> kein display:none -> kein Android-Flackern! */
     .cp-video-grid.dual-director {
@@ -507,7 +506,6 @@
     .cp-video-grid.dual-director .cp-video-slot.dir-split-right video { object-position: left center; }
 
     .cp-video-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
-    .cp-video-grid.dual-stacked .cp-video-slot { aspect-ratio: auto; max-height: none; min-height: 0; }
     .cp-video-slot video { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: center center; will-change: filter, transform; }
 
     /* Live-Vorschau-Overlays für Cinema-Looks, Vignette, Kino-Balken, Fade, Titel & Stoppuhr */
@@ -675,8 +673,9 @@
     .clip-player-panel.studio-tab-open.preview-tall .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
       height: clamp(280px, 48vh, 520px);
     }
-    .clip-player-panel.studio-tab-open .cp-video-grid.dual-stacked:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
-      height: clamp(260px, 38vh, 420px);
+    .frames-step-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      width: 100%; max-width: 440px; margin: 0 auto;
     }
     .cp-sticky-preview .timeline-box { padding: 7px 10px; gap: 5px; }
 
@@ -766,13 +765,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.32 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.33 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.32</span>
+      <span class="version-badge">v6.33</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -793,7 +792,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.32</span>
+        <span class="version-badge">v6.33</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -836,15 +835,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.32: Aufgeräumte Clip-Galerie – Vollbild-Icon (⛶) ganz links &amp; Ton-Button direkt neben „Regie-Vorschau“, Vorschau-Tempo / ±3s / Roh-Downloads entfernt und neuer „🎞️ Frames“-Reiter mit ±1, ±5 &amp; ±10 Frames!
+          Neu in v6.33: Clip-Galerie Feinschliff – Vollbild-Icon (⛶) rechts, Ansichts-Umschalter (Nebeneinander → Kamera 1 → Kamera 2) statt „Übereinander“ und übersichtliches 2-Spalten-Raster (links zurück, rechts vor) im „🎞️ Frames“-Reiter!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.32</strong></span>
-      <span class="version-badge">v6.32</span>
+      <span><strong>DelayCam v6.33</strong></span>
+      <span class="version-badge">v6.33</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1148,7 +1147,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.32</span>
+          <span class="version-badge">v6.33</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1164,15 +1163,16 @@
           </div>
         </div>
 
-        <!-- Ansichts- & Schnellsteuer-Reihe: Vollbild-Icon links, Ansichten, Ton rechts neben Regie-Vorschau -->
-        <div class="control-row" style="justify-content: flex-start; gap: 8px;">
-          <button id="cp-btn-fullscreen" class="btn btn-primary btn-sm" type="button" title="Video-Vollbild ein/aus" aria-label="Vollbild" style="min-width: 38px; padding: 6px 10px; font-size: 1rem;">⛶</button>
-          <div id="cp-layout-group" class="control-group hidden">
-            <button id="cp-view-side" class="btn btn-sm btn-active" type="button">◫ Nebeneinander</button>
-            <button id="cp-view-stacked" class="btn btn-sm" type="button">⬓ Übereinander</button>
-            <button id="cp-view-director" class="btn btn-sm btn-purple" type="button">🎬 Regie-Vorschau (1 Bild)</button>
+        <!-- Ansichts- & Schnellsteuer-Reihe: Ansichten & Ton links, Vollbild-Icon ganz rechts -->
+        <div class="control-row" style="justify-content: space-between; gap: 8px;">
+          <div class="control-group">
+            <div id="cp-layout-group" class="control-group hidden">
+              <button id="cp-view-side" class="btn btn-sm btn-active" type="button" title="Umschalten: Nebeneinander → Kamera 1 → Kamera 2">◫ Nebeneinander</button>
+              <button id="cp-view-director" class="btn btn-sm btn-purple" type="button">🎬 Regie-Vorschau (1 Bild)</button>
+            </div>
+            <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
           </div>
-          <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
+          <button id="cp-btn-fullscreen" class="btn btn-primary btn-sm" type="button" title="Video-Vollbild ein/aus" aria-label="Vollbild" style="min-width: 38px; padding: 6px 10px; font-size: 1rem;">⛶</button>
         </div>
 
         <!-- Fixierter Vorschau-Bereich (bleibt beim Scrollen durch Filter/Regler immer sichtbar!) -->
@@ -1219,7 +1219,7 @@
                 <span id="cp-fs-mode-badge" class="hud-tag accent">Kam 1</span>
               </div>
               <div style="display: flex; align-items: center; gap: 8px;">
-                <button id="cp-fs-layout-cycle" class="btn btn-sm fs-top-btn hidden" type="button">◫ / ⬓ / 🎬</button>
+                <button id="cp-fs-layout-cycle" class="btn btn-sm fs-top-btn hidden" type="button">◫ / 1️⃣ / 2️⃣ / 🎬</button>
                 <button id="cp-fs-exit" class="btn btn-sm fs-top-btn" type="button">✕ Vollbild beenden</button>
               </div>
             </div>
@@ -1586,13 +1586,13 @@
             <div style="font-size: 0.8rem; color: var(--text-muted);">
               Pausiert automatisch und springt bildgenau vor oder zurück (optimal für präzise Schnittpunkte &amp; Bewegungsanalyse).
             </div>
-            <div class="control-row" style="justify-content: center;">
-              <button class="btn btn-sm btn-seek cp-frame-step-btn" data-fstep="-10" type="button">⏪ -10 Frames</button>
-              <button class="btn btn-sm btn-seek cp-frame-step-btn" data-fstep="-5" type="button">⏪ -5 Frames</button>
+            <div class="frames-step-grid">
               <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="-1" type="button">⏮ -1 Frame</button>
               <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="1" type="button">+1 Frame ⏭</button>
-              <button class="btn btn-sm btn-seek cp-frame-step-btn" data-fstep="5" type="button">+5 Frames ⏩</button>
-              <button class="btn btn-sm btn-seek cp-frame-step-btn" data-fstep="10" type="button">+10 Frames ⏩</button>
+              <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="-5" type="button">⏪ -5 Frames</button>
+              <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="5" type="button">+5 Frames ⏩</button>
+              <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="-10" type="button">⏪ -10 Frames</button>
+              <button class="btn btn-sm btn-primary cp-frame-step-btn" data-fstep="10" type="button">+10 Frames ⏩</button>
             </div>
           </div>
 
@@ -1866,7 +1866,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.32: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.33: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1882,7 +1882,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.32
+       HAUPTANWENDUNG: DelayCam v6.33
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1896,7 +1896,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.32';
+        const APP_VERSION = 'v6.33';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2133,7 +2133,7 @@
           db: null,
           clipsList: [],
           activeClip: null,
-          cpLayout: getSavedSplitOrient(), // 'side-by-side' | 'stacked' | 'director'
+          cpLayout: 'side-by-side', // 'side-by-side' | 'cam1' | 'cam2' | 'director'
           cpPseudoFs: false,
           cpSpeedRate: 1.0,
           cpPlayer1: null,
@@ -3690,7 +3690,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.32 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.33 aktiv?`);
                 }
                 return;
               }
@@ -5682,7 +5682,7 @@
           if ($('cp-fx-bars')) $('cp-fx-bars').classList.toggle('hidden', isCmp || !vfx.cinemaBars);
 
           // Crossfade-Dauer in der Regie-Vorschau
-          const cfDur = clamp(vfx.crossfadeSec || 0, 0, 1);
+          const cfDur = (state.cpLayout === 'director') ? clamp(vfx.crossfadeSec || 0, 0, 1) : 0;
           [$('cp-slot-1'), $('cp-slot-2')].forEach(sl => {
             if (sl) sl.style.transition = cfDur > 0 ? `opacity ${cfDur}s linear` : 'opacity 0.04s linear';
           });
@@ -6303,7 +6303,7 @@
           if ($('btn-export-director')) $('btn-export-director').textContent = isDual ? '🎬 Als 1 Video erstellen' : '🎬 Bearbeitetes Video erstellen';
           if ($('cp-cut-bar')) $('cp-cut-bar').classList.toggle('hidden', !isDual);
 
-          state.cpLayout = isDual ? state.preferredSplitOrient : 'single';
+          state.cpLayout = isDual ? 'side-by-side' : 'single';
           updateClipPlayerLayoutUI();
 
           [$('clipVideo1'), $('clipVideo2')].forEach((v, i) => {
@@ -6378,7 +6378,7 @@
           const isDual = isActiveClipDual();
           const grid = $('cp-video-grid'), s1 = $('cp-slot-1'), s2 = $('cp-slot-2');
           if (!grid) return;
-          grid.classList.remove('dual-side-by-side', 'dual-stacked', 'dual-director');
+          grid.classList.remove('dual-side-by-side', 'dual-director');
           if (s1) s1.classList.remove('dir-active', 'dir-inactive', 'dir-split-left', 'dir-split-right');
           if (s2) s2.classList.remove('dir-active', 'dir-inactive', 'dir-split-left', 'dir-split-right');
           if ($('cp-hud-director')) $('cp-hud-director').classList.add('hidden');
@@ -6393,20 +6393,32 @@
           if (s1) s1.classList.remove('hidden');
           if (s2) s2.classList.remove('hidden');
 
+          const sideBtn = $('cp-view-side');
           if (state.cpLayout === 'side-by-side') {
             grid.classList.add('dual-side-by-side');
             if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = '◫ Nebeneinander';
-          } else if (state.cpLayout === 'stacked') {
-            grid.classList.add('dual-stacked');
-            if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = '⬓ Übereinander';
+            if (sideBtn) sideBtn.textContent = '◫ Nebeneinander';
+          } else if (state.cpLayout === 'cam1') {
+            grid.classList.add('dual-director');
+            if (s1) s1.classList.add('dir-active');
+            if (s2) s2.classList.add('dir-inactive');
+            if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = '1️⃣ Kamera 1';
+            if (sideBtn) sideBtn.textContent = '1️⃣ Kamera 1';
+          } else if (state.cpLayout === 'cam2') {
+            grid.classList.add('dual-director');
+            if (s1) s1.classList.add('dir-inactive');
+            if (s2) s2.classList.add('dir-active');
+            if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = '2️⃣ Kamera 2';
+            if (sideBtn) sideBtn.textContent = '2️⃣ Kamera 2';
           } else {
             grid.classList.add('dual-director');
             if ($('cp-hud-director')) $('cp-hud-director').classList.remove('hidden');
+            if (sideBtn) sideBtn.textContent = '◫ Nebeneinander';
             applyDirectorOpacityAtTime(state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0);
           }
 
-          if ($('cp-view-side')) $('cp-view-side').classList.toggle('btn-active', state.cpLayout === 'side-by-side');
-          if ($('cp-view-stacked')) $('cp-view-stacked').classList.toggle('btn-active', state.cpLayout === 'stacked');
+          const isCamCycleActive = (state.cpLayout === 'side-by-side' || state.cpLayout === 'cam1' || state.cpLayout === 'cam2');
+          if (sideBtn) sideBtn.classList.toggle('btn-active', isCamCycleActive);
           if ($('cp-view-director')) $('cp-view-director').classList.toggle('btn-active', state.cpLayout === 'director');
         }
 
@@ -7187,7 +7199,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.32'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.33'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8978,7 +8990,7 @@
         });
         bind('cp-fs-layout-cycle', 'click', (e) => {
           e.stopPropagation();
-          const order = ['side-by-side', 'stacked', 'director'];
+          const order = ['side-by-side', 'cam1', 'cam2', 'director'];
           state.cpLayout = order[(order.indexOf(state.cpLayout) + 1) % order.length];
           updateClipPlayerLayoutUI();
         });
@@ -8987,9 +8999,18 @@
         bind('cp-fs-fnext', 'click', (e) => { e.stopPropagation(); stepClipFrame(1); });
         bind('cp-fs-slider', 'input', (e) => { e.stopPropagation(); const v = parseFloat($('cp-fs-slider').value); if (!Number.isNaN(v)) seekBothClipPlayers(v); });
 
-        bind('cp-view-side', 'click', () => { state.cpLayout = 'side-by-side'; updateClipPlayerLayoutUI(); });
-        bind('cp-view-stacked', 'click', () => { state.cpLayout = 'stacked'; updateClipPlayerLayoutUI(); });
-        bind('cp-view-director', 'click', () => { state.cpLayout = 'director'; updateClipPlayerLayoutUI(); });
+        bind('cp-view-side', 'click', (e) => {
+          if (state.cpLayout === 'side-by-side') state.cpLayout = 'cam1';
+          else if (state.cpLayout === 'cam1') state.cpLayout = 'cam2';
+          else state.cpLayout = 'side-by-side';
+          updateClipPlayerLayoutUI();
+          if (e.currentTarget) e.currentTarget.blur();
+        });
+        bind('cp-view-director', 'click', (e) => {
+          state.cpLayout = 'director';
+          updateClipPlayerLayoutUI();
+          if (e.currentTarget) e.currentTarget.blur();
+        });
 
         bind('cp-unmute-float', 'click', (e) => { e.stopPropagation(); if ($('clipVideo1')) $('clipVideo1').muted = false; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton'; if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden'); });
         bind('clipVideo1', 'play', () => {
