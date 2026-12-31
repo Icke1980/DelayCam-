@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.17 – Vorher/Nachher-Filtervergleich &amp; Flüssiger Cam-2-Export ohne Aussetzer</title>
+  <title>DelayCam v6.18 – Fix für 2-Sekunden-Schwarzbild bei Kamera 2 (Auto-Codec-Erkennung &amp; Nahtlos-MSE)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.17)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.18)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -746,13 +746,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.17 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.18 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.17</span>
+      <span class="version-badge">v6.18</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -772,7 +772,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.17</span>
+        <span class="version-badge">v6.18</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -815,16 +815,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.17: Vorher/Nachher-Vergleichsbutton (gedrückt halten) für Farbfilter + tiefgreifender Fix gegen Kamera-2-Aussetzer &amp; Einfrieren im Regie-Schnitt!
+          Neu in v6.18: Ursachen-Fix für die 2-Sekunden-Schwarzbild-Aussetzer bei Kamera 2 (korrekter Codec beim Speichern + automatische WebM-Header-Erkennung heilt auch bereits gespeicherte Clips)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.17</strong></span>
-      <span class="version-badge">v6.17</span>
-      <span>· Vorher/Nachher-Filtervergleich · Flüssiger Cam-2-Export ohne Aussetzer · Adressleiste ausblendbar · 10 Cinema-Filter</span>
+      <span><strong>DelayCam v6.18</strong></span>
+      <span class="version-badge">v6.18</span>
+      <span>· Nahtloses Kamera-2-MSE ohne 2s-Aussetzer · Auto-Codec-Heilung · Vorher/Nachher-Filtervergleich · 10 Cinema-Filter</span>
     </div>
   </main>
 
@@ -1129,7 +1129,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.17</span>
+          <span class="version-badge">v6.18</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1836,7 +1836,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.17: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.18: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1852,7 +1852,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.17
+       HAUPTANWENDUNG: DelayCam v6.18
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1866,7 +1866,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.17';
+        const APP_VERSION = 'v6.18';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2097,6 +2097,7 @@
             this.pendingTrimEnd = 0;
             this.hasStartedPlayback = false;
             this.currentMime = '';
+            this.lastMime = '';
             this.timelineMap = [];
             this.clipSegments = [];
             this.lastObservedTime = 0;
@@ -2134,7 +2135,7 @@
               this.videoEl.load();
             }
             if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
-            if (clearClipRing) { this.clipSegments = []; this.segmentsReceived = 0; }
+            if (clearClipRing) { this.clipSegments = []; this.segmentsReceived = 0; this.lastMime = ''; }
           }
 
           initMSE(mimeType) {
@@ -2146,6 +2147,7 @@
 
             this.resetMSE(false);
             this.currentMime = chosen;
+            this.lastMime = chosen;
             const ms = new MediaSource();
             this.mediaSource = ms;
             this.objectUrl = URL.createObjectURL(ms);
@@ -2972,7 +2974,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.17 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.18 aktiv?`);
                 }
                 return;
               }
@@ -3804,6 +3806,10 @@
           if ($('btn-save-clip')) $('btn-save-clip').textContent = '⏳ Speichere...';
           if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '⏳ Speichere...';
 
+          // Echte MIME-Types (inkl. Opus-Audiospur!) VOR dem Zurücksetzen der MSE-Puffer sichern!
+          const savedMime1 = (c1 && (c1.currentMime || c1.lastMime || (c1.meta && c1.meta.mimeType))) || 'video/webm;codecs=vp8,opus';
+          const savedMime2 = (c2 && (c2.currentMime || c2.lastMime || (c2.meta && c2.meta.mimeType))) || savedMime1;
+
           // ZUERST laufende MSE-Pufferung stoppen & Decoder-RAM freigeben, BEVOR IndexedDB schreibt (verhindert Tablet-Absturz!)
           const shouldSwitchToLive = (state.mode === 'tablet' || state.mode === 'local') && !state.livePreviewVisible;
           if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
@@ -3838,10 +3844,10 @@
               width: c1 ? c1.meta.width : 1280,
               height: c1 ? c1.meta.height : 720,
               fps: c1 ? c1.meta.fps : 30,
-              mimeType: (c1 && c1.currentMime) || 'video/webm;codecs=vp8,opus',
+              mimeType: savedMime1,
               cam1Segments: primarySegs,
               cam2Segments: isDual ? res2.segments : null,
-              cam2MimeType: isDual ? ((c2 && c2.currentMime) || 'video/webm;codecs=vp8') : null,
+              cam2MimeType: isDual ? savedMime2 : null,
               cam1MicEnabled: !!(c1 && c1.micEnabled),
               cam2MicEnabled: !!(c2 && c2.micEnabled),
               cam1StartWallMs,
@@ -4013,10 +4019,38 @@
         /* =========================================================
            SEGMENT PLAYBACK ENGINE (CLIP-GALERIE & EXPORT)
            ========================================================= */
+        // Liest die echten WebM-Codecs (V_VP8/V_VP9 + A_OPUS/A_VORBIS) direkt aus dem Segment-Header aus!
+        // Heilt auch bereits gespeicherte Dual-Clips mit falschem cam2MimeType (verhindert 2s-Schwarzbild-Fallback!)
+        function detectWebmMimeFromBuffer(arrayBuffer) {
+          if (!arrayBuffer || arrayBuffer.byteLength < 32) return null;
+          try {
+            const len = Math.min(8192, arrayBuffer.byteLength);
+            const bytes = new Uint8Array(arrayBuffer, 0, len);
+            let ascii = '';
+            for (let i = 0; i < len; i++) {
+              const b = bytes[i];
+              ascii += (b >= 32 && b <= 126) ? String.fromCharCode(b) : ' ';
+            }
+            let vCodec = null;
+            if (ascii.includes('V_VP8')) vCodec = 'vp8';
+            else if (ascii.includes('V_VP9')) vCodec = 'vp9';
+            else if (ascii.includes('V_AV1')) vCodec = 'av01.0.04M.08';
+
+            let aCodec = null;
+            if (ascii.includes('A_OPUS')) aCodec = 'opus';
+            else if (ascii.includes('A_VORBIS')) aCodec = 'vorbis';
+
+            if (vCodec && aCodec) return `video/webm;codecs=${vCodec},${aCodec}`;
+            if (vCodec) return `video/webm;codecs=${vCodec}`;
+          } catch (_) {}
+          return null;
+        }
+
         class SegmentPlaybackEngine {
           constructor(videoEl) {
             this.videoEl = videoEl;
             this.engine = 'mse';
+            this.activeMime = '';
             this.objectUrl = null;
             this.mediaSource = null;
             this.playlistUrls = [];
@@ -4026,66 +4060,59 @@
             this.autoAdvancePlaylist = false;
             this.playlistFinished = false;
             this._onEndedBound = null;
+            this._loadGen = 0;
           }
 
           cleanup() {
+            this._loadGen += 1;
             if (this.videoEl && this._onEndedBound) {
               this.videoEl.removeEventListener('ended', this._onEndedBound);
               this._onEndedBound = null;
             }
             if (this.videoEl) { this.videoEl.pause(); this.videoEl.removeAttribute('src'); this.videoEl.load(); }
             this.mediaSource = null;
+            this.activeMime = '';
             if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
             for (const u of this.playlistUrls) URL.revokeObjectURL(u);
             this.playlistUrls = []; this.offsets = []; this.totalDur = 0; this.idx = 0;
             this.playlistFinished = false;
           }
 
-          loadSegments(segments, mimeType, opts = {}) {
+          _waitForMeta(timeoutMs = 1500) {
+            return new Promise((res) => {
+              if (!this.videoEl || this.videoEl.readyState >= 1) return res();
+              const done = () => { clearTimeout(t); res(); };
+              const t = setTimeout(done, timeoutMs);
+              this.videoEl.addEventListener('loadedmetadata', done, { once: true });
+            });
+          }
+
+          _tryLoadMSEWithMime(segments, mime, gen) {
             return new Promise((resolve) => {
-              this.cleanup();
-              this.autoAdvancePlaylist = !!opts.autoAdvancePlaylist;
-              if (!segments || segments.length === 0 || !this.videoEl) return resolve();
+              if (this._loadGen !== gen || !this.videoEl) return resolve(false);
+              if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) return resolve(false);
 
-              const waitForMeta = () => new Promise((res) => {
-                if (this.videoEl.readyState >= 1) return res();
-                const done = () => { clearTimeout(t); res(); };
-                const t = setTimeout(done, 1500);
-                this.videoEl.addEventListener('loadedmetadata', done, { once: true });
-              });
-
-              if (segments.length === 1) {
-                this.engine = 'native';
-                const blob = new Blob([segments[0].buffer], { type: mimeType || 'video/webm' });
-                this.objectUrl = URL.createObjectURL(blob);
-                this.totalDur = segments[0].duration || 2;
-                this.videoEl.src = this.objectUrl;
-                this.videoEl.load();
-                waitForMeta().then(resolve);
-                return;
-              }
-
-              const mime = mimeType || 'video/webm;codecs=vp8,opus';
-              if (typeof MediaSource === 'undefined' || !MediaSource.isTypeSupported(mime)) {
-                this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
-                waitForMeta().then(resolve);
-                return;
-              }
-
+              if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
               this.engine = 'mse';
+              this.activeMime = mime;
               const ms = new MediaSource();
               this.mediaSource = ms;
               this.objectUrl = URL.createObjectURL(ms);
               this.totalDur = segments.reduce((a, s) => a + (s.duration || 2), 0);
               this.videoEl.src = this.objectUrl;
 
+              const openTimeout = setTimeout(() => {
+                if (this.mediaSource === ms) resolve(false);
+              }, 2500);
+
               ms.addEventListener('sourceopen', async () => {
-                if (this.mediaSource !== ms) return resolve();
+                clearTimeout(openTimeout);
+                if (this._loadGen !== gen || this.mediaSource !== ms) return resolve(false);
                 try {
                   const sb = ms.addSourceBuffer(mime);
                   sb.mode = 'sequence';
                   for (const seg of segments) {
-                    if (this.mediaSource !== ms || ms.readyState !== 'open') return resolve();
+                    if (this._loadGen !== gen || this.mediaSource !== ms || ms.readyState !== 'open') return resolve(false);
                     await new Promise((res, rej) => {
                       const onEnd = () => { clean(); res(); };
                       const onErr = (e) => { clean(); rej(e); };
@@ -4095,30 +4122,70 @@
                       try { sb.appendBuffer(seg.buffer); } catch (err) { clean(); rej(err); }
                     });
                   }
-                  if (this.mediaSource === ms && ms.readyState === 'open' && !sb.updating) {
+                  if (this._loadGen !== gen || this.mediaSource !== ms) return resolve(false);
+                  if (ms.readyState === 'open' && !sb.updating) {
                     if (sb.buffered.length > 0) {
                       try { ms.duration = sb.buffered.end(sb.buffered.length - 1); } catch (_) {}
                     }
                     ms.endOfStream();
                   }
-                  await waitForMeta();
+                  await this._waitForMeta();
+                  if (this._loadGen !== gen || this.mediaSource !== ms) return resolve(false);
 
-                  // Schutz vor abgeschnittenem MSE-Puffer (verhindert 2MB-Abbruch bei Export)
                   const bufEnd = this.getBufferedEnd();
-                  if (this.totalDur > 2.5 && bufEnd > 0 && bufEnd < this.totalDur * 0.85) {
-                    this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
-                    await waitForMeta();
+                  // Nur bei echtem MSE-Abbruch (>55 % abgeschnitten) scheitern, niemals wegen normaler 10-15% Recorder-Abweichung!
+                  if (this.totalDur > 3.0 && bufEnd > 0 && bufEnd < this.totalDur * 0.45) {
+                    return resolve(false);
                   }
-                  resolve();
+                  return resolve(bufEnd > 0);
                 } catch (_) {
-                  if (this.mediaSource === ms) {
-                    this.startPlaylist(segments, mime, this.autoAdvancePlaylist);
-                    await waitForMeta();
-                  }
-                  resolve();
+                  return resolve(false);
                 }
               }, { once: true });
             });
+          }
+
+          async loadSegments(segments, mimeType, opts = {}) {
+            this.cleanup();
+            const gen = this._loadGen;
+            this.autoAdvancePlaylist = !!opts.autoAdvancePlaylist;
+            if (!segments || segments.length === 0 || !this.videoEl) return;
+
+            const detectedMime = detectWebmMimeFromBuffer(segments[0].buffer);
+
+            if (segments.length === 1) {
+              this.engine = 'native';
+              this.activeMime = detectedMime || mimeType || 'video/webm';
+              const blob = new Blob([segments[0].buffer], { type: this.activeMime });
+              this.objectUrl = URL.createObjectURL(blob);
+              this.totalDur = segments[0].duration || 2;
+              this.videoEl.src = this.objectUrl;
+              this.videoEl.load();
+              await this._waitForMeta();
+              return;
+            }
+
+            // Geordnete Kandidatenliste: erkannter WebM-Header zuerst -> gespeicherter MIME -> Standard-Codecs
+            const rawCandidates = [
+              detectedMime,
+              mimeType,
+              'video/webm;codecs=vp8,opus',
+              'video/webm;codecs=vp9,opus',
+              'video/webm;codecs=vp8',
+              'video/webm;codecs=vp9'
+            ].filter(Boolean);
+            const candidates = [...new Set(rawCandidates)];
+
+            for (const cand of candidates) {
+              if (this._loadGen !== gen) return;
+              const ok = await this._tryLoadMSEWithMime(segments, cand, gen);
+              if (ok) return;
+            }
+
+            if (this._loadGen !== gen) return;
+            const fallbackMime = detectedMime || mimeType || 'video/webm;codecs=vp8,opus';
+            this.startPlaylist(segments, fallbackMime, this.autoAdvancePlaylist);
+            await this._waitForMeta();
           }
 
           startPlaylist(segments, mime, autoAdvance = false) {
@@ -5047,8 +5114,16 @@
           updateSyncUI();
 
           await state.cpPlayer1.loadSegments(segs1, clip.mimeType);
+          if (state.cpPlayer1.activeMime && state.cpPlayer1.activeMime !== clip.mimeType) {
+            clip.mimeType = state.cpPlayer1.activeMime;
+            saveClipToDB(clip).catch(() => {});
+          }
           if (isDual) {
             await state.cpPlayer2.loadSegments(segs2, clip.cam2MimeType || clip.mimeType);
+            if (state.cpPlayer2.activeMime && state.cpPlayer2.activeMime !== clip.cam2MimeType) {
+              clip.cam2MimeType = state.cpPlayer2.activeMime;
+              saveClipToDB(clip).catch(() => {});
+            }
             const auto = computeAutoDriftFromClip(clip, state.cpPlayer1.getDuration(), state.cpPlayer2.getDuration());
             clip.autoSyncRate = auto.rate;
             if (typeof clip.autoSyncOffsetMs !== 'number' || clip.autoSyncOffsetMs === 0) {
@@ -6074,7 +6149,8 @@
               const vid = camIdx === 2 ? rv2 : rv1;
               const bufCanvas = camIdx === 2 ? lastFrame2 : lastFrame1;
               const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
-              if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+              const hasBuf = (camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0;
+              if (vid && !vid.seeking && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
                 drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
                 const nowCap = Date.now();
                 if (camIdx === 2 ? (!hasLastFrame2 || nowCap - lastCap2At > 250) : (!hasLastFrame1 || nowCap - lastCap1At > 250)) {
@@ -6083,8 +6159,10 @@
                     else { hasLastFrame1 = true; lastCap1At = nowCap; }
                   }
                 }
-              } else if ((camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0) {
+              } else if (hasBuf) {
                 drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
+              } else if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
               }
             };
 
