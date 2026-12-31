@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.35 – Aufgeräumter Studio-Kopf (Standardmäßig großes Vorschau-Bild, Export-Dauer unten beim Export-Button)</title>
+  <title>DelayCam v6.36 – Neustart-Button neben Play &amp; aufgeräumter Zuschnitt-Reiter</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.35)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.36)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -762,13 +762,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.35 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.36 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.35</span>
+      <span class="version-badge">v6.36</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -789,7 +789,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.35</span>
+        <span class="version-badge">v6.36</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -832,15 +832,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.35: Aufgeräumter Regie-Studio-Kopf – Vorschau-Bild beim Bearbeiten immer groß (ohne Kompakt-Button), doppelte Schnittpunkt-Anzeige entfernt und Export-Dauer direkt unten neben „Als 1 Video erstellen“!
+          Neu in v6.36: Neuer „↺ Neustart“-Button direkt neben Play (springt zum Anfang bzw. Zuschnitt-Start), aufgeräumter „✂️ Zuschnitt“-Reiter ohne doppelte Buttons und schlanker „🎬 Regie-Studio“-Titel!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.35</strong></span>
-      <span class="version-badge">v6.35</span>
+      <span><strong>DelayCam v6.36</strong></span>
+      <span class="version-badge">v6.36</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1144,7 +1144,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.35</span>
+          <span class="version-badge">v6.36</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1246,7 +1246,10 @@
 
         <!-- Haupt-Steuerung im Clip-Player -->
         <div class="control-row" style="justify-content: space-between;">
-          <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
+          <div class="control-group">
+            <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
+            <button id="cp-btn-restart" class="btn" type="button" title="An den Anfang (bzw. Zuschnitt-Start) springen">↺ Neustart</button>
+          </div>
           <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
         </div>
 
@@ -1255,7 +1258,7 @@
              ========================================================= -->
         <div id="director-studio-section" class="studio-tabs-shell hidden">
           <div class="studio-tabs-header">
-            <strong id="director-studio-title" style="font-size: 0.94rem;">🎬 Regie-Studio (8 Reiter – tippen zum Auf-/Zuklappen)</strong>
+            <strong id="director-studio-title" style="font-size: 0.94rem;">🎬 Regie-Studio</strong>
           </div>
 
           <!-- 7 Reiter (Tabs) -->
@@ -1317,8 +1320,6 @@
             <div class="control-row">
               <button id="btn-vtrim-set-start" class="btn btn-sm btn-primary" type="button">📍 Anfang hier setzen</button>
               <button id="btn-vtrim-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende hier setzen</button>
-              <button id="btn-vtrim-preview" class="btn btn-sm" type="button">▶ Zuschnitt testen</button>
-              <button id="btn-vtrim-export" class="btn btn-sm btn-emerald" type="button">💾 Zuschnitt speichern</button>
               <button id="btn-vtrim-reset" class="btn btn-xs btn-danger hidden" type="button">↺ Zurücksetzen</button>
             </div>
 
@@ -1855,7 +1856,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.35: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.36: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1871,7 +1872,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.35
+       HAUPTANWENDUNG: DelayCam v6.36
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1885,7 +1886,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.35';
+        const APP_VERSION = 'v6.36';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3679,7 +3680,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.35 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.36 aktiv?`);
                 }
                 return;
               }
@@ -6281,7 +6282,7 @@
           if ($('director-studio-section')) $('director-studio-section').classList.remove('hidden');
           if ($('tab-btn-cuts')) $('tab-btn-cuts').classList.toggle('hidden', !isDual);
           if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
-          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio (8 Reiter – tippen zum Auf-/Zuklappen)' : '🎬 Video-Studio (6 Reiter – tippen zum Auf-/Zuklappen)';
+          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio' : '🎬 Video-Studio';
           if ($('fx-target-group')) $('fx-target-group').classList.toggle('hidden', !isDual);
           if ($('lbl-fx-crossfade')) $('lbl-fx-crossfade').classList.toggle('hidden', !isDual);
           if (!isDual && (state.activeStudioTab === 'cuts' || state.activeStudioTab === 'sync')) {
@@ -7185,7 +7186,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.35'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.36'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -7592,7 +7593,6 @@
           if ($('sel-export-quality')) $('sel-export-quality').disabled = true;
           if ($('sel-export-format')) $('sel-export-format').disabled = true;
           if ($('sel-export-codec')) $('sel-export-codec').disabled = true;
-          if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = true;
           if ($('btn-download-exported')) $('btn-download-exported').classList.add('hidden');
           if ($('export-progress-box')) $('export-progress-box').classList.remove('hidden');
           if ($('export-progress-fill')) $('export-progress-fill').style.width = '0%';
@@ -8732,7 +8732,6 @@
             if ($('sel-export-quality')) $('sel-export-quality').disabled = false;
             if ($('sel-export-format')) $('sel-export-format').disabled = false;
             if ($('sel-export-codec')) $('sel-export-codec').disabled = false;
-            if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = false;
             if ($('export-progress-box')) $('export-progress-box').classList.add('hidden');
             const modalStillOpen = !!($('modal-clips') && !$('modal-clips').classList.contains('hidden'));
             if (modalStillOpen && wasTabletMode && state.mode === 'tablet') {
@@ -8960,6 +8959,22 @@
 
         // Clip-Galerie Events (inkl. Vollbild, Sync & Regie)
         bind('cp-btn-play', 'click', toggleClipPlaySync);
+        bind('cp-btn-restart', 'click', (e) => {
+          const v1 = $('clipVideo1');
+          if (!state.activeClip || !v1 || !v1.src) return;
+          const trim = getClipTrimBounds(state.activeClip);
+          const wasPlaying = !v1.paused && !v1.ended;
+          seekBothClipPlayers(trim.start);
+          const dur = state.cpPlayer1 ? state.cpPlayer1.getDuration() : (state.activeClip.durationSec || 0);
+          if ($('cp-hud-time')) $('cp-hud-time').textContent = `${formatTime(trim.start)} / ${formatTime(dur)}`;
+          if ($('cp-fs-time')) $('cp-fs-time').textContent = formatTime(trim.start);
+          if (dur > 0) {
+            if ($('cp-slider')) $('cp-slider').value = Math.min(dur, trim.start).toFixed(2);
+            if ($('cp-fs-slider')) $('cp-fs-slider').value = Math.min(dur, trim.start).toFixed(2);
+          }
+          if (wasPlaying) attemptClipPlaySync();
+          if (e.currentTarget) e.currentTarget.blur();
+        });
         bind('cp-play-overlay', 'click', (e) => { e.stopPropagation(); toggleClipPlaySync(); });
         bind('cp-btn-fullscreen', 'click', () => { if (isClipInFullscreen()) exitClipFullscreen(); else enterClipFullscreen(); });
         bind('cp-fs-exit', 'click', (e) => { e.stopPropagation(); exitClipFullscreen(); });
@@ -9218,15 +9233,6 @@
           const trim = getClipTrimBounds(state.activeClip);
           showToast(`✂️ Video-Ende auf ${formatTime(trim.end)} gesetzt.`, 'info', 2000);
         });
-        bind('btn-vtrim-preview', 'click', () => {
-          if (!state.activeClip) return;
-          const trim = getClipTrimBounds(state.activeClip);
-          state.previewTrimBounds = true;
-          if ($('chk-preview-trim')) $('chk-preview-trim').checked = true;
-          seekBothClipPlayers(trim.start);
-          attemptClipPlaySync();
-        });
-        bind('btn-vtrim-export', 'click', exportDirectorVideo);
         bind('btn-vtrim-reset', 'click', () => {
           if (!state.activeClip) return;
           state.activeClip.trimStartSec = 0;
