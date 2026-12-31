@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.19 – High-FPS Handy-Puffer (Proxy-Modus) für flüssige Zeitlupen + leichtes 20fps-Live-Bild</title>
+  <title>DelayCam v6.20 – Einheitlicher High-FPS Handy-Puffer + Tablet-Zeitversatz &amp; einstellbare Tablet-Auflösung</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.19)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.20)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -292,8 +292,9 @@
     }
 
     .cam-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
-    .cam-slot video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
-    .cam-slot .live-video-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14; }
+    .cam-slot video { position: relative; z-index: 5; width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+    .cam-slot .live-video-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14; opacity: 1; }
+    .cam-slot .live-video-layer.live-bg-keepalive { opacity: 0 !important; pointer-events: none !important; z-index: 1 !important; }
     .player-video-wrap.layout-side-by-side #cam1-slot video { object-position: right center; }
     .player-video-wrap.layout-side-by-side #cam2-slot video { object-position: left center; }
     .cam-label-tag {
@@ -746,13 +747,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.19 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.20 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.19</span>
+      <span class="version-badge">v6.20</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -772,7 +773,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.19</span>
+        <span class="version-badge">v6.20</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -815,16 +816,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.19: 🚀 High-FPS Handy-Puffer (Profi-Modus) – Handys nehmen lokal verlustfrei mit max. FPS (z. B. 60fps) auf, übertragen ein leichtes 20fps-Live-Bild ans Tablet/Laptop und senden beim Speichern die Originaldaten in Ruhe nach!
+          Neu in v6.20: Ein einziger, nahtloser Modus! Handys puffern immer lokal in voller High-FPS-Qualität, das Tablet puffert das Live-Bild mit einem Klick selbst für den Zeitversatz – und die Tablet-Vorschau-Auflösung (360p bis Original/60fps) ist direkt am Tablet einstellbar!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.19</strong></span>
-      <span class="version-badge">v6.19</span>
-      <span>· 🚀 High-FPS Handy-Puffer (60fps lokal / 20fps Live) · Verlustfreier Clip-Transfer · Nahtlos-MSE · 10 Cinema-Filter</span>
+      <span><strong>DelayCam v6.20</strong></span>
+      <span class="version-badge">v6.20</span>
+      <span>· 🚀 Einheitlicher High-FPS Handy-Puffer · Lokaler Tablet-Zeitversatz · Einstellbare Tablet-Auflösung · 10 Cinema-Filter</span>
     </div>
   </main>
 
@@ -1053,8 +1054,7 @@
         </div>
 
         <div class="control-row">
-          <button id="btn-save-clip" class="btn btn-emerald" type="button">💾 Clip speichern (0.0s)</button>
-          <button id="btn-proxy-mode" class="btn btn-purple" type="button" title="Handys puffern lokal in voller FPS &amp; Qualität, zeigen ein leichtes 20fps-Live-Bild und übertragen Originaldaten erst beim Speichern">🚀 High-FPS Handy-Puffer: AUS</button>
+          <button id="btn-save-clip" class="btn btn-emerald" type="button">🚀 High-FPS Clip speichern (0.0s)</button>
           <button id="btn-player-clips" class="btn" type="button">📁 Clips ( <span id="player-clips-count">0</span> )</button>
         </div>
 
@@ -1083,7 +1083,16 @@
               <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="1" aria-label="Lautstärke" />
             </div>
             <button id="btn-fullscreen" class="btn btn-sm" type="button">⛶ Vollbild</button>
-            <button id="btn-toggle-live" class="btn btn-sm" type="button">👁 Live-Vorschau</button>
+            <div id="tablet-preview-group" class="volume-wrap" style="gap: 6px; padding: 3px 8px;">
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--cyan-bright); white-space: nowrap;">📺 Tablet-Bild:</span>
+              <select id="sel-tablet-preview-qual" class="select-input" style="width: auto; min-height: 34px; padding: 2px 8px; font-size: 0.82rem; border-color: rgba(34,211,238,0.45);" title="Auflösung &amp; FPS für Live- und Zeitversatz-Bild am Tablet (Handys nehmen unabhängig davon immer in voller High-FPS-Qualität auf)">
+                <option value="360p">360p · 15fps (Sparsam)</option>
+                <option value="480p" selected>480p · 20fps (Standard)</option>
+                <option value="720p">720p · 25fps (HD)</option>
+                <option value="1080p">1080p · 30fps (Full HD)</option>
+                <option value="max">Original · 60fps (Max)</option>
+              </select>
+            </div>
             <button id="btn-request-again" class="btn btn-sm btn-warn hidden" type="button">↻ Neu anfordern</button>
           </div>
           <button id="btn-reconnect-all" class="btn btn-sm hidden" type="button">↻ Erneut verbinden</button>
@@ -1116,7 +1125,7 @@
           </div>
           <input id="clip-dur-slider" type="range" min="3" max="120" step="1" value="20" />
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
-            <span>Speichert exakt die letzten X Sekunden inkl. Auto-Zeitstempel-Abgleich.</span>
+            <span>Handys puffern diese Länge dauerhaft lokal in voller High-FPS-Qualität für flüssige Zeitlupen.</span>
             <strong id="clip-ready-label" style="color: var(--emerald);">Clip-Puffer: Kam 1: 0s</strong>
           </div>
         </div>
@@ -1139,7 +1148,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.19</span>
+          <span class="version-badge">v6.20</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1846,7 +1855,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.19: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.20: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1862,7 +1871,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.19
+       HAUPTANWENDUNG: DelayCam v6.20
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1876,7 +1885,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.19';
+        const APP_VERSION = 'v6.20';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1885,10 +1894,16 @@
         const LS_SPLIT_KEY = 'delaycam_split_orient';
         const LS_EXPORT_QUAL_KEY = 'delaycam_export_quality';
         const LS_EXPORT_FMT_KEY = 'delaycam_export_format';
-        const LS_PROXY_MODE_KEY = 'delaycam_pro_proxy_mode';
-        const PROXY_PREVIEW_FPS = 20;
+        const LS_TABLET_QUAL_KEY = 'delaycam_tablet_preview_qual';
         const PROXY_CHUNK_BYTES = 256 * 1024;
         const PROXY_MAX_RING_BYTES = 160 * 1024 * 1024;
+        const TABLET_PREVIEW_PRESETS = {
+          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 500000,  delayBps: 550000 },
+          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 950000,  delayBps: 900000 },
+          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 1800000, delayBps: 1600000 },
+          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 3200000, delayBps: 2600000 },
+          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 5500000, delayBps: 4000000 }
+        };
         const EXPORT_PRESETS = {
           '720p-low':   { label: '720p Sparsam',  longEdge: 1280, shortEdge: 720,  square: 720,  bps: 1800000, fps: 24 },
           '720p-std':   { label: '720p Standard', longEdge: 1280, shortEdge: 720,  square: 720,  bps: 2600000, fps: 30 },
@@ -1988,11 +2003,17 @@
         function saveSplitOrient(orient) {
           try { localStorage.setItem(LS_SPLIT_KEY, orient); } catch (_) {}
         }
-        function getSavedProxyMode() {
-          try { return localStorage.getItem(LS_PROXY_MODE_KEY) === '1'; } catch (_) { return false; }
+        function getSavedTabletPreviewQual() {
+          try {
+            const v = localStorage.getItem(LS_TABLET_QUAL_KEY);
+            return (v && TABLET_PREVIEW_PRESETS[v]) ? v : '480p';
+          } catch (_) { return '480p'; }
         }
-        function saveProxyModePref(enabled) {
-          try { localStorage.setItem(LS_PROXY_MODE_KEY, enabled ? '1' : '0'); } catch (_) {}
+        function saveTabletPreviewQual(key) {
+          try { localStorage.setItem(LS_TABLET_QUAL_KEY, key); } catch (_) {}
+        }
+        function getTabletPreviewPreset() {
+          return TABLET_PREVIEW_PRESETS[state.tabletPreviewQual] || TABLET_PREVIEW_PRESETS['480p'];
         }
 
         /* =========================================================
@@ -2029,12 +2050,14 @@
           senderLiveCallAt: 0,
           senderProxyActive: false,
           senderProxyClipSec: 20,
-          senderProxyPreviewFps: PROXY_PREVIEW_FPS,
+          senderProxyTargetShort: 480,
+          senderProxyPreviewFps: 20,
+          senderProxyPreviewBps: 950000,
           senderLocalRing: [],
           senderIsTransferring: false,
           senderProxyTransferAbort: false,
 
-          proProxyMode: getSavedProxyMode(),
+          tabletPreviewQual: getSavedTabletPreviewQual(),
           proxyTransfer: null,
           proxyConfigTimer: null,
 
@@ -2137,6 +2160,14 @@
             this.smoothedDelayErr = 0;
             this.lastHardJumpAt = 0;
             this.edgePaused = false;
+            this.hasOwnClockMap = false;
+            this.liveStream = null;
+            this.localDelayRecorder = null;
+            this.localDelayTimer = null;
+            this.localDelayChunks = [];
+            this.localDelayWallStart = 0;
+            this.localDelayGen = 0;
+            this.localDelayVideoOnly = false;
             this.proxyStatus = { durSec: 0, segCount: 0, bytes: 0, fps: 0, width: 0, height: 0, updatedAt: 0 };
           }
 
@@ -2160,13 +2191,123 @@
             this.smoothedDelayErr = 0;
             this.lastHardJumpAt = 0;
             this.edgePaused = false;
+            this.hasOwnClockMap = false;
             if (this.videoEl) {
               this.videoEl.pause();
               this.videoEl.removeAttribute('src');
               this.videoEl.load();
             }
             if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null; }
-            if (clearClipRing) { this.clipSegments = []; this.segmentsReceived = 0; this.lastMime = ''; this.proxyStatus = { durSec: 0, segCount: 0, bytes: 0, fps: 0, width: 0, height: 0, updatedAt: 0 }; }
+            if (clearClipRing) {
+              this.clipSegments = []; this.segmentsReceived = 0; this.lastMime = '';
+              this.localDelayVideoOnly = false;
+              this.proxyStatus = { durSec: 0, segCount: 0, bytes: 0, fps: 0, width: 0, height: 0, updatedAt: 0 };
+            }
+          }
+
+          stopLocalDelayRecorder() {
+            this.localDelayGen += 1;
+            if (this.localDelayTimer) { clearTimeout(this.localDelayTimer); this.localDelayTimer = null; }
+            if (this.localDelayRecorder) {
+              const rec = this.localDelayRecorder;
+              this.localDelayRecorder = null;
+              try { if (rec.state !== 'inactive') rec.stop(); } catch (_) {}
+            }
+            this.localDelayChunks = [];
+          }
+
+          startLocalDelayRecorder() {
+            this.stopLocalDelayRecorder();
+            if (state.isBufferingStopped || !this.liveStream) return;
+            const vTracks = this.liveStream.getVideoTracks().filter(t => t.readyState === 'live');
+            if (vTracks.length === 0) return;
+
+            const gen = this.localDelayGen;
+
+            const launch = () => {
+              if (this.localDelayGen !== gen || state.isBufferingStopped || !this.liveStream) return;
+              const liveV = this.liveStream.getVideoTracks().filter(t => t.readyState === 'live');
+              if (liveV.length === 0) return;
+              const liveA = this.localDelayVideoOnly ? [] : this.liveStream.getAudioTracks().filter(t => t.readyState === 'live');
+              const includeAudio = liveA.length > 0;
+              const mimeType = pickBestMime(includeAudio);
+              const recStream = new MediaStream(includeAudio ? [...liveV, ...liveA] : [...liveV]);
+              let emptyCount = 0;
+
+              const startOneSeg = () => {
+                if (this.localDelayGen !== gen || state.isBufferingStopped || !this.liveStream) return;
+                try {
+                  const preset = getTabletPreviewPreset();
+                  const rec = new MediaRecorder(recStream, {
+                    mimeType,
+                    videoBitsPerSecond: preset.delayBps || 900000,
+                    audioBitsPerSecond: 48000
+                  });
+                  this.localDelayRecorder = rec;
+                  this.localDelayChunks = [];
+                  this.localDelayWallStart = Date.now();
+                  rec.onstart = () => { this.localDelayWallStart = Date.now(); };
+                  rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) this.localDelayChunks.push(ev.data); };
+                  rec.onerror = () => {
+                    if (includeAudio && !this.localDelayVideoOnly && this.localDelayGen === gen) {
+                      this.localDelayVideoOnly = true;
+                      this.startLocalDelayRecorder();
+                    }
+                  };
+                  rec.onstop = async () => {
+                    const wallStart = this.localDelayWallStart;
+                    const wallEnd = Date.now();
+                    const durationMs = Math.max(200, wallEnd - wallStart);
+                    const chunks = this.localDelayChunks;
+                    this.localDelayChunks = [];
+                    if (this.localDelayGen === gen && this.localDelayRecorder === rec && !state.isBufferingStopped) {
+                      startOneSeg();
+                    }
+                    if (chunks.length > 0) {
+                      try {
+                        const blob = new Blob(chunks, { type: mimeType });
+                        if (blob.size > 600) {
+                          emptyCount = 0;
+                          const buf = await blob.arrayBuffer();
+                          if (this.localDelayGen === gen && !state.isBufferingStopped) {
+                            this.pushSegment(buf, wallStart, wallEnd, durationMs, mimeType, { storeInClipRing: false, useOwnClock: true });
+                          }
+                          return;
+                        }
+                      } catch (_) {}
+                    }
+                    // Fallback auf Video-only, falls WebRTC-Remote-Audio im MediaRecorder leere Blobs erzeugt
+                    emptyCount += 1;
+                    if (includeAudio && !this.localDelayVideoOnly && emptyCount >= 1 && this.localDelayGen === gen) {
+                      this.localDelayVideoOnly = true;
+                      this.startLocalDelayRecorder();
+                    }
+                  };
+                  rec.start();
+                  this.localDelayTimer = setTimeout(() => {
+                    if (this.localDelayGen === gen && this.localDelayRecorder === rec && rec.state === 'recording') {
+                      try { rec.stop(); } catch (_) {}
+                    }
+                  }, SEGMENT_MS);
+                } catch (_) {
+                  if (includeAudio && !this.localDelayVideoOnly && this.localDelayGen === gen) {
+                    this.localDelayVideoOnly = true;
+                    this.startLocalDelayRecorder();
+                  }
+                }
+              };
+              startOneSeg();
+            };
+
+            // Kurz warten, bis der erste WebRTC-Frame dekodiert ist (verhindert 0×0-Startsegment!)
+            if (this.liveVideoEl && this.liveVideoEl.readyState < 2) {
+              let started = false;
+              const go = () => { if (!started) { started = true; clearTimeout(tm); launch(); } };
+              const tm = setTimeout(go, 1200);
+              this.liveVideoEl.addEventListener('loadeddata', go, { once: true });
+            } else {
+              launch();
+            }
           }
 
           initMSE(mimeType) {
@@ -2222,17 +2363,22 @@
             }, { once: true });
           }
 
-          pushSegment(arrayBuffer, camWallStart, camWallEnd, durationMs, mimeType) {
+          pushSegment(arrayBuffer, camWallStart, camWallEnd, durationMs, mimeType, opts = {}) {
             if (state.isBufferingStopped) return;
+            const storeInClipRing = opts.storeInClipRing !== undefined ? !!opts.storeInClipRing : true;
+            const useOwnClock = !!opts.useOwnClock;
             this.segmentsReceived += 1;
             this.bytesWindow += arrayBuffer.byteLength;
 
             const durationSec = Math.max(0.2, (durationMs || 2000) / 1000);
-            const wallStart = camWallStart - this.clockOffsetMs;
-            const wallEnd = camWallEnd - this.clockOffsetMs;
+            const wallStart = useOwnClock ? camWallStart : (camWallStart - this.clockOffsetMs);
+            const wallEnd = useOwnClock ? camWallEnd : (camWallEnd - this.clockOffsetMs);
+            if (useOwnClock) this.hasOwnClockMap = true;
 
-            this.clipSegments.push({ buffer: arrayBuffer.slice(0), wallStart, wallEnd, durationSec });
-            this.trimClipRing();
+            if (storeInClipRing) {
+              this.clipSegments.push({ buffer: arrayBuffer.slice(0), wallStart, wallEnd, durationSec });
+              this.trimClipRing();
+            }
 
             if (!this.mediaSource || (mimeType && this.currentMime && mimeType !== this.currentMime)) {
               this.initMSE(mimeType || this.meta.mimeType);
@@ -2391,7 +2537,7 @@
             const v = this.videoEl;
             const r = this.getBufferRange();
             if (!v || r.duration <= 0) return 0;
-            if (this.timelineMap.length > 0 && (state.mode === 'local' || this.hasClockSync)) {
+            if (this.timelineMap.length > 0 && (state.mode === 'local' || this.hasClockSync || this.hasOwnClockMap)) {
               const wallNow = this.mediaTimeToWallTime(v.currentTime);
               if (wallNow !== null) return Math.max(0, (Date.now() - wallNow) / 1000);
             }
@@ -2401,11 +2547,13 @@
           getClipTotalSec() { return this.clipSegments.reduce((acc, s) => acc + s.durationSec, 0); }
 
           closeConnection() {
+            this.stopLocalDelayRecorder();
             if (this.liveCall) { try { this.liveCall.close(); } catch (_) {} this.liveCall = null; }
             if (this.conn) { try { this.conn.close(); } catch (_) {} this.conn = null; }
             this.connected = false;
             this.hasClockSync = false;
-            if (this.liveVideoEl) { this.liveVideoEl.srcObject = null; this.liveVideoEl.classList.add('hidden'); }
+            this.liveStream = null;
+            if (this.liveVideoEl) { this.liveVideoEl.srcObject = null; this.liveVideoEl.classList.add('hidden'); this.liveVideoEl.classList.remove('live-bg-keepalive'); }
           }
         }
 
@@ -2689,8 +2837,15 @@
           sendSenderProxyStatus();
         }
 
-        function throttleLiveCallVideo(call, maxFps = PROXY_PREVIEW_FPS, scaleDown = 2, maxBitrate = 850000) {
+        function computeSenderPreviewScaleDown(targetShort) {
+          const shortSide = Math.min(state.actualWidth || 1280, state.actualHeight || 720);
+          if (!targetShort || targetShort >= shortSide) return 1;
+          return Number(clamp(shortSide / targetShort, 1, 4).toFixed(2));
+        }
+
+        function throttleLiveCallVideo(call, targetShort = 480, maxFps = 20, maxBitrate = 950000) {
           if (!call) return;
+          const scaleDown = computeSenderPreviewScaleDown(targetShort);
           let tries = 0;
           const applyParams = async () => {
             if (state.senderLiveCall !== call) return;
@@ -2720,24 +2875,33 @@
             }
             if (++tries < 15) setTimeout(applyParams, 220);
           };
-          setTimeout(applyParams, 180);
+          setTimeout(applyParams, 150);
         }
 
-        function startSenderProxyMode(clipSec, previewFps) {
+        function updateSenderProxyModeLabel() {
+          if (!$('sender-mode-stat')) return;
+          const shortSide = Math.min(state.actualWidth || 1280, state.actualHeight || 720);
+          const outP = Math.min(shortSide, state.senderProxyTargetShort || 480);
+          $('sender-mode-stat').textContent = `Modus: 🚀 ${state.actualFps}fps lokal · Tablet ${outP}p@${state.senderProxyPreviewFps}fps`;
+        }
+
+        function startSenderProxyMode(clipSec, previewFps, targetShort, previewBps) {
           state.senderProxyActive = true;
           state.senderLiveActive = true;
           state.senderStreamingPaused = false;
           state.senderIsTransferring = false;
           state.senderProxyTransferAbort = false;
           if (typeof clipSec === 'number' && Number.isFinite(clipSec)) state.senderProxyClipSec = clamp(Math.round(clipSec), 3, 120);
-          if (typeof previewFps === 'number' && Number.isFinite(previewFps)) state.senderProxyPreviewFps = clamp(Math.round(previewFps), 10, 30);
+          if (typeof previewFps === 'number' && Number.isFinite(previewFps)) state.senderProxyPreviewFps = clamp(Math.round(previewFps), 10, 60);
+          if (typeof targetShort === 'number' && Number.isFinite(targetShort)) state.senderProxyTargetShort = clamp(Math.round(targetShort), 240, 2160);
+          if (typeof previewBps === 'number' && Number.isFinite(previewBps)) state.senderProxyPreviewBps = clamp(Math.round(previewBps), 250000, 8000000);
           trimSenderLocalRing();
 
-          if ($('sender-mode-stat')) $('sender-mode-stat').textContent = `Modus: 🚀 High-FPS (${state.actualFps}fps lokal / ${state.senderProxyPreviewFps}fps Live)`;
+          updateSenderProxyModeLabel();
           if ($('sender-proxy-stat')) $('sender-proxy-stat').classList.remove('hidden');
           sendSenderProxyStatus();
 
-          // Leichtes Live-Bild (Video-only, 20fps, halbierte Auflösung) + lokaler High-FPS-Ringpuffer
+          // WebRTC Live-Stream in am Tablet gewählter Auflösung/FPS + lokaler High-FPS-Ringpuffer
           startSenderLiveCall(true);
           startSenderSegmentLoop((buf, ws, we, durMs, mime) => pushSenderLocalSegment(buf, ws, we, durMs, mime), true);
         }
@@ -2864,7 +3028,7 @@
             if (state.senderProxyActive && state.senderTabletConn && state.senderTabletConn.open) {
               setTimeout(() => {
                 if (state.senderProxyActive && !state.senderIsTransferring && state.senderTabletConn && state.senderTabletConn.open) {
-                  startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps);
+                  startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps, state.senderProxyTargetShort, state.senderProxyPreviewBps);
                 }
               }, 350);
             }
@@ -2994,7 +3158,7 @@
             const wantLive = !!(conn.metadata && conn.metadata.startLive);
             if (wantProxy) {
               showToast(`Mit Tablet verbunden – 🚀 High-FPS Lokal-Puffer (${state.actualFps}fps) aktiv!`, 'success', 3000);
-              startSenderProxyMode(conn.metadata.clipSec || 20, conn.metadata.previewFps || PROXY_PREVIEW_FPS);
+              startSenderProxyMode(conn.metadata.clipSec || 20, conn.metadata.previewFps || 20, conn.metadata.targetShort || 480, conn.metadata.previewBps || 950000);
             } else if (wantLive) {
               stopSenderProxyMode(true);
               state.senderLiveActive = true;
@@ -3059,7 +3223,20 @@
 
         function handleSenderRemoteCommand(cmd, msg = {}) {
           if (cmd === 'proxy-start') {
-            startSenderProxyMode(msg.clipSec || state.senderProxyClipSec || 20, msg.previewFps || PROXY_PREVIEW_FPS);
+            startSenderProxyMode(
+              msg.clipSec || state.senderProxyClipSec || 20,
+              msg.previewFps || state.senderProxyPreviewFps || 20,
+              msg.targetShort || state.senderProxyTargetShort || 480,
+              msg.previewBps || state.senderProxyPreviewBps || 950000
+            );
+          } else if (cmd === 'proxy-preview-config') {
+            if (typeof msg.previewFps === 'number') state.senderProxyPreviewFps = clamp(Math.round(msg.previewFps), 10, 60);
+            if (typeof msg.targetShort === 'number') state.senderProxyTargetShort = clamp(Math.round(msg.targetShort), 240, 2160);
+            if (typeof msg.previewBps === 'number') state.senderProxyPreviewBps = clamp(Math.round(msg.previewBps), 250000, 8000000);
+            updateSenderProxyModeLabel();
+            if (state.senderLiveCall) {
+              throttleLiveCallVideo(state.senderLiveCall, state.senderProxyTargetShort, state.senderProxyPreviewFps, state.senderProxyPreviewBps);
+            }
           } else if (cmd === 'proxy-config') {
             if (typeof msg.clipSec === 'number') state.senderProxyClipSec = clamp(Math.round(msg.clipSec), 3, 120);
             trimSenderLocalRing();
@@ -3093,7 +3270,7 @@
             if (!recentlyStarted) startSenderLiveCall(false);
           } else if (cmd === 'live-restart') {
             if (state.senderProxyActive) {
-              startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps);
+              startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps, state.senderProxyTargetShort, state.senderProxyPreviewBps);
             } else {
               state.senderLiveActive = true;
               state.senderStreamingPaused = true;
@@ -3124,12 +3301,10 @@
           if (!state.peer || !state.localStream || !state.roomCode) return;
           state.senderLiveCallAt = Date.now();
           try {
-            // Video-only Stream fürs Live-Bild (spart Bandbreite & verhindert Audio-Konflikt mit lokalem High-FPS-Recorder!)
-            const vTracks = state.localStream.getVideoTracks();
-            const callStream = (vTracks.length > 0) ? new MediaStream(vTracks) : state.localStream;
-            state.senderLiveCall = state.peer.call(peerIdFor(state.roomCode, 'tablet'), callStream, { metadata: { cam: state.mode === 'cam2' ? 2 : 1, lowFpsProxy: !!lowFpsProxy } });
+            // Video + Ton ans Tablet senden (liveVideo am Tablet ist stumm -> kein Echo, aber Tablet-Zeitversatz hat Ton!)
+            state.senderLiveCall = state.peer.call(peerIdFor(state.roomCode, 'tablet'), state.localStream, { metadata: { cam: state.mode === 'cam2' ? 2 : 1, lowFpsProxy: !!lowFpsProxy } });
             if (lowFpsProxy) {
-              throttleLiveCallVideo(state.senderLiveCall, state.senderProxyPreviewFps || PROXY_PREVIEW_FPS, 2, 850000);
+              throttleLiveCallVideo(state.senderLiveCall, state.senderProxyTargetShort || 480, state.senderProxyPreviewFps || 20, state.senderProxyPreviewBps || 950000);
             }
           } catch (_) {}
         }
@@ -3162,7 +3337,8 @@
           if ($('local-cam-bar')) $('local-cam-bar').classList.add('hidden');
           if ($('btn-request-again')) $('btn-request-again').classList.remove('hidden');
           if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.remove('hidden');
-          if ($('btn-proxy-mode')) $('btn-proxy-mode').classList.remove('hidden');
+          if ($('tablet-preview-group')) $('tablet-preview-group').classList.remove('hidden');
+          if ($('sel-tablet-preview-qual')) $('sel-tablet-preview-qual').value = state.tabletPreviewQual;
 
           initMonitorEngines();
           updateLayoutUI();
@@ -3170,7 +3346,7 @@
           applyAudioSourceSelection();
           updateDelayLockUI();
           setLivePreviewMode(true, false);
-          updateProxyModeUI();
+          updateTabletPreviewBadge();
           updateStopButtonUI();
           if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
           if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
@@ -3257,16 +3433,21 @@
               call.answer();
               cam.liveCall = call;
               call.on('stream', (stream) => {
+                cam.liveStream = stream;
                 if (cam.liveVideoEl) {
                   cam.liveVideoEl.srcObject = stream;
                   cam.liveVideoEl.muted = true;
                   cam.liveVideoEl.classList.remove('hidden');
+                  cam.liveVideoEl.classList.toggle('live-bg-keepalive', !state.livePreviewVisible);
                   cam.liveVideoEl.play().catch(() => {});
                 }
                 if (state.livePreviewVisible) {
                   if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
                   if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
-                  if ($('timeline-status')) $('timeline-status').textContent = '🔴 Live-Vorschau aktiv (Puffer gestoppt)';
+                  updateTabletPreviewBadge();
+                } else if (!state.isBufferingStopped) {
+                  // Zeitversatz ist bereits aktiv -> ankommenden Live-Stream sofort lokal auf dem Tablet mitpuffern!
+                  cam.startLocalDelayRecorder();
                 }
               });
             });
@@ -3275,14 +3456,15 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.19 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.20 aktiv?`);
                 }
                 return;
               }
               showSignalErrorBanner('Signaling-Fehler: ' + (err.type || err.message));
             });
 
-            const c1 = peer.connect(peerIdFor(code, 'cam1'), { reliable: true, serialization: 'binary', metadata: { startLive: startInLive, startProxy: !!state.proProxyMode, clipSec: state.clipDurationSec, previewFps: PROXY_PREVIEW_FPS } });
+            const pPreset = getTabletPreviewPreset();
+            const c1 = peer.connect(peerIdFor(code, 'cam1'), { reliable: true, serialization: 'binary', metadata: { startLive: true, startProxy: true, clipSec: state.clipDurationSec, previewFps: pPreset.fps, targetShort: pPreset.targetShort, previewBps: pPreset.rtcBps } });
             attachMonitorCameraConn('cam1', c1);
           } catch (err) {
             setConnectionPill('Fehler', 'err');
@@ -3310,13 +3492,17 @@
               if ($('buffer-title')) $('buffer-title').textContent = state.livePreviewVisible ? 'Starte Live-Bild...' : 'Puffere Stream...';
             }
             updateLayoutUI();
-            if (state.proProxyMode) {
-              try { conn.send({ type: 'cmd', cmd: 'proxy-start', clipSec: state.clipDurationSec, previewFps: PROXY_PREVIEW_FPS }); } catch (_) {}
-            } else if (state.livePreviewVisible) {
-              try { conn.send({ type: 'cmd', cmd: 'live-start' }); } catch (_) {}
-            } else if (state.isBufferingStopped) {
-              try { conn.send({ type: 'cmd', cmd: 'buffer-stop' }); } catch (_) {}
-            }
+            const pPreset = getTabletPreviewPreset();
+            try {
+              conn.send({
+                type: 'cmd',
+                cmd: 'proxy-start',
+                clipSec: state.clipDurationSec,
+                previewFps: pPreset.fps,
+                targetShort: pPreset.targetShort,
+                previewBps: pPreset.rtcBps
+              });
+            } catch (_) {}
           });
 
           conn.on('data', (msg) => {
@@ -3385,58 +3571,35 @@
           });
         }
 
-        function updateProxyModeUI() {
-          const active = !!(state.proProxyMode && state.mode === 'tablet');
-          const btn = $('btn-proxy-mode');
-          if (btn) {
-            btn.textContent = active ? '🚀 High-FPS Handy-Puffer: AN' : '🚀 High-FPS Handy-Puffer: AUS';
-            btn.classList.toggle('btn-emerald', active);
-            btn.classList.toggle('btn-purple', !active);
-          }
+        function updateTabletPreviewBadge() {
+          const p = getTabletPreviewPreset();
           if ($('hud-live-badge')) {
-            $('hud-live-badge').textContent = active
-              ? `🚀 HIGH-FPS HANDY-PUFFER · Live ${PROXY_PREVIEW_FPS}fps`
-              : '🔴 LIVE-VORSCHAU · Puffer gestoppt';
+            $('hud-live-badge').textContent = state.mode === 'tablet'
+              ? `🔴 LIVE (${p.label}) · 🚀 Handys puffern High-FPS`
+              : '🔴 LIVE-VORSCHAU · Zeitversatz aus';
           }
-          if (active && $('timeline-status')) {
-            $('timeline-status').textContent = `🚀 High-FPS Lokal-Puffer aktiv (Live ${PROXY_PREVIEW_FPS}fps)`;
+          if (state.livePreviewVisible && $('timeline-status')) {
+            $('timeline-status').textContent = state.mode === 'tablet'
+              ? `🔴 Live (${p.label}) · Handys puffern High-FPS lokal`
+              : '🔴 Live-Vorschau (Zeitversatz aus)';
           }
         }
 
-        function setProProxyMode(enabled, notifyCameras = true) {
-          const next = !!enabled;
-          state.proProxyMode = next;
-          saveProxyModePref(next);
-          updateProxyModeUI();
-          if (state.mode !== 'tablet') return;
-
-          if (next) {
-            // In Profi-Modus wechseln: MSE-Puffer aus, leichtes Live-Bild an, Handys puffern lokal in max. FPS!
-            state.isBufferingStopped = true;
-            state.livePreviewVisible = true;
-            if (state.cams.cam1) state.cams.cam1.resetMSE(false);
-            if (state.cams.cam2) state.cams.cam2.resetMSE(false);
-            if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
-            if ($('hud-live-badge')) $('hud-live-badge').classList.remove('hidden');
-            if ($('hud-offset-1')) $('hud-offset-1').classList.add('hidden');
-            if ($('hud-offset-2')) $('hud-offset-2').classList.add('hidden');
-            if ($('btn-toggle-live')) {
-              $('btn-toggle-live').classList.add('btn-active');
-              $('btn-toggle-live').textContent = '👁 Live-Vorschau beenden';
-            }
-            updateStopButtonUI();
-            if (notifyCameras) {
-              sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: PROXY_PREVIEW_FPS });
-              showToast(`🚀 High-FPS Handy-Puffer aktiv: Handys nehmen lokal mit voller FPS auf, Live-Bild läuft sparsam (${PROXY_PREVIEW_FPS}fps).`, 'success', 4200);
-            }
-          } else {
-            cancelActiveProxyTransfer(false);
-            if (notifyCameras) {
-              sendCommandToCameras('proxy-stop');
-              if (state.livePreviewVisible) {
-                setTimeout(() => { if (!state.proProxyMode && state.livePreviewVisible) sendCommandToCameras('live-start'); }, 150);
-              }
-              showToast('High-FPS Handy-Puffer deaktiviert (Standard-Modus aktiv).', 'info', 2600);
+        function applyTabletPreviewQuality(qualKey, showNotice = true) {
+          if (!TABLET_PREVIEW_PRESETS[qualKey]) qualKey = '480p';
+          state.tabletPreviewQual = qualKey;
+          saveTabletPreviewQual(qualKey);
+          if ($('sel-tablet-preview-qual')) $('sel-tablet-preview-qual').value = qualKey;
+          const p = getTabletPreviewPreset();
+          updateTabletPreviewBadge();
+          if (state.mode === 'tablet') {
+            sendCommandToCameras('proxy-preview-config', {
+              targetShort: p.targetShort,
+              previewFps: p.fps,
+              previewBps: p.rtcBps
+            });
+            if (showNotice) {
+              showToast(`📺 Tablet-Bild auf ${p.label} umgestellt (Handy-Aufnahme bleibt in voller High-FPS-Qualität).`, 'info', 3000);
             }
           }
         }
@@ -3632,58 +3795,52 @@
             [c1, c2].forEach(c => { if (c) { c.kbps = Math.round((c.bytesWindow / 1024) / 2); c.bytesWindow = 0; } });
           }
 
-          const isProxy = !!(state.mode === 'tablet' && state.proProxyMode);
-          const c1ClipSec = isProxy ? (c1.proxyStatus ? c1.proxyStatus.durSec : 0) : c1.getClipTotalSec();
-          const c2ClipSec = isProxy ? (c2 && c2.proxyStatus ? c2.proxyStatus.durSec : 0) : (c2 ? c2.getClipTotalSec() : 0);
+          const isTablet = (state.mode === 'tablet');
+          const pPreset = getTabletPreviewPreset();
+          const c1ClipSec = isTablet ? (c1.proxyStatus ? c1.proxyStatus.durSec : 0) : c1.getClipTotalSec();
+          const c2ClipSec = isTablet ? (c2 && c2.proxyStatus ? c2.proxyStatus.durSec : 0) : (c2 ? c2.getClipTotalSec() : 0);
           const avail = Math.min(Math.max(c1ClipSec, c2ClipSec), state.clipDurationSec);
 
           if ($('clip-ready-label')) {
-            if (isProxy) {
+            if (isTablet) {
               const b1 = c1.proxyStatus ? formatBytes(c1.proxyStatus.bytes) : '0 KB';
               const b2 = c2 && c2.proxyStatus ? formatBytes(c2.proxyStatus.bytes) : '0 KB';
               const f1 = (c1.proxyStatus && c1.proxyStatus.fps) || c1.meta.fps || 30;
               const f2 = (c2 && c2.proxyStatus && c2.proxyStatus.fps) || (c2 && c2.meta.fps) || 30;
               $('clip-ready-label').textContent = (c2 && c2.connected)
-                ? `🚀 Handy-Puffer: K1: ${c1ClipSec.toFixed(0)}s@${f1}fps (${b1}) · K2: ${c2ClipSec.toFixed(0)}s@${f2}fps (${b2})`
+                ? `🚀 Handy-Puffer: K1 ${c1ClipSec.toFixed(0)}s@${f1}fps (${b1}) · K2 ${c2ClipSec.toFixed(0)}s@${f2}fps (${b2})`
                 : `🚀 Handy-Puffer: ${c1ClipSec.toFixed(1)}s @ ${f1}fps (${b1}) lokal bereit`;
             } else {
-              $('clip-ready-label').textContent = (c2 && c2.connected)
-                ? `Clip-Puffer: Kam 1: ${c1ClipSec.toFixed(0)}s · Kam 2: ${c2ClipSec.toFixed(0)}s`
-                : `Im Clip-Puffer: ${Math.min(c1ClipSec, state.clipDurationSec).toFixed(1)} / ${state.clipDurationSec} Sek.`;
+              $('clip-ready-label').textContent = `Im Clip-Puffer: ${Math.min(c1ClipSec, state.clipDurationSec).toFixed(1)} / ${state.clipDurationSec} Sek.`;
             }
           }
           if (!state.isSavingClip && $('btn-save-clip')) {
-            $('btn-save-clip').textContent = isProxy
-              ? `🚀 High-FPS Clip holen (${avail.toFixed(1)}s)`
+            $('btn-save-clip').textContent = isTablet
+              ? `🚀 High-FPS Clip speichern (${avail.toFixed(1)}s)`
               : `💾 Clip speichern (${avail.toFixed(1)}s)`;
           }
           if (!state.isSavingClip && $('fs-btn-save-clip')) {
-            $('fs-btn-save-clip').textContent = isProxy
-              ? `🚀 High-FPS (${avail.toFixed(0)}s)`
+            $('fs-btn-save-clip').textContent = isTablet
+              ? `🚀 Clip (${avail.toFixed(0)}s)`
               : '💾 Clip speichern';
           }
 
-          if (state.mode === 'tablet') {
-            if (isProxy) {
-              setDiag('diag-signal', (c1.connected ? `K1: 🚀 Live ${PROXY_PREVIEW_FPS}fps` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: 🚀 Live ${PROXY_PREVIEW_FPS}fps` : ''), c1.connected ? 'ok' : 'warn');
-            } else if (state.livePreviewVisible) {
-              setDiag('diag-signal', (c1.connected ? 'K1: 🔴 Live' : 'K1: Aus') + ((c2 && c2.connected) ? ' · K2: 🔴 Live' : ''), c1.connected ? 'ok' : 'warn');
-            } else {
-              setDiag('diag-signal', (c1.connected ? `K1: ${c1.kbps} KB/s` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: ${c2.kbps} KB/s` : ''), c1.connected ? 'ok' : 'warn');
-            }
+          const r1 = c1.getBufferRange(), r2 = c2 ? c2.getBufferRange() : { start: 0, end: 0, duration: 0 };
+          if (isTablet) {
+            const viewTag = state.livePreviewVisible ? 'Live' : 'Delay';
+            setDiag('diag-signal', (c1.connected ? `K1: ${pPreset.label} (${viewTag})` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: Aktiv` : ''), c1.connected ? 'ok' : 'warn');
+            const delayInfo = !state.isBufferingStopped ? `Delay ${r1.duration.toFixed(0)}s · ` : '';
+            setDiag('diag-buffer', `${delayInfo}🚀 Handy: K1 ${c1ClipSec.toFixed(0)}s` + ((c2 && c2.connected) ? ` | K2 ${c2ClipSec.toFixed(0)}s` : ''), (avail > 0 || r1.duration > 0) ? 'ok' : 'warn');
+            const lv1 = $('liveVideo1');
+            const rxStr = (lv1 && lv1.videoWidth > 0) ? ` (Tablet: ${lv1.videoWidth}×${lv1.videoHeight})` : '';
+            setDiag('diag-video', `Handy K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}` + ((c2 && c2.connected) ? ` · K2: ${c2.meta.width}×${c2.meta.height}@${c2.meta.fps}` : '') + rxStr, 'ok');
           } else {
             setDiag('diag-signal', 'Lokal (2s-Segmente)', 'ok');
-          }
-
-          const r1 = c1.getBufferRange(), r2 = c2 ? c2.getBufferRange() : { start: 0, end: 0, duration: 0 };
-          if (isProxy) {
-            setDiag('diag-buffer', `🚀 Lokal: K1 ${c1ClipSec.toFixed(0)}s` + ((c2 && c2.connected) ? ` | K2 ${c2ClipSec.toFixed(0)}s` : ''), avail > 0 ? 'ok' : 'warn');
-          } else {
-            const skipTotal = (c1.stallSkips || 0) + ((c2 && c2.stallSkips) || 0);
+            const skipTotal = c1.stallSkips || 0;
             const skipTag = skipTotal > 0 ? ` · ${skipTotal}× Lücke` : '';
-            setDiag('diag-buffer', `K1: ${c1.segmentsReceived} Seg. (${r1.duration.toFixed(0)}s)` + ((c2 && c2.connected) ? ` | K2: ${c2.segmentsReceived} Seg.` : '') + skipTag, r1.duration > 0 ? 'ok' : '');
+            setDiag('diag-buffer', `K1: ${c1.segmentsReceived} Seg. (${r1.duration.toFixed(0)}s)${skipTag}`, r1.duration > 0 ? 'ok' : '');
+            setDiag('diag-video', `K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}`, 'ok');
           }
-          setDiag('diag-video', `K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}` + ((c2 && c2.connected) ? ` · K2: ${c2.meta.width}×${c2.meta.height}@${c2.meta.fps}` : ''), 'ok');
           updatePlayerStageAspect();
 
           if (state.isBufferingStopped) return;
@@ -3699,7 +3856,7 @@
               c1.hasStartedPlayback = true;
               if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
               let startM1 = r1.end - state.delaySeconds;
-              if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+              if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync || c1.hasOwnClockMap)) {
                 const mFromWall = c1.wallTimeToMediaTime(masterWall);
                 if (mFromWall !== null) startM1 = mFromWall;
               }
@@ -3736,7 +3893,7 @@
               c1.edgePaused = true;
               lockStatusText = 'K1: Warte auf Puffer...';
               lockStatusLevel = 'warn';
-            } else if (canDelayLock && c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+            } else if (canDelayLock && c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync || c1.hasOwnClockMap)) {
               const wall1Now = c1.mediaTimeToWallTime(v1.currentTime);
               if (wall1Now !== null) {
                 const err1Sec = (masterWall - wall1Now) / 1000;
@@ -3944,89 +4101,135 @@
           }
         }
 
-        function stopBufferingCompletely(forLivePreview = false, silentToast = false) {
+        function stopBufferingCompletely(forLivePreview = true, silentToast = false) {
           state.isBufferingStopped = true;
+          state.livePreviewVisible = true;
           updateStopButtonUI();
-          if (state.mode === 'tablet') sendCommandToCameras(forLivePreview ? 'live-start' : 'buffer-stop');
-          else if (state.mode === 'local') { state.senderStreamingPaused = true; stopSenderSegmentRecorder(); }
 
-          if (state.cams.cam1) state.cams.cam1.resetMSE(false);
-          if (state.cams.cam2) state.cams.cam2.resetMSE(false);
-          if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
-          if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
-
-          if (forLivePreview) {
-            if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
-            if ($('hud-offset-1')) $('hud-offset-1').textContent = '⏹ Gestoppt';
-            if ($('hud-offset-2')) $('hud-offset-2').textContent = '⏹ Gestoppt';
-            if ($('timeline-status')) $('timeline-status').textContent = 'Live-Vorschau (Puffer gestoppt)';
-          } else {
-            if ($('stopped-overlay')) $('stopped-overlay').classList.remove('hidden');
-            if ($('hud-offset-1')) $('hud-offset-1').textContent = '⏹ Gestoppt';
-            if ($('hud-offset-2')) $('hud-offset-2').textContent = '⏹ Gestoppt';
-            if ($('timeline-status')) $('timeline-status').textContent = 'Puffer gestoppt';
-            if (!silentToast) showToast('Pufferung gestoppt. Clip-Puffer bleibt zum Speichern erhalten.', 'info', 2600);
+          if (state.mode === 'tablet') {
+            // Im einheitlichen Modus bleiben die Handys ungestört im High-FPS-Lokal-Puffer + Live-Stream!
+            // Wir stoppen nur den lokalen Tablet-Delay-Recorder und zeigen sofort das Live-Bild wieder an.
+            if (state.cams.cam1) { state.cams.cam1.stopLocalDelayRecorder(); state.cams.cam1.resetMSE(false); }
+            if (state.cams.cam2) { state.cams.cam2.stopLocalDelayRecorder(); state.cams.cam2.resetMSE(false); }
+            ['liveVideo1', 'liveVideo2'].forEach(id => {
+              const lv = $(id);
+              if (lv && lv.srcObject) {
+                lv.classList.remove('hidden', 'live-bg-keepalive');
+                lv.play().catch(() => {});
+              }
+            });
+          } else if (state.mode === 'local') {
+            state.senderStreamingPaused = true;
+            stopSenderSegmentRecorder();
+            if (state.cams.cam1) state.cams.cam1.resetMSE(false);
+            if (state.localStream && $('liveVideo1')) {
+              $('liveVideo1').srcObject = state.localStream;
+              $('liveVideo1').classList.remove('hidden', 'live-bg-keepalive');
+              $('liveVideo1').play().catch(() => {});
+            }
           }
+
+          if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
+          if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
+          if ($('btn-unmute-float')) $('btn-unmute-float').classList.add('hidden');
+          if ($('hud-live-badge')) $('hud-live-badge').classList.remove('hidden');
+          if ($('hud-offset-1')) $('hud-offset-1').classList.add('hidden');
+          if ($('hud-offset-2')) $('hud-offset-2').classList.add('hidden');
+          updateTabletPreviewBadge();
+          updatePlayerStageAspect();
           updatePlayPauseButton();
+          if (!silentToast) {
+            showToast(
+              state.mode === 'tablet'
+                ? '🔴 Live-Bild aktiv · Handys puffern weiter High-FPS im Hintergrund.'
+                : '🔴 Live-Vorschau aktiv (Zeitversatz gestoppt).',
+              'info',
+              2400
+            );
+          }
         }
 
         function resumeBufferingFresh() {
-          if (state.proProxyMode) setProProxyMode(false, false);
-          if (state.livePreviewVisible) setLivePreviewMode(false, false);
+          if (state.mode === 'tablet') {
+            const c1 = state.cams.cam1, c2 = state.cams.cam2;
+            const hasAnyLive = !!((c1 && c1.liveStream) || (c2 && c2.liveStream));
+            if (!hasAnyLive) {
+              showToast('Bitte warte kurz, bis das Live-Bild der Kamera verbunden ist.', 'warning', 2800);
+              return;
+            }
+          }
+
           state.isBufferingStopped = false;
+          state.livePreviewVisible = false;
           state.delayLockActive = true;
           state.smoothedDrift = 0; state.cam2EdgePaused = false;
           updateDelayLockUI();
           updateStopButtonUI();
 
-          if (state.cams.cam1) state.cams.cam1.resetMSE(true);
-          if (state.cams.cam2) state.cams.cam2.resetMSE(true);
+          if ($('hud-live-badge')) $('hud-live-badge').classList.add('hidden');
+          if ($('hud-offset-1')) $('hud-offset-1').classList.remove('hidden');
+          if ($('hud-offset-2')) $('hud-offset-2').classList.remove('hidden');
           if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
           if ($('buffer-overlay')) $('buffer-overlay').classList.remove('hidden');
-          if ($('buffer-title')) $('buffer-title').textContent = 'Puffere Stream...';
+          if ($('buffer-title')) $('buffer-title').textContent = state.mode === 'tablet' ? 'Puffere Zeitversatz am Tablet...' : 'Puffere Stream...';
           if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `0.0 / ${state.delaySeconds} Sek.`;
           if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = '0%';
-          if ($('timeline-status')) $('timeline-status').textContent = 'Aufnahme läuft';
+          if ($('timeline-status')) $('timeline-status').textContent = 'Zeitversatz-Puffer läuft';
 
-          if (state.mode === 'tablet') sendCommandToCameras('buffer-start');
-          else if (state.mode === 'local') {
+          if (state.mode === 'tablet') {
+            // Live-Videos im Hintergrund weiterlaufen lassen (keepalive), damit MediaRecorder auf dem Tablet sauber davon aufnimmt!
+            ['liveVideo1', 'liveVideo2'].forEach(id => {
+              const lv = $(id);
+              if (lv && lv.srcObject) {
+                lv.classList.remove('hidden');
+                lv.classList.add('live-bg-keepalive');
+                lv.play().catch(() => {});
+              }
+            });
+            if (state.cams.cam1) {
+              state.cams.cam1.resetMSE(false);
+              if (state.cams.cam1.liveStream) state.cams.cam1.startLocalDelayRecorder();
+            }
+            if (state.cams.cam2) {
+              state.cams.cam2.resetMSE(false);
+              if (state.cams.cam2.liveStream) state.cams.cam2.startLocalDelayRecorder();
+            }
+          } else if (state.mode === 'local') {
+            if ($('liveVideo1')) { $('liveVideo1').srcObject = null; $('liveVideo1').classList.add('hidden'); }
+            if (state.cams.cam1) state.cams.cam1.resetMSE(true);
             state.senderStreamingPaused = false; state.senderLiveActive = false;
             startSenderSegmentLoop((buf, ws, we, durMs, mime) => { if (state.cams.cam1) state.cams.cam1.pushSegment(buf, ws, we, durMs, mime); });
           }
+          updatePlayerStageAspect();
         }
 
         function setLivePreviewMode(visible, triggerAutoStop = true) {
-          state.livePreviewVisible = visible;
+          state.livePreviewVisible = !!visible;
           if ($('hud-live-badge')) $('hud-live-badge').classList.toggle('hidden', !visible);
           if ($('hud-offset-1')) $('hud-offset-1').classList.toggle('hidden', visible);
           if ($('hud-offset-2')) $('hud-offset-2').classList.toggle('hidden', visible);
-          if ($('btn-toggle-live')) {
-            $('btn-toggle-live').classList.toggle('btn-active', visible);
-            $('btn-toggle-live').textContent = visible ? '👁 Live-Vorschau beenden' : '👁 Live-Vorschau';
-          }
           if (visible) {
-            if (triggerAutoStop) stopBufferingCompletely(true);
+            if (triggerAutoStop) stopBufferingCompletely(true, true);
             if (state.mode === 'local' && state.localStream && $('liveVideo1')) {
               $('liveVideo1').srcObject = state.localStream;
-              $('liveVideo1').classList.remove('hidden');
+              $('liveVideo1').classList.remove('hidden', 'live-bg-keepalive');
               $('liveVideo1').play().catch(() => {});
             }
           } else {
-            ['liveVideo1', 'liveVideo2'].forEach(id => { const lv = $(id); if (lv) { lv.srcObject = null; lv.classList.add('hidden'); } });
-            if (state.mode === 'tablet') sendCommandToCameras('live-stop');
             if (triggerAutoStop && state.isBufferingStopped) resumeBufferingFresh();
           }
+          updateTabletPreviewBadge();
           updatePlayerStageAspect();
         }
 
         function updateStopButtonUI() {
           const btn = $('btn-stop-buffer'), fsBtn = $('fs-btn-stop-buffer');
           if (state.isBufferingStopped) {
-            if (btn) { btn.textContent = '▶ Puffer starten'; btn.classList.remove('btn-danger'); btn.classList.add('btn-emerald'); }
-            if (fsBtn) { fsBtn.textContent = '▶ Start'; fsBtn.classList.remove('btn-danger'); fsBtn.classList.add('btn-emerald'); }
+            if (btn) { btn.textContent = '⏱ Zeitversatz starten'; btn.classList.remove('btn-danger'); btn.classList.add('btn-emerald'); }
+            if (fsBtn) { fsBtn.textContent = '⏱ Delay'; fsBtn.classList.remove('btn-danger'); fsBtn.classList.add('btn-emerald'); }
           } else {
-            if (btn) { btn.textContent = '⏹ Stop'; btn.classList.remove('btn-emerald'); btn.classList.add('btn-danger'); }
-            if (fsBtn) { fsBtn.textContent = '⏹ Stop'; fsBtn.classList.remove('btn-emerald'); fsBtn.classList.add('btn-danger'); }
+            if (btn) { btn.textContent = '⏹ Live-Bild (Delay aus)'; btn.classList.remove('btn-emerald'); btn.classList.add('btn-danger'); }
+            if (fsBtn) { fsBtn.textContent = '🔴 Live'; fsBtn.classList.remove('btn-emerald'); fsBtn.classList.add('btn-danger'); }
           }
         }
 
@@ -4042,7 +4245,7 @@
           if ($('local-cam-bar')) $('local-cam-bar').classList.remove('hidden');
           if ($('btn-request-again')) $('btn-request-again').classList.add('hidden');
           if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.add('hidden');
-          if ($('btn-proxy-mode')) $('btn-proxy-mode').classList.add('hidden');
+          if ($('tablet-preview-group')) $('tablet-preview-group').classList.add('hidden');
           if ($('proxy-transfer-box')) $('proxy-transfer-box').classList.add('hidden');
 
           if ($('local-res-select')) $('local-res-select').value = state.resolutionKey;
@@ -4332,6 +4535,11 @@
             return;
           }
 
+          // Falls Tablet-Zeitversatz läuft, zuerst lokalen Delay-Recorder & MSE freigeben (schont RAM & wechselt sauber auf Live!)
+          if (!state.isBufferingStopped) {
+            stopBufferingCompletely(true, true);
+          }
+
           state.isSavingClip = true;
           if ($('btn-save-clip')) { $('btn-save-clip').disabled = true; $('btn-save-clip').textContent = '📥 Übertrage High-FPS...'; }
           if ($('fs-btn-save-clip')) { $('fs-btn-save-clip').disabled = true; $('fs-btn-save-clip').textContent = '📥 Lade...'; }
@@ -4483,7 +4691,7 @@
 
         async function saveCurrentClip() {
           if (state.isSavingClip) return;
-          if (state.mode === 'tablet' && state.proProxyMode) {
+          if (state.mode === 'tablet') {
             return fetchAndSaveHighFpsClip();
           }
           const c1 = state.cams.cam1, c2 = state.cams.cam2;
@@ -6567,21 +6775,17 @@
 
           // Hintergrund-Streams während des Exports pausieren (gibt 2 Hardware-Video-Decoder auf dem Tablet frei -> kein 30s-Absturz!)
           const hadLivePreview = !!state.livePreviewVisible;
-          const hadProProxy = !!(state.mode === 'tablet' && state.proProxyMode);
-          if (hadProProxy) {
+          const wasTabletMode = (state.mode === 'tablet');
+          if (wasTabletMode) {
+            if (!state.isBufferingStopped) stopBufferingCompletely(true, true);
             sendCommandToCameras('proxy-stop');
             ['liveVideo1', 'liveVideo2'].forEach(id => {
               const lv = $(id);
               if (lv) { lv.pause(); lv.srcObject = null; }
             });
-          } else if (hadLivePreview) {
-            if (state.mode === 'tablet') sendCommandToCameras('live-stop');
-            ['liveVideo1', 'liveVideo2'].forEach(id => {
-              const lv = $(id);
-              if (lv) { lv.pause(); lv.srcObject = null; }
-            });
-          } else if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
-            stopBufferingCompletely(false, true);
+          } else if (state.mode === 'local') {
+            if (!state.isBufferingStopped) stopBufferingCompletely(true, true);
+            if ($('liveVideo1')) { $('liveVideo1').pause(); $('liveVideo1').srcObject = null; }
           }
 
           // AudioContext direkt in der Benutzer-Geste anlegen (verhindert suspended auf Android Chrome)
@@ -7437,15 +7641,13 @@
             if ($('sel-export-format')) $('sel-export-format').disabled = false;
             if ($('btn-vtrim-export')) $('btn-vtrim-export').disabled = false;
             if ($('export-progress-box')) $('export-progress-box').classList.add('hidden');
-            // Hintergrund-Live-Bild bzw. High-FPS-Puffer nach Export sauber wiederherstellen
-            if (hadProProxy && state.proProxyMode && state.mode === 'tablet') {
-              sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: PROXY_PREVIEW_FPS });
-            } else if (hadLivePreview && state.livePreviewVisible) {
-              if (state.mode === 'tablet') sendCommandToCameras('live-restart');
-              else if (state.mode === 'local' && state.localStream && $('liveVideo1')) {
-                $('liveVideo1').srcObject = state.localStream;
-                $('liveVideo1').play().catch(() => {});
-              }
+            // Hintergrund-Live-Bild & High-FPS-Handy-Puffer nach Export sauber wiederherstellen
+            if (wasTabletMode && state.mode === 'tablet') {
+              const p = getTabletPreviewPreset();
+              sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: p.fps, targetShort: p.targetShort, previewBps: p.rtcBps });
+            } else if (state.mode === 'local' && hadLivePreview && state.localStream && $('liveVideo1')) {
+              $('liveVideo1').srcObject = state.localStream;
+              $('liveVideo1').play().catch(() => {});
             }
             // Kurze GC-Pause (350ms), bevor Vorschau-Decoder wieder hochfahren (verhindert RAM-Spitze nach Export!)
             if (state.activeClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
@@ -7532,11 +7734,11 @@
           if ($('clip-dur-slider')) $('clip-dur-slider').value = clamped;
           if ($('clip-dur-label')) $('clip-dur-label').textContent = `${clamped} Sek.`;
           document.querySelectorAll('.clip-preset').forEach(b => b.classList.toggle('btn-active', parseInt(b.dataset.clip, 10) === clamped));
-          if (state.mode === 'tablet' && state.proProxyMode) {
+          if (state.mode === 'tablet') {
             if (state.proxyConfigTimer) clearTimeout(state.proxyConfigTimer);
             state.proxyConfigTimer = setTimeout(() => {
               state.proxyConfigTimer = null;
-              if (state.mode === 'tablet' && state.proProxyMode) sendCommandToCameras('proxy-config', { clipSec: state.clipDurationSec });
+              if (state.mode === 'tablet') sendCommandToCameras('proxy-config', { clipSec: state.clipDurationSec });
             }, 250);
           }
         }
@@ -7552,7 +7754,7 @@
           c1.videoEl.playbackRate = 1.0;
           if ($('delayVideo2')) $('delayVideo2').playbackRate = 1.0;
           let targetM1 = r1.end - state.delaySeconds;
-          if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync)) {
+          if (c1.timelineMap.length > 0 && (state.mode === 'local' || c1.hasClockSync || c1.hasOwnClockMap)) {
             const mFromWall = c1.wallTimeToMediaTime(Date.now() - state.delaySeconds * 1000);
             if (mFromWall !== null) targetM1 = mFromWall;
           }
@@ -7635,7 +7837,7 @@
               sendSenderHello(state.senderTabletConn);
               if (state.senderTabletConn && state.senderTabletConn.open && state.senderProxyActive) {
                 state.senderLocalRing = [];
-                startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps);
+                startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps, state.senderProxyTargetShort, state.senderProxyPreviewBps);
               } else if (state.senderTabletConn && state.senderTabletConn.open && state.senderLiveActive) {
                 startSenderLiveCall(false);
               } else if (state.senderTabletConn && state.senderTabletConn.open && !state.senderStreamingPaused && !state.senderLiveActive) {
@@ -7665,16 +7867,9 @@
         bind('btn-banner-reconnect', 'click', () => connectMonitorToRoom(state.roomCode));
         bind('btn-reconnect-all', 'click', () => connectMonitorToRoom(state.roomCode));
         bind('btn-request-again', 'click', () => {
-          if (state.proProxyMode) {
-            sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: PROXY_PREVIEW_FPS });
-            showToast('High-FPS Handy-Puffer & Live-Bild neu angefordert.', 'info', 2400);
-          } else if (state.livePreviewVisible) {
-            sendCommandToCameras('live-restart');
-            showToast('Live-Bild erneut angefordert.', 'info', 2200);
-          } else {
-            sendCommandToCameras('buffer-start');
-            showToast('Stream erneut angefordert.', 'info', 2200);
-          }
+          const p = getTabletPreviewPreset();
+          sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: p.fps, targetShort: p.targetShort, previewBps: p.rtcBps });
+          showToast(`High-FPS Handy-Puffer & Tablet-Bild (${p.label}) neu angefordert.`, 'info', 2400);
         });
         bind('btn-layout-side', 'click', () => { state.preferredSplitOrient = 'side-by-side'; state.layoutMode = 'side-by-side'; saveSplitOrient('side-by-side'); updateLayoutUI(); });
         bind('btn-layout-stacked', 'click', () => { state.preferredSplitOrient = 'stacked'; state.layoutMode = 'stacked'; saveSplitOrient('stacked'); updateLayoutUI(); });
@@ -7702,7 +7897,7 @@
             updatePlayPauseButton();
           }
         }
-        function handleStopStartToggle() { if (state.isBufferingStopped) resumeBufferingFresh(); else stopBufferingCompletely(false); }
+        function handleStopStartToggle() { if (state.isBufferingStopped) resumeBufferingFresh(); else stopBufferingCompletely(true); }
 
         bind('btn-play-pause', 'click', handlePlayPauseToggle);
         bind('delayVideo1', 'play', updatePlayPauseButton);
@@ -7727,12 +7922,8 @@
           }
         });
         bind('btn-save-clip', 'click', saveCurrentClip);
-        bind('btn-proxy-mode', 'click', () => setProProxyMode(!state.proProxyMode, true));
         bind('btn-cancel-proxy-transfer', 'click', () => cancelActiveProxyTransfer(true));
-        bind('btn-toggle-live', 'click', () => {
-          if (state.proProxyMode) setProProxyMode(false, false);
-          setLivePreviewMode(!state.livePreviewVisible, true);
-        });
+        bind('sel-tablet-preview-qual', 'change', () => applyTabletPreviewQuality($('sel-tablet-preview-qual').value, true));
 
         // Live-Player Vollbild HUD
         bind('fsHudBar', 'click', (e) => e.stopPropagation());
