@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.26 – Aufgeräumte Tablet-Ansicht (Fester Auto-Zeitversatz, Start/Stop-Schalter) &amp; WebCodecs-Regie-Export</title>
+  <title>DelayCam v6.27 – Aufgeräumter Tablet-Monitor (1 smarter Notfall-Button, kein doppelter Clips-Button) &amp; WebCodecs-Export</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.26)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.27)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -761,13 +761,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.26 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.27 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.26</span>
+      <span class="version-badge">v6.27</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -787,7 +787,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.26</span>
+        <span class="version-badge">v6.27</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -830,15 +830,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.26: Aufgeräumte Tablet-Monitor-Ansicht – manueller Puffer-Regler, Sprung-/Pause-/Tempo-Tasten entfernt, dauerhaft stabiler Auto-Zeitversatz über einen klaren Start/Stop-Button (Zeitlupe im Regie-Studio bleibt komplett erhalten)!
+          Neu in v6.27: Noch übersichtlicherer Tablet-Monitor – doppelter Clips-Button entfernt (weiterhin oben in der Kopfzeile) und „Neu anfordern“ + „Erneut verbinden“ zu einem einzigen smarten Notfall-Button zusammengelegt!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.26</strong></span>
-      <span class="version-badge">v6.26</span>
+      <span><strong>DelayCam v6.27</strong></span>
+      <span class="version-badge">v6.27</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1066,7 +1066,6 @@
         <div class="control-row">
           <button id="btn-stop-buffer" class="btn btn-emerald" type="button" style="min-width: 185px;">⏱ Zeitversatz starten</button>
           <button id="btn-save-clip" class="btn btn-emerald" type="button">🚀 High-FPS Clip speichern (0.0s)</button>
-          <button id="btn-player-clips" class="btn" type="button">📁 Clips ( <span id="player-clips-count">0</span> )</button>
         </div>
 
         <div id="proxy-transfer-box" class="export-progress-box hidden">
@@ -1094,9 +1093,8 @@
                 <option value="max">Original · 60fps (Max)</option>
               </select>
             </div>
-            <button id="btn-request-again" class="btn btn-sm btn-warn hidden" type="button">↻ Neu anfordern</button>
           </div>
-          <button id="btn-reconnect-all" class="btn btn-sm hidden" type="button">↻ Erneut verbinden</button>
+          <button id="btn-smart-recover" class="btn btn-sm btn-warn hidden" type="button" title="1× tippen: Bild &amp; Puffer auffrischen · 2× tippen (oder wenn getrennt): komplett neu verbinden">↻ Bild / Verbindung neu</button>
         </div>
 
         <div class="setting-card">
@@ -1149,7 +1147,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.26</span>
+          <span class="version-badge">v6.27</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1863,7 +1861,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.26: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.27: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1879,7 +1877,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.26
+       HAUPTANWENDUNG: DelayCam v6.27
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1893,7 +1891,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.26';
+        const APP_VERSION = 'v6.27';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3569,8 +3567,7 @@
 
           if ($('monitor-connect-bar')) $('monitor-connect-bar').classList.remove('hidden');
           if ($('local-cam-bar')) $('local-cam-bar').classList.add('hidden');
-          if ($('btn-request-again')) $('btn-request-again').classList.remove('hidden');
-          if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.remove('hidden');
+          if ($('btn-smart-recover')) $('btn-smart-recover').classList.remove('hidden');
           if ($('tablet-preview-group')) $('tablet-preview-group').classList.remove('hidden');
           if ($('sel-tablet-preview-qual')) $('sel-tablet-preview-qual').value = state.tabletPreviewQual;
 
@@ -3688,7 +3685,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.26 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.27 aktiv?`);
                 }
                 return;
               }
@@ -4429,8 +4426,7 @@
           setConnectionPill('Lokal aktiv', 'ok');
           if ($('monitor-connect-bar')) $('monitor-connect-bar').classList.add('hidden');
           if ($('local-cam-bar')) $('local-cam-bar').classList.remove('hidden');
-          if ($('btn-request-again')) $('btn-request-again').classList.add('hidden');
-          if ($('btn-reconnect-all')) $('btn-reconnect-all').classList.add('hidden');
+          if ($('btn-smart-recover')) $('btn-smart-recover').classList.add('hidden');
           if ($('tablet-preview-group')) $('tablet-preview-group').classList.add('hidden');
           if ($('proxy-transfer-box')) $('proxy-transfer-box').classList.add('hidden');
 
@@ -5069,7 +5065,7 @@
           try {
             state.clipsList = await getAllClipsFromDB();
             const count = state.clipsList.length;
-            ['header-clips-count', 'home-clips-count', 'home-clips-btn-count', 'player-clips-count', 'modal-clips-count'].forEach(id => {
+            ['header-clips-count', 'home-clips-count', 'home-clips-btn-count', 'modal-clips-count'].forEach(id => {
               if ($(id)) $(id).textContent = count;
             });
             renderClipsList();
@@ -7184,7 +7180,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.26'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.27'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8891,7 +8887,6 @@
         } catch (_) {}
         bind('btn-header-clips', 'click', openClipsModal);
         bind('btn-home-open-clips', 'click', openClipsModal);
-        bind('btn-player-clips', 'click', openClipsModal);
         bind('btn-close-clips-modal', 'click', closeClipsModal);
         bind('modal-clips', 'click', (e) => { if (e.target === $('modal-clips')) closeClipsModal(); });
 
@@ -8948,11 +8943,29 @@
         bind('btn-connect-room', 'click', () => connectMonitorToRoom());
         bind('input-room-code', 'keydown', (e) => { if (e.key === 'Enter') connectMonitorToRoom(); });
         bind('btn-banner-reconnect', 'click', () => connectMonitorToRoom(state.roomCode));
-        bind('btn-reconnect-all', 'click', () => connectMonitorToRoom(state.roomCode));
-        bind('btn-request-again', 'click', () => {
-          const p = getTabletPreviewPreset();
-          sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: p.fps, targetShort: p.targetShort, previewBps: p.rtcBps });
-          showToast(`High-FPS Handy-Puffer & Tablet-Bild (${p.label}) neu angefordert.`, 'info', 2400);
+        let lastSmartRecoverAt = 0;
+        bind('btn-smart-recover', 'click', () => {
+          const now = Date.now();
+          const c1Open = !!(state.cams.cam1 && state.cams.cam1.conn && state.cams.cam1.conn.open);
+          const c2Open = !!(state.cams.cam2 && state.cams.cam2.conn && state.cams.cam2.conn.open);
+          const hasOpenConn = c1Open || c2Open;
+
+          if (!hasOpenConn || (now - lastSmartRecoverAt < 5000)) {
+            lastSmartRecoverAt = 0;
+            if (!state.roomCode) {
+              const inpCode = ($('input-room-code') ? $('input-room-code').value : '').replace(/\D/g, '').trim();
+              if (inpCode.length === 4) { connectMonitorToRoom(inpCode); return; }
+              showToast('Bitte oben zuerst einen 4-stelligen Raumcode eingeben.', 'warning', 2800);
+              return;
+            }
+            showToast(`Verbinde komplett neu mit Raum ${state.roomCode}...`, 'info', 2400);
+            connectMonitorToRoom(state.roomCode);
+          } else {
+            lastSmartRecoverAt = now;
+            const p = getTabletPreviewPreset();
+            sendCommandToCameras('proxy-start', { clipSec: state.clipDurationSec, previewFps: p.fps, targetShort: p.targetShort, previewBps: p.rtcBps });
+            showToast(`Bild & High-FPS-Puffer (${p.label}) neu angefordert. Nochmal tippen für kompletten Neuaufbau.`, 'info', 3600);
+          }
         });
         bind('btn-layout-side', 'click', () => { state.preferredSplitOrient = 'side-by-side'; state.layoutMode = 'side-by-side'; saveSplitOrient('side-by-side'); updateLayoutUI(); });
         bind('btn-layout-stacked', 'click', () => { state.preferredSplitOrient = 'stacked'; state.layoutMode = 'stacked'; saveSplitOrient('stacked'); updateLayoutUI(); });
