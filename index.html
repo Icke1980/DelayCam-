@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.14 – Cinema-Farbfilter, Zoom/Horizont, Übergänge, Timer, Titel &amp; Ton-Boost</title>
+  <title>DelayCam v6.15 – Vollflächige Live- &amp; Dual-Ansicht ohne schwarze Balken + Cinema-Studio</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.14)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.15)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -271,18 +271,27 @@
     .layout-switcher-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     .player-video-wrap {
-      position: relative; width: 100%; background: #000; border-radius: var(--radius-md);
+      position: relative; width: 100%; max-width: calc(74vh * var(--stage-ar, 1.7778));
+      aspect-ratio: var(--stage-ar, 1.7778); max-height: 74vh; min-height: 220px;
+      margin: 0 auto; background: #000; border-radius: var(--radius-md);
       overflow: hidden; border: 1px solid var(--border);
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px;
     }
-    .player-video-wrap.layout-side-by-side { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
-    .player-video-wrap.layout-stacked { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(460px, 74vh, 840px); }
+    .player-video-wrap.layout-side-by-side {
+      grid-template-columns: var(--cam1-fr, 1fr) var(--cam2-fr, 1fr);
+      grid-template-rows: 1fr;
+    }
+    .player-video-wrap.layout-stacked {
+      grid-template-columns: 1fr; grid-template-rows: 1fr 1fr;
+      max-width: 100%; aspect-ratio: auto; max-height: none;
+      height: clamp(480px, 76vh, 880px);
+    }
 
-    .cam-slot { position: relative; width: 100%; height: 100%; aspect-ratio: 16 / 9; max-height: 58vh; background: #000; overflow: hidden; }
-    .player-video-wrap.layout-side-by-side .cam-slot { max-height: 54vh; }
-    .player-video-wrap.layout-stacked .cam-slot { aspect-ratio: auto; max-height: none; min-height: 0; }
+    .cam-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
     .cam-slot video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
     .cam-slot .live-video-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14; }
+    .player-video-wrap.layout-side-by-side #cam1-slot video { object-position: right center; }
+    .player-video-wrap.layout-side-by-side #cam2-slot video { object-position: left center; }
     .cam-label-tag {
       position: absolute; bottom: 8px; left: 8px; z-index: 18;
       background: rgba(11, 18, 32, 0.84); border: 1px solid rgba(255, 255, 255, 0.22);
@@ -299,7 +308,8 @@
     .player-video-wrap:fullscreen, .player-video-wrap:-webkit-full-screen, .player-video-wrap.fs-fallback,
     .cp-video-grid:fullscreen, .cp-video-grid:-webkit-full-screen, .cp-video-grid.fs-fallback {
       position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important;
-      max-height: none !important; background: #000 !important; border: none !important;
+      max-width: none !important; max-height: none !important; min-height: 0 !important;
+      aspect-ratio: auto !important; background: #000 !important; border: none !important;
       border-radius: 0 !important; padding: 0 !important; margin: 0 !important; z-index: 99999 !important;
     }
 
@@ -460,6 +470,8 @@
       display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 3px;
     }
     .cp-video-grid.dual-side-by-side { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; }
+    .cp-video-grid.dual-side-by-side #cp-slot-1 video { object-position: right center; }
+    .cp-video-grid.dual-side-by-side #cp-slot-2 video { object-position: left center; }
     .cp-video-grid.dual-stacked { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: clamp(380px, 60vh, 680px); }
 
     /* Regie-Vorschau (1 Bild): Beide Videos liegen exakt übereinander -> kein display:none -> kein Android-Flackern! */
@@ -689,13 +701,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.14 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.15 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.14</span>
+      <span class="version-badge">v6.15</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -714,7 +726,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.14</span>
+        <span class="version-badge">v6.15</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -757,16 +769,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.14: 10 Cinema-/Farbfilter-Looks, Licht/Farbe &amp; Zoom/Horizont pro Kamera, Fade &amp; Crossfade-Übergänge, Stoppuhr, Titel-Text &amp; 200% Ton-Boost + Windfilter!
+          Neu in v6.15: Live- &amp; Verzögerungsbilder passen sich automatisch ans echte Kameraformat (z. B. Hochformat) an – maximal groß nebeneinander ohne unnötige schwarze Ränder!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.14</strong></span>
-      <span class="version-badge">v6.14</span>
-      <span>· 10 Cinema-/Farbfilter · Zoom &amp; Horizont · Fade &amp; Crossfade · Stoppuhr &amp; Titel · 200% Ton-Boost &amp; Windfilter</span>
+      <span><strong>DelayCam v6.15</strong></span>
+      <span class="version-badge">v6.15</span>
+      <span>· Vollflächige Live-/Dual-Ansicht ohne schwarze Ränder · 10 Cinema-Filter · Zoom &amp; Horizont · 200% Ton-Boost</span>
     </div>
   </main>
 
@@ -1071,7 +1083,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.14</span>
+          <span class="version-badge">v6.15</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1770,7 +1782,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.14: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.15: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1786,7 +1798,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.14
+       HAUPTANWENDUNG: DelayCam v6.15
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1800,7 +1812,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.14';
+        const APP_VERSION = 'v6.15';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2905,7 +2917,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.14 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.15 aktiv?`);
                 }
                 return;
               }
@@ -3004,6 +3016,70 @@
           else setConnectionPill('Nicht verbunden', 'warn');
         }
 
+        let lastStageAspectSig = '';
+        function getCamLiveOrDelayAspect(camNum) {
+          const liveEl = $(camNum === 2 ? 'liveVideo2' : 'liveVideo1');
+          const delayEl = $(camNum === 2 ? 'delayVideo2' : 'delayVideo1');
+          const first = state.livePreviewVisible ? liveEl : delayEl;
+          const second = state.livePreviewVisible ? delayEl : liveEl;
+          if (first && first.videoWidth > 0 && first.videoHeight > 0) {
+            return clamp(first.videoWidth / first.videoHeight, 0.4, 2.5);
+          }
+          if (second && second.videoWidth > 0 && second.videoHeight > 0) {
+            return clamp(second.videoWidth / second.videoHeight, 0.4, 2.5);
+          }
+          const cam = camNum === 2 ? state.cams.cam2 : state.cams.cam1;
+          if (cam && cam.connected && cam.meta && cam.meta.width > 0 && cam.meta.height > 0) {
+            return clamp(cam.meta.width / cam.meta.height, 0.4, 2.5);
+          }
+          return null;
+        }
+
+        function updatePlayerStageAspect() {
+          const wrap = $('player-video-wrap');
+          if (!wrap) return;
+          const c2Active = !!(state.cams.cam2 && state.cams.cam2.connected);
+          let sig = '';
+
+          if (c2Active && state.layoutMode === 'stacked') {
+            sig = 'stacked';
+            if (sig !== lastStageAspectSig) {
+              wrap.style.removeProperty('--stage-ar');
+              wrap.style.removeProperty('--cam1-fr');
+              wrap.style.removeProperty('--cam2-fr');
+              lastStageAspectSig = sig;
+            }
+            return;
+          }
+
+          if (c2Active && state.layoutMode === 'side-by-side') {
+            const r1 = getCamLiveOrDelayAspect(1) || getCamLiveOrDelayAspect(2) || (16 / 9);
+            const r2 = getCamLiveOrDelayAspect(2) || getCamLiveOrDelayAspect(1) || (16 / 9);
+            const combined = clamp(r1 + r2, 0.8, 4.2);
+            const arStr = combined.toFixed(4);
+            const f1Str = `${r1.toFixed(4)}fr`;
+            const f2Str = `${r2.toFixed(4)}fr`;
+            sig = `sbs|${arStr}|${f1Str}|${f2Str}`;
+            if (sig !== lastStageAspectSig) {
+              wrap.style.setProperty('--stage-ar', arStr);
+              wrap.style.setProperty('--cam1-fr', f1Str);
+              wrap.style.setProperty('--cam2-fr', f2Str);
+              lastStageAspectSig = sig;
+            }
+          } else {
+            const targetCam = (c2Active && state.layoutMode === 'cam2') ? 2 : 1;
+            const r = getCamLiveOrDelayAspect(targetCam) || (16 / 9);
+            const arStr = r.toFixed(4);
+            sig = `single|${arStr}`;
+            if (sig !== lastStageAspectSig) {
+              wrap.style.setProperty('--stage-ar', arStr);
+              wrap.style.setProperty('--cam1-fr', '1fr');
+              wrap.style.setProperty('--cam2-fr', '1fr');
+              lastStageAspectSig = sig;
+            }
+          }
+        }
+
         function updateLayoutUI() {
           const c2Active = !!(state.cams.cam2 && state.cams.cam2.connected);
           const wrap = $('player-video-wrap'), slot1 = $('cam1-slot'), slot2 = $('cam2-slot');
@@ -3014,6 +3090,7 @@
           if (!c2Active) {
             if (slot1) slot1.classList.remove('hidden');
             if (slot2) slot2.classList.add('hidden');
+            updatePlayerStageAspect();
             return;
           }
           if (state.layoutMode === 'side-by-side') {
@@ -3033,6 +3110,7 @@
           if ($('btn-layout-stacked')) $('btn-layout-stacked').classList.toggle('btn-active', state.layoutMode === 'stacked');
           if ($('btn-layout-cam1')) $('btn-layout-cam1').classList.toggle('btn-active', state.layoutMode === 'cam1');
           if ($('btn-layout-cam2')) $('btn-layout-cam2').classList.toggle('btn-active', state.layoutMode === 'cam2');
+          updatePlayerStageAspect();
         }
 
         function applyAudioSourceSelection() {
@@ -3145,6 +3223,7 @@
           const skipTag = skipTotal > 0 ? ` · ${skipTotal}× Lücke` : '';
           setDiag('diag-buffer', `K1: ${c1.segmentsReceived} Seg. (${r1.duration.toFixed(0)}s)` + ((c2 && c2.connected) ? ` | K2: ${c2.segmentsReceived} Seg.` : '') + skipTag, r1.duration > 0 ? 'ok' : '');
           setDiag('diag-video', `K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}` + ((c2 && c2.connected) ? ` · K2: ${c2.meta.width}×${c2.meta.height}` : ''), 'ok');
+          updatePlayerStageAspect();
 
           if (state.isBufferingStopped) return;
 
@@ -3475,6 +3554,7 @@
             if (state.mode === 'tablet') sendCommandToCameras('live-stop');
             if (triggerAutoStop && state.isBufferingStopped) resumeBufferingFresh();
           }
+          updatePlayerStageAspect();
         }
 
         function updateStopButtonUI() {
@@ -6553,6 +6633,10 @@
         bind('btn-play-pause', 'click', handlePlayPauseToggle);
         bind('delayVideo1', 'play', updatePlayPauseButton);
         bind('delayVideo1', 'pause', updatePlayPauseButton);
+        ['liveVideo1', 'liveVideo2', 'delayVideo1', 'delayVideo2'].forEach(vidId => {
+          bind(vidId, 'loadedmetadata', updatePlayerStageAspect);
+          bind(vidId, 'resize', updatePlayerStageAspect);
+        });
         bind('btn-stop-buffer', 'click', handleStopStartToggle);
         bind('btn-overlay-resume', 'click', (e) => { e.stopPropagation(); resumeBufferingFresh(); });
         bind('btn-jump-m10', 'click', () => jumpRelative(-10));
