@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.29 – Kompakte Tablet-Steuerung (Vollbild-Icon oben, 1 Hauptzeile mit Starten &amp; Tablet-Bild)</title>
+  <title>DelayCam v6.30 – Kompakte Tablet-Steuerung (Mic Cam On/Off, Vollbild-Icon oben, 1 Hauptzeile)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.29)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.30)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -761,13 +761,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.29 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.30 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.29</span>
+      <span class="version-badge">v6.30</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -788,7 +788,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.29</span>
+        <span class="version-badge">v6.30</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -831,15 +831,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.29: Noch schlankere Tablet-Steuerung – Vollbild-Symbol (⛶) rechts neben „Startseite“ oben, Notfall-Button entfernt und „Starten“, „High-FPS Clip speichern“ &amp; „Tablet-Bild“ kompakt in einer einzigen Zeile!
+          Neu in v6.30: Kürzere Mikrofon-Beschriftungen („Mic Cam 1: On/Off“ &amp; „Mic Cam 2: On/Off“), Vollbild-Symbol (⛶) oben rechts &amp; kompakte 1-Zeilen-Steuerung!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.29</strong></span>
-      <span class="version-badge">v6.29</span>
+      <span><strong>DelayCam v6.30</strong></span>
+      <span class="version-badge">v6.30</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -999,8 +999,8 @@
       <div id="remote-mic-bar" class="layout-switcher-row">
         <div id="remote-mic-group" class="control-group hidden">
           <span class="field-label" style="margin-right: 2px;">Mikrofone (Fernsteuerung):</span>
-          <button id="btn-remote-mic-1" class="btn btn-sm" type="button" disabled>🔇 Mic Cam 1: Offline</button>
-          <button id="btn-remote-mic-2" class="btn btn-sm" type="button" disabled>🔇 Mic Cam 2: Offline</button>
+          <button id="btn-remote-mic-1" class="btn btn-sm" type="button" disabled>🔇 Mic Cam 1: Off</button>
+          <button id="btn-remote-mic-2" class="btn btn-sm" type="button" disabled>🔇 Mic Cam 2: Off</button>
         </div>
         <div class="volume-wrap" style="min-height: 38px; padding: 3px 10px;">
           <button id="btn-player-mute" type="button" title="Ton stummschalten" style="font-size: 1.15rem; padding: 2px 4px;">🔊</button>
@@ -1143,7 +1143,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.29</span>
+          <span class="version-badge">v6.30</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1857,7 +1857,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.29: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.30: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1873,7 +1873,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.29
+       HAUPTANWENDUNG: DelayCam v6.30
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1887,7 +1887,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.29';
+        const APP_VERSION = 'v6.30';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3681,7 +3681,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.29 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.30 aktiv?`);
                 }
                 return;
               }
@@ -3958,7 +3958,7 @@
             btn.classList.remove('btn-emerald', 'btn-danger');
             if (!cam || !cam.connected) {
               btn.disabled = true;
-              btn.textContent = `🔇 Mic Cam ${num}: Offline`;
+              btn.textContent = `🔇 Mic Cam ${num}: Off`;
             } else if (!cam.micAvailable) {
               btn.disabled = true;
               btn.textContent = `🔇 Mic Cam ${num}: Kein Mic`;
@@ -3966,10 +3966,10 @@
               btn.disabled = false;
               if (cam.micEnabled) {
                 btn.classList.add('btn-emerald');
-                btn.textContent = `🎙️ Mic Cam ${num}: AN`;
+                btn.textContent = `🎙️ Mic Cam ${num}: On`;
               } else {
                 btn.classList.add('btn-danger');
-                btn.textContent = `🔇 Mic Cam ${num}: AUS`;
+                btn.textContent = `🔇 Mic Cam ${num}: Off`;
               }
             }
           });
@@ -3985,7 +3985,7 @@
           cam.micEnabled = next;
           updateRemoteMicUI();
           try { cam.conn.send({ type: 'cmd', cmd: next ? 'mic-on' : 'mic-off' }); } catch (_) {}
-          showToast(`${next ? '🎙️' : '🔇'} Mic Cam ${camNum}: ${next ? 'EIN' : 'AUS'}`, next ? 'success' : 'info', 2200);
+          showToast(`${next ? '🎙️' : '🔇'} Mic Cam ${camNum}: ${next ? 'On' : 'Off'}`, next ? 'success' : 'info', 2200);
         }
 
         /* =========================================================
@@ -7179,7 +7179,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.29'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.30'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
