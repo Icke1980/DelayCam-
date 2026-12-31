@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.43 – 30s Standard &amp; exaktes versetztes Clip-Fenster (Live &amp; Zeitversatz)</title>
+  <title>DelayCam v6.44 – 30s Standard-Regler, „Zeitversatz“ &amp; Handy-Tonspur-Fix</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.43)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.44)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -770,13 +770,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.43 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.44 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.43</span>
+      <span class="version-badge">v6.44</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -797,7 +797,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.43</span>
+        <span class="version-badge">v6.44</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -840,15 +840,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.43: Zeitversatz &amp; Clip-Speicher standardmäßig auf 30 Sek. – im Zeitversatz-Modus wird exakt die gesehene Szene (z. B. -60s bis -30s) und im Live-Modus exakt die letzten 30s von den Handys geladen!
+          Neu in v6.44: Zeitversatz- &amp; Clip-Speicher-Regler starten jetzt wirklich auf 30 Sek. und der Handy-Encoder nimmt die Tonspur zuverlässig mit auf (kein stiller Video-Only-Fallback mehr auf Android)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.43</strong></span>
-      <span class="version-badge">v6.43</span>
+      <span><strong>DelayCam v6.44</strong></span>
+      <span class="version-badge">v6.44</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1101,7 +1101,7 @@
 
         <div class="setting-card">
           <div class="setting-card-header">
-            <span>Zeitversatz einstellen: <strong id="delay-value-label" style="color: var(--cyan-bright);">30 Sek.</strong></span>
+            <span>Zeitversatz: <strong id="delay-value-label" style="color: var(--cyan-bright);">30 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
               <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
@@ -1149,7 +1149,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.43</span>
+          <span class="version-badge">v6.44</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1865,7 +1865,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.43: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.44: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1881,7 +1881,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.43
+       HAUPTANWENDUNG: DelayCam v6.44
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1895,7 +1895,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.43';
+        const APP_VERSION = 'v6.44';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2003,6 +2003,9 @@
           'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
           'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
           'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4;codecs=avc1.42E01E,opus',
+          'video/mp4;codecs=avc1.4d002a,opus',
+          'video/mp4;codecs=avc1,opus',
           'video/webm;codecs=h264,opus',
           'video/webm;codecs=avc1,opus'
         ];
@@ -2013,9 +2016,9 @@
           'video/webm;codecs=h264',
           'video/webm;codecs=avc1'
         ];
-        const MIME_VP9_AUDIO = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9'];
+        const MIME_VP9_AUDIO = ['video/webm;codecs=vp9,opus'];
         const MIME_VP9_VIDEO = ['video/webm;codecs=vp9'];
-        const MIME_VP8_AUDIO = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8'];
+        const MIME_VP8_AUDIO = ['video/webm;codecs=vp8,opus'];
         const MIME_VP8_VIDEO = ['video/webm;codecs=vp8'];
 
         // Peer-IDs: Cam 1 = delaycam-room-XXXX, Tablet-Hub = delaycam-hub-XXXX, Cam 2 = delaycam-cam2-XXXX
@@ -2156,6 +2159,7 @@
           fxEditTarget: 'both',
           fxCompareOriginal: false,
           previewAudioGraph: null,
+          previewAudioGraphs: new WeakMap(),
           extAudioUrl: null,
           extAudioPeaks: null,
           extAudioSoloPlaying: false,
@@ -2324,9 +2328,9 @@
                         }
                       } catch (_) {}
                     }
-                    // Fallback auf Video-only, falls WebRTC-Remote-Audio im MediaRecorder leere Blobs erzeugt
+                    // Fallback auf Video-only erst nach 2 leeren Blobs (erstes Segment kann beim Warmup leer sein)
                     emptyCount += 1;
-                    if (includeAudio && !this.localDelayVideoOnly && emptyCount >= 1 && this.localDelayGen === gen) {
+                    if (includeAudio && !this.localDelayVideoOnly && emptyCount >= 2 && this.localDelayGen === gen) {
                       this.localDelayVideoOnly = true;
                       this.startLocalDelayRecorder();
                     }
@@ -2714,31 +2718,51 @@
         function formatShortCodecName(mime) {
           const m = String(mime || '').toLowerCase();
           if (!m) return '—';
-          if (m.includes('avc1') || m.includes('h264')) return m.includes('mp4') ? 'H.264 (MP4 HW)' : 'H.264 (WebM HW)';
-          if (m.includes('vp9')) return 'VP9 (WebM)';
-          if (m.includes('vp8')) return 'VP8 (WebM)';
-          if (m.includes('av01') || m.includes('av1')) return 'AV1';
-          return m.includes('mp4') ? 'MP4' : 'WebM';
+          const audioTag = m.includes('mp4a') ? '+AAC' : (m.includes('opus') ? '+Opus' : (m.includes('vorbis') ? '+Vorbis' : ' (ohne Ton)'));
+          if (m.includes('avc1') || m.includes('h264')) return m.includes('mp4') ? `H.264${audioTag} (MP4 HW)` : `H.264${audioTag} (WebM HW)`;
+          if (m.includes('vp9')) return `VP9${audioTag} (WebM)`;
+          if (m.includes('vp8')) return `VP8${audioTag} (WebM)`;
+          if (m.includes('av01') || m.includes('av1')) return `AV1${audioTag}`;
+          return (m.includes('mp4') ? 'MP4' : 'WebM') + audioTag;
         }
 
         function pickSenderProxyMime(withAudio) {
           if (typeof MediaRecorder === 'undefined') return 'video/webm';
           const pref = state.senderCodecPref || 'auto';
-          const h264 = withAudio ? [...MIME_HW_H264_AUDIO, ...MIME_HW_H264_VIDEO] : MIME_HW_H264_VIDEO;
-          const vp9 = withAudio ? [...MIME_VP9_AUDIO, ...MIME_VP9_VIDEO] : MIME_VP9_VIDEO;
-          const vp8 = withAudio ? [...MIME_VP8_AUDIO, ...MIME_VP8_VIDEO] : MIME_VP8_VIDEO;
           const supportsBoth = (m) => MediaRecorder.isTypeSupported(m) && (typeof MediaSource === 'undefined' || MediaSource.isTypeSupported(m));
 
-          let ordered = [];
-          if (pref === 'h264') ordered = [...h264, ...vp9, ...vp8];
-          else if (pref === 'vp9') ordered = [...vp9, ...h264, ...vp8];
-          else if (pref === 'vp8') ordered = [...vp8, ...vp9, ...h264];
-          else {
-            // Auto (Hardware zuerst): Bevorzugt H.264 (MP4) oder VP9 (WebM), die sowohl MediaRecorder als auch MSE nahtlos unterstützen!
-            const mseFirst = [...h264, ...vp9].filter(supportsBoth);
-            ordered = [...mseFirst, ...h264, ...vp9, ...vp8];
+          // WICHTIG: Bei withAudio=true IMMER zuerst ALLE Audio+Video-Codecs prüfen,
+          // niemals vorher auf Video-Only (z. B. avc1 ohne Audio auf Android Chrome) abfallen!
+          const avByPref = pref === 'h264'
+            ? [...MIME_HW_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO]
+            : (pref === 'vp9'
+              ? [...MIME_VP9_AUDIO, ...MIME_HW_H264_AUDIO, ...MIME_VP8_AUDIO]
+              : (pref === 'vp8'
+                ? [...MIME_VP8_AUDIO, ...MIME_VP9_AUDIO, ...MIME_HW_H264_AUDIO]
+                : [...MIME_HW_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO]));
+
+          const voByPref = pref === 'h264'
+            ? [...MIME_HW_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO]
+            : (pref === 'vp9'
+              ? [...MIME_VP9_VIDEO, ...MIME_HW_H264_VIDEO, ...MIME_VP8_VIDEO]
+              : (pref === 'vp8'
+                ? [...MIME_VP8_VIDEO, ...MIME_VP9_VIDEO, ...MIME_HW_H264_VIDEO]
+                : [...MIME_HW_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO]));
+
+          if (withAudio) {
+            if (pref === 'auto') {
+              const avMse = avByPref.find(supportsBoth);
+              if (avMse) return avMse;
+            }
+            const avRec = avByPref.find(m => MediaRecorder.isTypeSupported(m));
+            if (avRec) return avRec;
           }
-          return ordered.find(m => MediaRecorder.isTypeSupported(m)) || pickBestMime(withAudio);
+
+          if (pref === 'auto') {
+            const voMse = voByPref.find(supportsBoth);
+            if (voMse) return voMse;
+          }
+          return voByPref.find(m => MediaRecorder.isTypeSupported(m)) || pickBestMime(withAudio);
         }
 
         function updateSenderCodecStatPill() {
@@ -2868,6 +2892,9 @@
 
         function applyMicMuteState() {
           if (state.localStream) state.localStream.getAudioTracks().forEach(t => { t.enabled = !state.micMuted; });
+          if (Array.isArray(state.senderLiveClonedTracks)) {
+            state.senderLiveClonedTracks.forEach(t => { if (t && t.kind === 'audio') t.enabled = !state.micMuted; });
+          }
           if ($('btn-sender-mute')) $('btn-sender-mute').textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
           if ($('btn-local-mute-mic')) $('btn-local-mute-mic').textContent = state.micMuted ? '🔇 Ton: AUS' : '🎙️ Ton: AN';
         }
@@ -2899,7 +2926,7 @@
           if (!canRun()) return;
 
           const includeAudio = state.localStream.getAudioTracks().length > 0;
-          const mimeType = isLocalProxy ? pickSenderProxyMime(includeAudio) : pickBestMime(includeAudio);
+          let mimeType = isLocalProxy ? pickSenderProxyMime(includeAudio) : pickBestMime(includeAudio);
           state.senderActiveMime = mimeType;
           updateSenderCodecStatPill();
 
@@ -2911,7 +2938,20 @@
           const startOneSegment = () => {
             if (!canRun()) return;
             try {
-              const rec = new MediaRecorder(recStream, { mimeType, videoBitsPerSecond: computeSenderBitrate(isLocalProxy), audioBitsPerSecond: 64000 });
+              let rec;
+              try {
+                rec = new MediaRecorder(recStream, { mimeType, videoBitsPerSecond: computeSenderBitrate(isLocalProxy), audioBitsPerSecond: 64000 });
+              } catch (firstErr) {
+                const fallbackMime = pickBestMime(includeAudio);
+                if (fallbackMime && fallbackMime !== mimeType) {
+                  mimeType = fallbackMime;
+                  state.senderActiveMime = mimeType;
+                  updateSenderCodecStatPill();
+                  rec = new MediaRecorder(recStream, { mimeType, videoBitsPerSecond: computeSenderBitrate(isLocalProxy), audioBitsPerSecond: 64000 });
+                } else {
+                  throw firstErr;
+                }
+              }
               state.senderRecorder = rec;
               state.senderSegChunks = [];
               state.senderSegWallStart = Date.now();
@@ -3545,9 +3585,18 @@
                 liveTracks.push(vt);
               }
             });
-            // Ton nur mitgeben, wenn Mikrofon auch tatsächlich aktiv ist (spart Audio-Encoder auf stummer Kamera!)
+            // Ton nur mitgeben, wenn Mikrofon aktiv ist – geklont, damit WebRTC den lokalen High-FPS-Recorder nicht stört!
             if (!state.micMuted) {
-              state.localStream.getAudioTracks().forEach(at => liveTracks.push(at));
+              state.localStream.getAudioTracks().forEach(at => {
+                try {
+                  const clonedA = at.clone();
+                  clonedA.enabled = !state.micMuted;
+                  state.senderLiveClonedTracks.push(clonedA);
+                  liveTracks.push(clonedA);
+                } catch (_) {
+                  liveTracks.push(at);
+                }
+              });
             }
             const callStream = liveTracks.length > 0 ? new MediaStream(liveTracks) : state.localStream;
             state.senderLiveCall = state.peer.call(peerIdFor(state.roomCode, 'tablet'), callStream, { metadata: { cam: state.mode === 'cam2' ? 2 : 1, lowFpsProxy: !!lowFpsProxy } });
@@ -3685,6 +3734,7 @@
               cam.liveCall = call;
               call.on('stream', (stream) => {
                 cam.liveStream = stream;
+                cam.localDelayVideoOnly = false;
                 if (cam.liveVideoEl) {
                   cam.liveVideoEl.srcObject = stream;
                   cam.liveVideoEl.muted = true;
@@ -3707,7 +3757,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.43 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.44 aktiv?`);
                 }
                 return;
               }
@@ -5201,11 +5251,24 @@
               const b = bytes[i];
               ascii += (b >= 32 && b <= 126) ? String.fromCharCode(b) : ' ';
             }
-            // MP4 / fMP4 Erkennung (z. B. H.264 Hardware-Aufnahme von Pixel 10 Pro)
+            // MP4 / fMP4 Erkennung (z. B. H.264 Hardware-Aufnahme mit AAC oder Opus auf Android Chrome)
             if (bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) {
-              const hasAvc = ascii.includes('avc1') || ascii.includes('avcC');
-              const hasMp4a = ascii.includes('mp4a') || ascii.includes('esds');
+              let scanAscii = ascii;
+              if (!scanAscii.includes('avc1') && !scanAscii.includes('avcC') && arrayBuffer.byteLength > len) {
+                const tailLen = Math.min(16384, arrayBuffer.byteLength - len);
+                const tailBytes = new Uint8Array(arrayBuffer, arrayBuffer.byteLength - tailLen, tailLen);
+                let tailAscii = '';
+                for (let i = 0; i < tailLen; i++) {
+                  const b = tailBytes[i];
+                  tailAscii += (b >= 32 && b <= 126) ? String.fromCharCode(b) : ' ';
+                }
+                scanAscii += ' ' + tailAscii;
+              }
+              const hasAvc = scanAscii.includes('avc1') || scanAscii.includes('avcC');
+              const hasMp4a = scanAscii.includes('mp4a') || scanAscii.includes('esds');
+              const hasOpus = scanAscii.includes('Opus') || scanAscii.includes('dOps');
               if (hasAvc && hasMp4a) return 'video/mp4;codecs=avc1.42E01E,mp4a.40.2';
+              if (hasAvc && hasOpus) return 'video/mp4;codecs=avc1.42E01E,opus';
               if (hasAvc) return 'video/mp4;codecs=avc1.42E01E';
               return 'video/mp4';
             }
@@ -5395,6 +5458,8 @@
             const rawCandidates = (isMp4 ? [
               mimeType,
               detectedMime,
+              'video/mp4;codecs=avc1.42E01E,opus',
+              'video/mp4;codecs=avc1.4d002a,opus',
               'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
               'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
               'video/mp4;codecs=avc1.42E01E',
@@ -5810,27 +5875,35 @@
           }
         }
 
-        // Singleton-WebAudio-Kette für Live-Vorschau von Windfilter & Sprach-Boost (>100% + Limiter)
+        function clipUsesCam2Audio(clip = state.activeClip) {
+          return !!(clip && Array.isArray(clip.cam2Segments) && clip.cam2Segments.length > 0 && clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
+        }
+        function getClipPrimaryAudioVideo(clip = state.activeClip) {
+          return clipUsesCam2Audio(clip) ? ($('clipVideo2') || $('clipVideo1')) : $('clipVideo1');
+        }
+
+        // WebAudio-Kette pro Video-Element für Live-Vorschau von Windfilter & Sprach-Boost (>100% + Limiter)
         function applyPreviewAudioFx() {
           const clip = state.activeClip;
-          const v1 = $('clipVideo1');
-          if (!clip || !v1) return;
+          const vAud = getClipPrimaryAudioVideo(clip);
+          if (!clip || !vAud) return;
           ensureClipFx(clip);
           const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 2) : 1.0;
           const afx = clip.audioFx;
           const needsGraph = origVol > 1.01 || !!afx.windFilter || !!afx.voiceBoost;
+          let g = state.previewAudioGraphs.get(vAud) || null;
 
-          if (!needsGraph && !state.previewAudioGraph) {
-            v1.volume = clamp(origVol, 0, 1);
+          if (!needsGraph && !g) {
+            vAud.volume = clamp(origVol, 0, 1);
             return;
           }
 
           try {
-            if (!state.previewAudioGraph) {
+            if (!g) {
               const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (!AudioCtx) { v1.volume = clamp(origVol, 0, 1); return; }
+              if (!AudioCtx) { vAud.volume = clamp(origVol, 0, 1); return; }
               const ctx = new AudioCtx();
-              const src = ctx.createMediaElementSource(v1);
+              const src = ctx.createMediaElementSource(vAud);
               const hp = ctx.createBiquadFilter();
               hp.type = 'highpass';
               hp.Q.value = 0.7;
@@ -5850,17 +5923,17 @@
               presence.connect(gain);
               gain.connect(comp);
               comp.connect(ctx.destination);
-              state.previewAudioGraph = { ctx, hp, presence, gain, comp };
+              g = { ctx, hp, presence, gain, comp };
+              state.previewAudioGraphs.set(vAud, g);
             }
-            const g = state.previewAudioGraph;
             if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
-            v1.volume = 1.0;
+            vAud.volume = 1.0;
             g.hp.frequency.value = afx.windFilter ? 105 : 10;
             g.presence.gain.value = afx.voiceBoost ? 4.5 : 0;
             g.gain.gain.value = clamp(origVol * (afx.voiceBoost ? 1.15 : 1.0), 0, 2.3);
             g.comp.ratio.value = (afx.voiceBoost || origVol > 1.01) ? 8 : 1;
           } catch (_) {
-            v1.volume = clamp(origVol, 0, 1);
+            vAud.volume = clamp(origVol, 0, 1);
           }
         }
 
@@ -6159,7 +6232,8 @@
           if (fIn > 0 && elapsed < fIn) fadeGain = Math.min(fadeGain, elapsed / fIn);
           if (fOut > 0 && (totalPlaySpan - elapsed) < fOut) fadeGain = Math.min(fadeGain, Math.max(0, (totalPlaySpan - elapsed) / fOut));
 
-          aud.muted = !!(v1 && v1.muted);
+          const vAud = getClipPrimaryAudioVideo(clip);
+          aud.muted = !!(vAud && vAud.muted);
           aud.volume = clamp((track.volume ?? 0.85) * fadeGain, 0, 1);
           aud.playbackRate = clamp(state.cpSpeedRate, 0.25, 4.0);
 
@@ -6382,10 +6456,13 @@
           state.cpLayout = isDual ? 'side-by-side' : 'single';
           updateClipPlayerLayoutUI();
 
+          const useC2Aud = clipUsesCam2Audio(clip);
           [$('clipVideo1'), $('clipVideo2')].forEach((v, i) => {
             if (!v) return;
-            v.playbackRate = 1.0; v.preservesPitch = true; v.muted = (i === 1);
-            if (i === 0) v.volume = clamp(clip.origAudioVolume, 0, 1);
+            v.playbackRate = 1.0; v.preservesPitch = true;
+            const isPrimaryAud = useC2Aud ? (i === 1) : (i === 0);
+            v.muted = !isPrimaryAud;
+            if (isPrimaryAud) v.volume = clamp(clip.origAudioVolume, 0, 1);
           });
           if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton';
           if ($('cp-hud-speed')) $('cp-hud-speed').classList.add('hidden');
@@ -6560,7 +6637,8 @@
               if ($('cp-btn-play')) $('cp-btn-play').textContent = '⏸ Pause';
               if ($('cp-fs-play')) $('cp-fs-play').textContent = '⏸ Pause';
             }).catch(() => {
-              v1.muted = true;
+              const vAud = getClipPrimaryAudioVideo();
+              if (vAud) vAud.muted = true;
               if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔇 Stumm';
               if ($('cp-unmute-float')) $('cp-unmute-float').classList.remove('hidden');
               v1.play().then(() => {
@@ -7287,7 +7365,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.43'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.44'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -7446,47 +7524,52 @@
           let extBuf = null;
 
           try {
-            // 1. Original-Ton aus Segmenten dekodieren & nahtlos aneinanderhängen
-            if (origVol > 0.01 && Array.isArray(audioSegs) && audioSegs.length > 0) {
+            // 1. Original-Ton aus Segmenten dekodieren & nahtlos aneinanderhängen (mit Dual-Fallback)
+            const decodeSegmentList = async (segList) => {
               const decodedList = [];
               let totalLen = 0;
               let decSr = sampleRate;
-              for (let i = 0; i < audioSegs.length; i++) {
+              for (let i = 0; i < segList.length; i++) {
                 try {
-                  const ab = await decodeAudioBufferSafe(decodeCtx, audioSegs[i].buffer);
+                  const ab = await decodeAudioBufferSafe(decodeCtx, segList[i].buffer);
                   if (ab && ab.length > 0) {
                     decSr = ab.sampleRate;
                     decodedList.push({ buf: ab, len: ab.length });
                     totalLen += ab.length;
                   } else {
-                    const silLen = Math.max(1, Math.round((audioSegs[i].duration || 2) * decSr));
+                    const silLen = Math.max(1, Math.round((segList[i].duration || 2) * decSr));
                     decodedList.push({ buf: null, len: silLen });
                     totalLen += silLen;
                   }
                 } catch (_) {
-                  const silLen = Math.max(1, Math.round((audioSegs[i].duration || 2) * decSr));
+                  const silLen = Math.max(1, Math.round((segList[i].duration || 2) * decSr));
                   decodedList.push({ buf: null, len: silLen });
                   totalLen += silLen;
                 }
               }
-              const anyReal = decodedList.some(d => d.buf !== null);
-              if (anyReal && totalLen > 0) {
-                concatOrigBuf = decodeCtx.createBuffer(channels, totalLen, decSr);
-                const dstL = concatOrigBuf.getChannelData(0);
-                const dstR = concatOrigBuf.getChannelData(1);
-                let cursor = 0;
-                for (let i = 0; i < decodedList.length; i++) {
-                  const item = decodedList[i];
-                  if (item.buf) {
-                    const srcL = item.buf.getChannelData(0);
-                    const srcR = item.buf.numberOfChannels > 1 ? item.buf.getChannelData(1) : srcL;
-                    dstL.set(srcL, cursor);
-                    dstR.set(srcR, cursor);
-                  }
-                  cursor += item.len;
+              if (!decodedList.some(d => d.buf !== null) || totalLen <= 0) return null;
+              const outBuf = decodeCtx.createBuffer(channels, totalLen, decSr);
+              const dstL = outBuf.getChannelData(0);
+              const dstR = outBuf.getChannelData(1);
+              let cursor = 0;
+              for (let i = 0; i < decodedList.length; i++) {
+                const item = decodedList[i];
+                if (item.buf) {
+                  const srcL = item.buf.getChannelData(0);
+                  const srcR = item.buf.numberOfChannels > 1 ? item.buf.getChannelData(1) : srcL;
+                  dstL.set(srcL, cursor);
+                  dstR.set(srcR, cursor);
                 }
-                hasSourceAudio = true;
+                cursor += item.len;
               }
+              return outBuf;
+            };
+            if (origVol > 0.01 && Array.isArray(audioSegs) && audioSegs.length > 0) {
+              concatOrigBuf = await decodeSegmentList(audioSegs);
+              if (!concatOrigBuf && clip && Array.isArray(clip.cam2Segments) && clip.cam2Segments.length > 0 && audioSegs !== clip.cam2Segments) {
+                concatOrigBuf = await decodeSegmentList(clip.cam2Segments);
+              }
+              if (concatOrigBuf) hasSourceAudio = true;
             }
 
             // 2. Externe Musik-/Audio-Spur dekodieren
@@ -9006,7 +9089,12 @@
         bind('local-fps-select', 'change', () => { state.requestedFps = parseInt($('local-fps-select').value, 10); handleCameraChange(); });
         bind('btn-sender-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
         bind('btn-local-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
-        bind('btn-sender-mute', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); sendSenderMicState(); });
+        bind('btn-sender-mute', 'click', () => {
+          state.micMuted = !state.micMuted;
+          applyMicMuteState();
+          sendSenderMicState();
+          if (!state.micMuted && state.senderProxyActive && !state.senderIsTransferring) startSenderLiveCall(true);
+        });
         bind('btn-local-mute-mic', 'click', () => { state.micMuted = !state.micMuted; applyMicMuteState(); });
         bind('btn-sender-mirror', 'click', () => { state.mirrored = !state.mirrored; applyMirrorState(); });
 
@@ -9123,7 +9211,7 @@
           if (e.currentTarget) e.currentTarget.blur();
         });
 
-        bind('cp-unmute-float', 'click', (e) => { e.stopPropagation(); if ($('clipVideo1')) $('clipVideo1').muted = false; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton'; if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden'); });
+        bind('cp-unmute-float', 'click', (e) => { e.stopPropagation(); const vAud = getClipPrimaryAudioVideo(); if (vAud) vAud.muted = false; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = '🔊 Ton'; if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden'); });
         bind('clipVideo1', 'play', () => {
           if ($('cp-btn-play')) $('cp-btn-play').textContent = '⏸ Pause';
           if ($('cp-fs-play')) $('cp-fs-play').textContent = '⏸ Pause';
@@ -9182,7 +9270,13 @@
           const delta = parseInt(b.dataset.fstep, 10);
           if (!Number.isNaN(delta)) stepClipFrame(delta);
         }));
-        bind('cp-btn-mute', 'click', () => { const v1 = $('clipVideo1'); if (!v1) return; v1.muted = !v1.muted; if ($('clipExtAudio')) $('clipExtAudio').muted = v1.muted; if ($('cp-btn-mute')) $('cp-btn-mute').textContent = v1.muted ? '🔇 Stumm' : '🔊 Ton'; });
+        bind('cp-btn-mute', 'click', () => {
+          const vAud = getClipPrimaryAudioVideo();
+          if (!vAud) return;
+          vAud.muted = !vAud.muted;
+          if ($('clipExtAudio')) $('clipExtAudio').muted = vAud.muted;
+          if ($('cp-btn-mute')) $('cp-btn-mute').textContent = vAud.muted ? '🔇 Stumm' : '🔊 Ton';
+        });
 
         // Sync- & Drift-Abgleich Events (Punkt A + Punkt B + Feintuning)
         function nudgeCam2Only(deltaSec) {
@@ -9910,8 +10004,8 @@
         if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
           if ($('https-warning')) $('https-warning').classList.remove('hidden');
         }
-        setDelaySeconds(10);
-        setClipDurationSeconds(20);
+        setDelaySeconds(30);
+        setClipDurationSeconds(30);
         showView('home');
         initDB().then(refreshClipsFromDB).catch(() => {});
         window.addEventListener('beforeunload', cleanupAll);
