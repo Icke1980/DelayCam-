@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.45 – Export-Stufen bis 4K (360p–2160p) &amp; optimierte 2K/4K Handy-Bitrate</title>
+  <title>DelayCam v6.46 – Handy-Kamera-Fix (4K &amp; 60fps Freigabe, Objektiv-Wahl &amp; Linsen-Scan)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.45)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.46)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -770,13 +770,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.45 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.46 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.45</span>
+      <span class="version-badge">v6.46</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -797,7 +797,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.45</span>
+        <span class="version-badge">v6.46</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -840,15 +840,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.45: Export-Qualität am Tablet jetzt mit allen Handy-Stufen von 360p bis 4K (2160p · 30/60fps), passendem VP9-4K-Level &amp; höherer 2K/4K-Aufnahme-Bitrate auf den Handys!
+          Neu in v6.46: Kamera-Session-Freigabe vor Auflösungs-/FPS-Wechsel (löst 1080p-Lock bei geklonten Tracks), Prioritäts-Constraints für 4K &amp; 60fps, Objektiv-Auswahl, Linsen-Scan &amp; Browser-Limit-Anzeige!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.45</strong></span>
-      <span class="version-badge">v6.45</span>
+      <span><strong>DelayCam v6.46</strong></span>
+      <span class="version-badge">v6.46</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -869,6 +869,7 @@
         <div class="sender-stats" style="margin-top: 12px;">
           <span id="sender-stream-stat" class="pill">Segmente: 0 · 0 KB/s</span>
           <span id="sender-codec-stat" class="pill">Encoder: —</span>
+          <span id="sender-caps-stat" class="pill">Browser-Max: —</span>
           <span id="sender-mode-stat" class="pill ok">Modus: Bereit</span>
           <span id="sender-proxy-stat" class="pill purple hidden">🚀 Lokal-Puffer: 0.0s (0 MB)</span>
         </div>
@@ -889,6 +890,16 @@
           <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <button id="btn-sender-reconnect" class="btn btn-sm btn-warn" type="button">↻ Neu verbinden</button>
             <button id="btn-sender-newcode" class="btn btn-sm" type="button">🔑 Zufallscode</button>
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-bottom: 12px;">
+          <label class="field-label" for="sender-camera-select">Objektiv / Kamera-Sensor (für 4K / 60fps auf Pixel &amp; Android)</label>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="sender-camera-select" class="select-input" style="flex: 1;">
+              <option value="">Auto (Rückkamera)</option>
+            </select>
+            <button id="btn-sender-scan-lenses" class="btn btn-sm" type="button" style="white-space: nowrap; min-height: 44px;" title="Prüft alle Kamera-Linsen auf maximale Auflösung &amp; FPS im Browser">🔍 Linsen-Scan</button>
           </div>
         </div>
 
@@ -1149,7 +1160,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.45</span>
+          <span class="version-badge">v6.46</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1871,7 +1882,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.45: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.46: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1887,7 +1898,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.45
+       HAUPTANWENDUNG: DelayCam v6.46
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1901,7 +1912,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.45';
+        const APP_VERSION = 'v6.46';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2078,6 +2089,9 @@
           mode: 'home',
           roomCode: '',
           facingMode: 'environment',
+          selectedCameraId: '',
+          cameraDeviceCaps: {},
+          isScanningLenses: false,
           resolutionKey: '1080p',
           requestedFps: 60,
           qualityPreset: 'med',
@@ -2873,32 +2887,308 @@
         /* =========================================================
            KAMERA-ZUGRIFF & SENDER-SEITIGE 2s-SEGMENT-AUFNAHME
            ========================================================= */
-        async function startCameraStream() {
+        function formatCapShort(cap) {
+          if (!cap) return '';
+          const w = cap.maxW ? Math.round(cap.maxW) : 0;
+          const h = cap.maxH ? Math.round(cap.maxH) : 0;
+          const f = cap.maxFps ? Math.round(cap.maxFps) : 0;
+          if (w && h && f) return `max ${w}×${h} @ ${f}fps`;
+          if (w && h) return `max ${w}×${h}`;
+          if (f) return `max ${f}fps`;
+          return '';
+        }
+
+        function readTrackCapabilities(vTrack) {
+          if (!vTrack || typeof vTrack.getCapabilities !== 'function') return null;
+          try {
+            const c = vTrack.getCapabilities();
+            if (!c) return null;
+            return {
+              maxW: (c.width && typeof c.width.max === 'number') ? c.width.max : 0,
+              maxH: (c.height && typeof c.height.max === 'number') ? c.height.max : 0,
+              maxFps: (c.frameRate && typeof c.frameRate.max === 'number') ? c.frameRate.max : 0,
+              minFps: (c.frameRate && typeof c.frameRate.min === 'number') ? c.frameRate.min : 0,
+              facing: Array.isArray(c.facingMode) && c.facingMode[0] ? c.facingMode[0] : ''
+            };
+          } catch (_) { return null; }
+        }
+
+        function updateSenderCapsPill(cap) {
+          const el = $('sender-caps-stat');
+          if (!el) return;
+          if (!cap || (!cap.maxW && !cap.maxFps)) {
+            el.textContent = 'Browser-Max: unbekannt';
+            el.className = 'pill';
+            return;
+          }
+          const txt = formatCapShort(cap);
+          el.textContent = `Browser-Max: ${txt.replace(/^max /, '')}`;
+          const res = RESOLUTIONS[state.resolutionKey] || RESOLUTIONS['1080p'];
+          const maxLong = Math.max(cap.maxW || 0, cap.maxH || 0);
+          const wantLong = Math.max(res.w, res.h);
+          const resBlocked = maxLong > 0 && maxLong < wantLong * 0.9;
+          const fpsBlocked = cap.maxFps > 0 && cap.maxFps < state.requestedFps - 2;
+          el.className = (resBlocked || fpsBlocked) ? 'pill warn' : 'pill ok';
+        }
+
+        async function refreshCameraDeviceList(activeTrack = null) {
+          const sel = $('sender-camera-select');
+          if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cams = devices.filter(d => d.kind === 'videoinput');
+            const activeDevId = (activeTrack && typeof activeTrack.getSettings === 'function')
+              ? (activeTrack.getSettings().deviceId || '') : '';
+            const curVal = state.selectedCameraId || '';
+            sel.innerHTML = '';
+            const autoOpt = document.createElement('option');
+            autoOpt.value = '';
+            autoOpt.textContent = state.facingMode === 'user' ? 'Auto (Frontkamera)' : 'Auto (Rückkamera)';
+            sel.appendChild(autoOpt);
+
+            cams.forEach((dev, idx) => {
+              const opt = document.createElement('option');
+              opt.value = dev.deviceId;
+              const rawLbl = (dev.label || `Kamera ${idx + 1}`).trim();
+              const isFront = /front|user|selfie/i.test(rawLbl);
+              const isBack = /back|rear|environment/i.test(rawLbl);
+              const icon = isFront ? '🤳' : (isBack ? '📷' : '🎥');
+              const cap = state.cameraDeviceCaps[dev.deviceId];
+              const capTxt = formatCapShort(cap);
+              const activeMark = (!curVal && activeDevId && dev.deviceId === activeDevId) ? ' ✓' : '';
+              opt.textContent = `${icon} ${idx + 1}: ${rawLbl}${capTxt ? ' · ' + capTxt : ''}${activeMark}`;
+              sel.appendChild(opt);
+            });
+
+            if (curVal && cams.some(d => d.deviceId === curVal)) {
+              sel.value = curVal;
+            } else {
+              sel.value = '';
+            }
+          } catch (_) {}
+        }
+
+        function buildVideoConstraintAttempts(res, reqFps, priority = 'auto') {
+          const camSel = state.selectedCameraId
+            ? { deviceId: { exact: state.selectedCameraId } }
+            : { facingMode: { ideal: state.facingMode } };
+          const minW = Math.max(320, Math.round(res.w * 0.9));
+          const minH = Math.max(240, Math.round(res.h * 0.9));
+          const minFps = reqFps >= 55 ? 50 : (reqFps >= 40 ? reqFps - 5 : Math.max(15, reqFps - 3));
+          const wantHighFps = reqFps >= 45;
+          const wantHighRes = res.w >= 1920;
+
+          const attempts = [];
+          const pushResOriented = (fpsConstraint, includeResizeNone = true) => {
+            const extra = includeResizeNone ? { resizeMode: 'none' } : {};
+            attempts.push(Object.assign({}, camSel, {
+              width: { min: minW, ideal: res.w },
+              height: { min: minH, ideal: res.h },
+              frameRate: fpsConstraint
+            }, extra));
+            if (res.w !== res.h) {
+              // Für Hochformat-Sensoren (Android Camera2 tauscht bei manchen Geräten width/height)
+              attempts.push(Object.assign({}, camSel, {
+                width: { min: minH, ideal: res.h },
+                height: { min: minW, ideal: res.w },
+                frameRate: fpsConstraint
+              }, extra));
+            }
+          };
+
+          // 1. Immer zuerst exakte Wunsch-Kombination (Auflösung + FPS) anfordern
+          if (wantHighFps && wantHighRes) {
+            pushResOriented({ min: minFps, ideal: reqFps }, true);
+          } else if (wantHighFps) {
+            pushResOriented({ min: minFps, ideal: reqFps }, false);
+          } else if (wantHighRes) {
+            pushResOriented({ ideal: reqFps }, true);
+          }
+
+          // 2. Priorität-spezifische Zwischenstufen, falls Res+FPS-Kombi vom Treiber abgelehnt wird
+          if (priority === 'res' || (priority === 'auto' && res.w >= 2560)) {
+            // Hohe Auflösung (2K / 4K) unbedingt halten – lieber 30fps statt stillem 1080p-Fallback!
+            pushResOriented({ ideal: reqFps }, true);
+            pushResOriented({ ideal: Math.min(reqFps, 30) }, false);
+          } else if (priority === 'fps') {
+            // Hohe Bildrate (60/90/120fps) priorisieren – notfalls Auflösung sanft freigeben
+            if (wantHighFps) {
+              attempts.push(Object.assign({}, camSel, {
+                width: { ideal: res.w },
+                height: { ideal: res.h },
+                frameRate: { min: minFps, ideal: reqFps }
+              }));
+              attempts.push(Object.assign({}, camSel, {
+                frameRate: { min: minFps, ideal: reqFps }
+              }));
+            }
+            pushResOriented({ ideal: reqFps }, false);
+          } else {
+            // Auto (Standardstart / Objektivwechsel): erst Ziel-Auflösung, dann Ziel-FPS
+            pushResOriented({ ideal: reqFps }, false);
+            if (wantHighFps) {
+              attempts.push(Object.assign({}, camSel, {
+                width: { ideal: res.w },
+                height: { ideal: res.h },
+                frameRate: { min: minFps, ideal: reqFps }
+              }));
+            }
+          }
+
+          // 3. Klassischer weicher Fallback (garantiert, dass Kamera immer startet)
+          attempts.push(Object.assign({}, camSel, {
+            width: { ideal: res.w },
+            height: { ideal: res.h },
+            frameRate: { ideal: reqFps }
+          }));
+          attempts.push({ facingMode: { ideal: state.facingMode } });
+          return attempts;
+        }
+
+        async function startCameraStream(priority = 'auto') {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Kamerazugriff erfordert HTTPS.');
           const res = RESOLUTIONS[state.resolutionKey] || RESOLUTIONS['720p'];
+          const reqFps = state.requestedFps || 60;
+
+          // WICHTIG: Zuerst Recorder & WebRTC-Clones komplett stoppen!
+          // Solange ein geklonter Video-Track noch offen ist, sperrt Android Chrome Camera2 die Hardware
+          // auf der alten Auflösung/FPS (z. B. 1080p am Pixel 10 Pro) und ignoriert 4K/60fps-Wechsel!
+          const hadActiveTracks = !!(state.localStream || (state.senderLiveClonedTracks && state.senderLiveClonedTracks.length > 0) || state.senderRecorder);
+          stopSenderSegmentRecorder();
+          closeSenderLiveCall();
           stopCameraStream();
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: state.facingMode }, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: state.requestedFps } },
-            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-          });
+          if (hadActiveTracks) {
+            await new Promise(r => setTimeout(r, 90));
+          }
+
+          const attempts = buildVideoConstraintAttempts(res, reqFps, priority);
+          let stream = null;
+          let lastErr = null;
+          for (let i = 0; i < attempts.length; i++) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: attempts[i],
+                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+              });
+              break;
+            } catch (err) {
+              lastErr = err;
+              const name = err && err.name;
+              if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'NotFoundError') {
+                throw err;
+              }
+            }
+          }
+          if (!stream) throw (lastErr || new Error('Kamera konnte nicht gestartet werden.'));
+
+          const vTrack = stream.getVideoTracks()[0];
+          const caps = readTrackCapabilities(vTrack);
+
+          // Nachjustierung per applyConstraints, falls Browser-Sensor mehr FPS zulässt als initial gewählt
+          if (vTrack && typeof vTrack.applyConstraints === 'function' && typeof vTrack.getSettings === 'function') {
+            const s0 = vTrack.getSettings();
+            const curFps0 = Math.round(s0.frameRate || 0);
+            if (reqFps >= 45 && curFps0 > 0 && curFps0 < reqFps - 5 && (!caps || !caps.maxFps || caps.maxFps >= reqFps - 2)) {
+              try {
+                const minFps = reqFps >= 55 ? 50 : reqFps - 5;
+                await vTrack.applyConstraints({ frameRate: { min: minFps, ideal: reqFps } });
+              } catch (_) {}
+            }
+          }
+
           state.localStream = stream;
           applyMicMuteState();
           applyMirrorState();
           updateFacingButtonLabel();
 
-          const vTrack = stream.getVideoTracks()[0];
           if (vTrack && typeof vTrack.getSettings === 'function') {
             const s = vTrack.getSettings();
             state.actualWidth = s.width || res.w;
             state.actualHeight = s.height || res.h;
-            state.actualFps = Math.round(s.frameRate || state.requestedFps);
+            state.actualFps = Math.round(s.frameRate || reqFps);
+            if (s.deviceId && caps) state.cameraDeviceCaps[s.deviceId] = caps;
           } else {
-            state.actualWidth = res.w; state.actualHeight = res.h; state.actualFps = state.requestedFps;
+            state.actualWidth = res.w; state.actualHeight = res.h; state.actualFps = reqFps;
           }
+
           const badgeText = `Aktiv: ${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps`;
           if ($('sender-actual-badge')) $('sender-actual-badge').textContent = badgeText;
           if ($('local-actual-badge')) $('local-actual-badge').textContent = badgeText;
+          updateSenderCapsPill(caps);
+          refreshCameraDeviceList(vTrack);
+
+          // Transparente Rückmeldung, falls Chrome/Treiber die Wunschwerte begrenzt
+          if (priority !== 'auto' && !state.isScanningLenses) {
+            const gotLong = Math.max(state.actualWidth, state.actualHeight);
+            const wantLong = Math.max(res.w, res.h);
+            const capTxt = caps ? ` (${formatCapShort(caps)})` : '';
+            if (priority === 'res' && gotLong < wantLong * 0.9) {
+              showToast(`⚠️ Diese Linse liefert im Browser nur ${state.actualWidth}×${state.actualHeight}${capTxt}. Probiere „🔍 Linsen-Scan“ für andere Objektive.`, 'warning', 5200);
+            } else if (priority === 'fps' && state.actualFps < reqFps - 5) {
+              showToast(`⚠️ Diese Linse liefert im Browser nur ${state.actualFps}fps${capTxt}. Probiere 1080p/720p oder „🔍 Linsen-Scan“.`, 'warning', 5200);
+            } else if (priority === 'res' && gotLong >= wantLong * 0.9 && reqFps >= 45 && state.actualFps < reqFps - 5) {
+              showToast(`✅ ${state.resolutionKey.toUpperCase()} aktiv (${state.actualWidth}×${state.actualHeight} @ ${state.actualFps}fps · Browser erlaubt ${reqFps}fps nur bei niedrigerer Auflösung).`, 'info', 4500);
+            }
+          }
           return stream;
+        }
+
+        async function scanAllCameraLenses() {
+          if (state.isScanningLenses) return;
+          if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+            showToast('Objektiv-Scan wird von diesem Browser nicht unterstützt.', 'warning');
+            return;
+          }
+          const btn = $('btn-sender-scan-lenses');
+          state.isScanningLenses = true;
+          if (btn) { btn.disabled = true; btn.textContent = '⏳ Scanne...'; }
+          try {
+            stopSenderSegmentRecorder();
+            closeSenderLiveCall();
+            stopCameraStream();
+            await new Promise(r => setTimeout(r, 100));
+
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cams = devices.filter(d => d.kind === 'videoinput');
+            if (cams.length === 0) {
+              showToast('Keine Kamera-Objektive gefunden.', 'warning');
+              return;
+            }
+            const summary = [];
+            for (let i = 0; i < cams.length; i++) {
+              const dev = cams[i];
+              if (btn) btn.textContent = `⏳ ${i + 1}/${cams.length}...`;
+              let probeStream = null;
+              try {
+                probeStream = await navigator.mediaDevices.getUserMedia({
+                  video: { deviceId: { exact: dev.deviceId } },
+                  audio: false
+                });
+                const vt = probeStream.getVideoTracks()[0];
+                const cap = readTrackCapabilities(vt);
+                if (cap) {
+                  state.cameraDeviceCaps[dev.deviceId] = cap;
+                  summary.push(`#${i + 1}: ${formatCapShort(cap)}`);
+                }
+              } catch (_) {
+              } finally {
+                if (probeStream) probeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+                await new Promise(r => setTimeout(r, 60));
+              }
+            }
+            await refreshCameraDeviceList(null);
+            showToast(
+              summary.length > 0
+                ? `🔍 ${cams.length} Linsen geprüft: ${summary.slice(0, 4).join(' · ')} (im Dropdown „Objektiv“ wählbar)`
+                : `🔍 ${cams.length} Linsen gefunden – wähle oben ein Objektiv aus.`,
+              'success',
+              6000
+            );
+          } finally {
+            state.isScanningLenses = false;
+            if (btn) { btn.disabled = false; btn.textContent = '🔍 Linsen-Scan'; }
+            await handleCameraChange('auto');
+          }
         }
 
         function stopCameraStream() {
@@ -3774,7 +4064,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.45 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.46 aktiv?`);
                 }
                 return;
               }
@@ -7382,7 +7672,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.45'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.46'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -9074,9 +9364,9 @@
         bind('btn-sender-reconnect', 'click', () => { if (state.roomCode) initSenderPeer(state.roomCode); });
         bind('btn-sender-newcode', 'click', () => initSenderPeer(generateRoomCode()));
 
-        async function handleCameraChange() {
+        async function handleCameraChange(priority = 'auto') {
           try {
-            const stream = await startCameraStream();
+            const stream = await startCameraStream(priority);
             if (state.mode === 'cam1' || state.mode === 'cam2') {
               if ($('sender-preview')) $('sender-preview').srcObject = stream;
               sendSenderHello(state.senderTabletConn);
@@ -9095,9 +9385,14 @@
             }
           } catch (err) { showToast(err.message, 'error'); }
         }
-        bind('sender-res-select', 'change', () => { state.resolutionKey = $('sender-res-select').value; handleCameraChange(); });
-        bind('sender-fps-select', 'change', () => { state.requestedFps = parseInt($('sender-fps-select').value, 10); handleCameraChange(); });
-        bind('sender-quality-select', 'change', () => { state.qualityPreset = $('sender-quality-select').value; handleCameraChange(); });
+        bind('sender-camera-select', 'change', () => {
+          state.selectedCameraId = $('sender-camera-select').value || '';
+          handleCameraChange('auto');
+        });
+        bind('btn-sender-scan-lenses', 'click', scanAllCameraLenses);
+        bind('sender-res-select', 'change', () => { state.resolutionKey = $('sender-res-select').value; handleCameraChange('res'); });
+        bind('sender-fps-select', 'change', () => { state.requestedFps = parseInt($('sender-fps-select').value, 10); handleCameraChange('fps'); });
+        bind('sender-quality-select', 'change', () => { state.qualityPreset = $('sender-quality-select').value; handleCameraChange('auto'); });
         bind('sender-codec-select', 'change', () => {
           state.senderCodecPref = $('sender-codec-select').value;
           saveSenderCodecPref(state.senderCodecPref);
@@ -9109,10 +9404,19 @@
             updateSenderCodecStatPill();
           }
         });
-        bind('local-res-select', 'change', () => { state.resolutionKey = $('local-res-select').value; handleCameraChange(); });
-        bind('local-fps-select', 'change', () => { state.requestedFps = parseInt($('local-fps-select').value, 10); handleCameraChange(); });
-        bind('btn-sender-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
-        bind('btn-local-flip', 'click', () => { state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment'; handleCameraChange(); });
+        bind('local-res-select', 'change', () => { state.resolutionKey = $('local-res-select').value; handleCameraChange('res'); });
+        bind('local-fps-select', 'change', () => { state.requestedFps = parseInt($('local-fps-select').value, 10); handleCameraChange('fps'); });
+        bind('btn-sender-flip', 'click', () => {
+          state.selectedCameraId = '';
+          if ($('sender-camera-select')) $('sender-camera-select').value = '';
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          handleCameraChange('auto');
+        });
+        bind('btn-local-flip', 'click', () => {
+          state.selectedCameraId = '';
+          state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+          handleCameraChange('auto');
+        });
         bind('btn-sender-mute', 'click', () => {
           state.micMuted = !state.micMuted;
           applyMicMuteState();
