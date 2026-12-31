@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.23 – Absturzfreier Regie-Schnitt-Export (Ping-Pong-Preload gegen Hänger + stabiler WebM-HW-Export)</title>
+  <title>DelayCam v6.24 – Fix gegen 2,6s-Standbild &amp; 1,6-MB-Export (Sichtbarer Live-Export-Monitor + stabiler VP8-Export)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.23)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.24)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -722,10 +722,24 @@
       outline: none; width: min(260px, 60vw);
     }
 
-    /* Temporäre Offscreen-Export-Videos (240×135 über Modal, damit Chrome den Hardware-Decoder NICHT drosselt/einfriert!) */
-    .export-hidden-video {
-      position: fixed; bottom: 0; left: 0; width: 240px; height: 135px;
-      opacity: 0.03; pointer-events: none; z-index: 9250;
+    /* Sichtbarer Live-Export-Monitor (opacity: 1, unbedeckt -> verhindert Chrome DisableVideoTrackIfHidden nach 2,6 Sek.!) */
+    .export-live-monitor {
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      padding: 8px; border-radius: var(--radius-sm); background: #070c18; border: 1px solid var(--border);
+    }
+    .export-mon-card {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .export-mon-label {
+      font-size: 0.7rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .export-mon-canvas {
+      width: 192px; height: 108px; background: #000; border-radius: 6px;
+      border: 2px solid var(--emerald); object-fit: contain; display: block;
+    }
+    .export-mon-video {
+      width: 120px; height: 68px; background: #000; border-radius: 6px;
+      border: 1px solid var(--border-strong); object-fit: contain; display: block;
     }
     .btn-compare-hold {
       user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
@@ -747,13 +761,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.23 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.24 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.23</span>
+      <span class="version-badge">v6.24</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -773,7 +787,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.23</span>
+        <span class="version-badge">v6.24</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -816,16 +830,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.23: Absturzfreier &amp; flüssiger Regie-Schnitt-Export – Ping-Pong-Vorladen (2 Decoder pro Kamera gegen Segment-Hänger), stabiler WebM-HW-Export ohne Muxer-Crash am Ende, echte volle Bitrate &amp; RAM-Schutz im Clip-Studio!
+          Neu in v6.24: Fix für das 2,6s-Einfrieren &amp; zu kleine 1,6-MB-Dateien beim Regie-Schnitt – 100 % sichtbarer Live-Export-Monitor (verhindert Chrome-Decoder-Abschaltung), nur 2 Decoder wie in der Vorschau &amp; stabiler WebM-VP8-Export mit Live-MB- &amp; Frame-Anzeige!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.23</strong></span>
-      <span class="version-badge">v6.23</span>
-      <span>· 🎬 Ping-Pong-Preload Export · Stabiler WebM-HW-Export · Absturzfreies Speichern · 10 Cinema-Filter</span>
+      <span><strong>DelayCam v6.24</strong></span>
+      <span class="version-badge">v6.24</span>
+      <span>· 🎬 Live-Export-Monitor (Zero-Freeze) · Stabiler VP8-Export · Live-MB- &amp; Frame-Zähler · 10 Cinema-Filter</span>
     </div>
   </main>
 
@@ -1160,7 +1174,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.23</span>
+          <span class="version-badge">v6.24</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1827,11 +1841,11 @@
                 <option value="landscape">🖥️ Querformat (16:9)</option>
                 <option value="square">⬜ Quadratisch (1:1)</option>
               </select>
-              <select id="sel-export-codec" class="select-input" style="width: auto; min-height: 38px; padding: 4px 10px; font-size: 0.82rem;" title="Export-Encoder wählen (WebM H.264/VP9 ist am stabilsten gegen Abstürze am Ende)">
-                <option value="auto" selected>🚀 Auto (WebM HW: H.264/VP9)</option>
-                <option value="vp9">🎬 WebM (VP9 · Stabil)</option>
-                <option value="vp8">📼 WebM (VP8 · Universal)</option>
-                <option value="mp4">🎞️ MP4 (H.264 · Single-Shot)</option>
+              <select id="sel-export-codec" class="select-input" style="width: auto; min-height: 38px; padding: 4px 10px; font-size: 0.82rem;" title="Export-Encoder wählen (WebM VP8 meidet H.264-MediaCodec-Konflikte auf Tablets)">
+                <option value="auto" selected>🚀 Auto (WebM VP8 · Stabil)</option>
+                <option value="vp9">🎬 WebM (VP9 · Kompakt)</option>
+                <option value="h264">⚡ WebM (H.264 HW · Test)</option>
+                <option value="mp4">🎞️ MP4 (H.264 · Test)</option>
               </select>
               <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); cursor: pointer;">
                 <input id="chk-export-label" type="checkbox" style="width: 17px; height: 17px;" />
@@ -1844,13 +1858,14 @@
             </div>
           </div>
 
-          <!-- Fortschritt beim Rendern -->
+          <!-- Fortschritt & Sichtbarer Live-Monitor beim Rendern -->
           <div id="export-progress-box" class="export-progress-box hidden">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
               <strong id="export-progress-text" style="font-size: 0.88rem; color: var(--cyan-bright);">Erstelle Hauptvideo... 0 %</strong>
               <button id="btn-cancel-export" class="btn btn-xs btn-danger" type="button">✕ Abbrechen</button>
             </div>
             <div class="progress-track" style="width: 100%;"><div id="export-progress-fill" class="progress-fill"></div></div>
+            <div id="export-live-monitor" class="export-live-monitor"></div>
           </div>
         </div>
       </div>
@@ -1873,7 +1888,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.23: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.24: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1889,7 +1904,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.23
+       HAUPTANWENDUNG: DelayCam v6.24
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1903,7 +1918,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.23';
+        const APP_VERSION = 'v6.24';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -1913,7 +1928,7 @@
         const LS_SPLIT_KEY = 'delaycam_split_orient';
         const LS_EXPORT_QUAL_KEY = 'delaycam_export_quality';
         const LS_EXPORT_FMT_KEY = 'delaycam_export_format';
-        const LS_EXPORT_CODEC_KEY = 'delaycam_export_codec';
+        const LS_EXPORT_CODEC_KEY = 'delaycam_export_codec_v2';
         const LS_TABLET_QUAL_KEY = 'delaycam_tablet_preview_qual';
         const LS_SENDER_CODEC_KEY = 'delaycam_sender_codec_v1';
         const PROXY_CHUNK_BYTES = 256 * 1024;
@@ -2712,10 +2727,10 @@
           const vp9 = withAudio ? [...MIME_VP9_AUDIO, ...MIME_VP9_VIDEO] : MIME_VP9_VIDEO;
           const vp8 = withAudio ? [...MIME_VP8_AUDIO, ...MIME_VP8_VIDEO] : MIME_VP8_VIDEO;
           let ordered = [];
-          if (pref === 'mp4') ordered = [...mp4H264, ...webmH264, ...vp9, ...vp8];
-          else if (pref === 'vp9') ordered = [...vp9, ...webmH264, ...vp8];
-          else if (pref === 'vp8') ordered = [...vp8, ...vp9, ...webmH264];
-          else ordered = [...webmH264, ...vp9, ...vp8]; // auto -> Hardware H.264/VP9 im stabilen WebM-Container (kein MP4/AAC-Muxer-Absturz!)
+          if (pref === 'mp4') ordered = [...mp4H264, ...vp8, ...vp9];
+          else if (pref === 'h264') ordered = [...webmH264, ...vp8, ...vp9];
+          else if (pref === 'vp9') ordered = [...vp9, ...vp8, ...webmH264];
+          else ordered = [...vp8, ...vp9, 'video/webm']; // auto -> VP8 (libvpx) meidet H.264-MediaCodec-Hänger auf Tablets komplett!
           return ordered.find(m => MediaRecorder.isTypeSupported(m)) || pickBestMime(withAudio);
         }
 
@@ -3701,7 +3716,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.23 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.24 aktiv?`);
                 }
                 return;
               }
@@ -7183,25 +7198,36 @@
           if ($('export-progress-fill')) $('export-progress-fill').style.width = '0%';
           if ($('export-progress-text')) $('export-progress-text').textContent = 'Lade Video- & Audiospuren...';
 
-          const makeExportVideo = () => {
+          const monBox = $('export-live-monitor');
+          if (monBox) monBox.innerHTML = '';
+
+          const makeExportVideo = (labelText) => {
+            const card = document.createElement('div');
+            card.className = 'export-mon-card';
+            const lbl = document.createElement('span');
+            lbl.className = 'export-mon-label';
+            lbl.textContent = labelText;
             const v = document.createElement('video');
-            v.className = 'export-hidden-video';
+            v.className = 'export-mon-video';
             v.playsInline = true;
             v.setAttribute('webkit-playsinline', '');
             v.muted = true;
             v.preservesPitch = true;
             v.disableRemotePlayback = true;
-            document.body.appendChild(v);
+            card.appendChild(v);
+            card.appendChild(lbl);
+            if (monBox) monBox.appendChild(card);
+            else document.body.appendChild(v);
             return v;
           };
-          const rv1a = makeExportVideo();
-          const rv1b = makeExportVideo();
-          const rv2a = isDual ? makeExportVideo() : null;
-          const rv2b = isDual ? makeExportVideo() : null;
-          const allExportVids = [rv1a, rv1b, rv2a, rv2b].filter(Boolean);
 
-          const eng1 = new SegmentPlaybackEngine(rv1a, rv1b);
-          const eng2 = isDual ? new SegmentPlaybackEngine(rv2a, rv2b) : null;
+          // Exakt dieselben 2 sichtbaren Video-Decoder wie in der flüssigen Vorschau (opacity: 1 -> kein Chrome 2,6s-Freeze!)
+          const rv1 = makeExportVideo('Kam 1 (Quelle)');
+          const rv2 = isDual ? makeExportVideo('Kam 2 (Quelle)') : null;
+          const allExportVids = [rv1, rv2].filter(Boolean);
+
+          const eng1 = new SegmentPlaybackEngine(rv1);
+          const eng2 = isDual ? new SegmentPlaybackEngine(rv2) : null;
           const getV1 = () => eng1.videoEl;
           const getV2 = () => (eng2 ? eng2.videoEl : null);
           let backupTimer = null;
@@ -7216,6 +7242,7 @@
             eng1.cleanup();
             if (eng2) eng2.cleanup();
             allExportVids.forEach(v => { if (v.parentNode) v.parentNode.removeChild(v); });
+            if (monBox) monBox.innerHTML = '';
             if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
           };
 
@@ -7307,6 +7334,22 @@
               const scale = Math.max(w1, h1) > preset.longEdge ? (preset.longEdge / Math.max(w1, h1)) : 1;
               canvas.width = Math.max(2, Math.round((w1 * scale) / 2) * 2);
               canvas.height = Math.max(2, Math.round((h1 * scale) / 2) * 2);
+            }
+            // Export-Canvas ebenfalls 100 % sichtbar im DOM einhängen (verhindert Offscreen-Canvas-Drosselung & zeigt Live-Ergebnis!)
+            canvas.className = 'export-mon-canvas';
+            if (monBox) {
+              const cCard = document.createElement('div');
+              cCard.className = 'export-mon-card';
+              const cLbl = document.createElement('span');
+              cLbl.className = 'export-mon-label';
+              cLbl.style.color = '#6ee7b7';
+              cLbl.textContent = '🎬 Live-Export-Bild';
+              cCard.appendChild(canvas);
+              cCard.appendChild(cLbl);
+              monBox.insertBefore(cCard, monBox.firstChild);
+            }
+            if ($('export-progress-box')) {
+              try { $('export-progress-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
             }
             const ctx = canvas.getContext('2d');
 
@@ -7483,107 +7526,87 @@
             const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
-            // WebAudio-Mixer (Original-Ton inkl. Ping-Pong-Paar + Windfilter + Sprach-Boost + Externe Audio-Spur + Keep-Alive)
+            // Schlanker WebAudio-Mixer (NUR aktive Ton-Kamera + Musik; 2. Kamera bleibt schlicht stumm wie in der flüssigen Vorschau!)
             const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 2) : 1.0;
             const useCam2Audio = isDual && (clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
-            const audioVids = (useCam2Audio && rv2a) ? [rv2a, rv2b].filter(Boolean) : [rv1a, rv1b];
-            const otherVids = allExportVids.filter(v => !audioVids.includes(v));
+            const audioVid = (useCam2Audio && rv2) ? rv2 : rv1;
+            const wantAnyAudio = (origVol > 0.01) || !!extTrack;
             let destNode = null;
 
-            if (audioCtx) {
+            if (audioCtx && wantAnyAudio) {
               try {
                 if (audioCtx.state === 'suspended') await audioCtx.resume();
-                destNode = audioCtx.createMediaStreamDestination();
+                if (audioCtx.state === 'running') {
+                  destNode = audioCtx.createMediaStreamDestination();
 
-                if (origVol > 0.01) {
-                  const audioBus = audioCtx.createGain();
-                  audioBus.gain.value = 1.0;
-                  audioVids.forEach(av => {
+                  if (origVol > 0.01 && audioVid) {
                     try {
-                      av.muted = false;
-                      const srcNode = audioCtx.createMediaElementSource(av);
-                      srcNode.connect(audioBus);
-                    } catch (_) { av.muted = true; }
-                  });
-                  let node = audioBus;
-                  if (afx.windFilter) {
-                    const hp = audioCtx.createBiquadFilter();
-                    hp.type = 'highpass';
-                    hp.frequency.value = 105;
-                    hp.Q.value = 0.7;
-                    node.connect(hp);
-                    node = hp;
+                      audioVid.muted = false;
+                      let node = audioCtx.createMediaElementSource(audioVid);
+                      if (afx.windFilter) {
+                        const hp = audioCtx.createBiquadFilter();
+                        hp.type = 'highpass';
+                        hp.frequency.value = 105;
+                        hp.Q.value = 0.7;
+                        node.connect(hp);
+                        node = hp;
+                      }
+                      if (afx.voiceBoost) {
+                        const presence = audioCtx.createBiquadFilter();
+                        presence.type = 'peaking';
+                        presence.frequency.value = 2800;
+                        presence.Q.value = 1.0;
+                        presence.gain.value = 4.5;
+                        node.connect(presence);
+                        node = presence;
+                      }
+                      const origGain = audioCtx.createGain();
+                      origGain.gain.value = clamp(origVol * (afx.voiceBoost ? 1.15 : 1.0), 0, 2.3);
+                      node.connect(origGain);
+                      if (afx.voiceBoost || origVol > 1.01) {
+                        const limiter = audioCtx.createDynamicsCompressor();
+                        limiter.threshold.value = -8;
+                        limiter.knee.value = 12;
+                        limiter.ratio.value = 8;
+                        limiter.attack.value = 0.005;
+                        limiter.release.value = 0.12;
+                        origGain.connect(limiter);
+                        limiter.connect(destNode);
+                      } else {
+                        origGain.connect(destNode);
+                      }
+                    } catch (_) { audioVid.muted = true; }
                   }
-                  if (afx.voiceBoost) {
-                    const presence = audioCtx.createBiquadFilter();
-                    presence.type = 'peaking';
-                    presence.frequency.value = 2800;
-                    presence.Q.value = 1.0;
-                    presence.gain.value = 4.5;
-                    node.connect(presence);
-                    node = presence;
-                  }
-                  const origGain = audioCtx.createGain();
-                  origGain.gain.value = clamp(origVol * (afx.voiceBoost ? 1.15 : 1.0), 0, 2.3);
-                  node.connect(origGain);
-                  if (afx.voiceBoost || origVol > 1.01) {
-                    const limiter = audioCtx.createDynamicsCompressor();
-                    limiter.threshold.value = -8;
-                    limiter.knee.value = 12;
-                    limiter.ratio.value = 8;
-                    limiter.attack.value = 0.005;
-                    limiter.release.value = 0.12;
-                    origGain.connect(limiter);
-                    limiter.connect(destNode);
-                  } else {
-                    origGain.connect(destNode);
-                  }
-                } else {
-                  audioVids.forEach(av => { av.muted = true; });
-                }
 
-                // MP3/Audio-Element-Fallback vorbereiten, falls decodeAudioData fehlgeschlagen ist
-                if (extTrack && !extAudioBuffer) {
-                  try {
-                    const extMime = inferAudioMime(extTrack.name, extTrack.mimeType);
-                    extFallbackAudioUrl = URL.createObjectURL(new Blob([extTrack.buffer], { type: extMime }));
-                    extFallbackAudioEl = document.createElement('audio');
-                    extFallbackAudioEl.src = extFallbackAudioUrl;
-                    extFallbackAudioEl.preload = 'auto';
-                    extFallbackAudioEl.style.display = 'none';
-                    document.body.appendChild(extFallbackAudioEl);
-                    const extElSrc = audioCtx.createMediaElementSource(extFallbackAudioEl);
-                    extFallbackGain = audioCtx.createGain();
-                    extFallbackGain.gain.value = 0.0001;
-                    extElSrc.connect(extFallbackGain);
-                    extFallbackGain.connect(destNode);
-                  } catch (_) { extFallbackAudioEl = null; }
-                }
-
-                // Zweite Kamera stumm (Gain 0.0) in AudioContext einkoppeln -> verhindert Chrome-Decoder-Drosselung!
-                if (otherVids.length > 0) {
-                  const wakeZeroGain = audioCtx.createGain();
-                  wakeZeroGain.gain.value = 0.0;
-                  wakeZeroGain.connect(destNode);
-                  otherVids.forEach(ov => {
+                  // MP3/Audio-Element-Fallback vorbereiten, falls decodeAudioData fehlgeschlagen ist
+                  if (extTrack && !extAudioBuffer) {
                     try {
-                      ov.muted = false;
-                      const wakeSrc = audioCtx.createMediaElementSource(ov);
-                      wakeSrc.connect(wakeZeroGain);
-                    } catch (_) { ov.muted = true; }
-                  });
+                      const extMime = inferAudioMime(extTrack.name, extTrack.mimeType);
+                      extFallbackAudioUrl = URL.createObjectURL(new Blob([extTrack.buffer], { type: extMime }));
+                      extFallbackAudioEl = document.createElement('audio');
+                      extFallbackAudioEl.src = extFallbackAudioUrl;
+                      extFallbackAudioEl.preload = 'auto';
+                      extFallbackAudioEl.style.display = 'none';
+                      document.body.appendChild(extFallbackAudioEl);
+                      const extElSrc = audioCtx.createMediaElementSource(extFallbackAudioEl);
+                      extFallbackGain = audioCtx.createGain();
+                      extFallbackGain.gain.value = 0.0001;
+                      extElSrc.connect(extFallbackGain);
+                      extFallbackGain.connect(destNode);
+                    } catch (_) { extFallbackAudioEl = null; }
+                  }
+
+                  // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger
+                  const silentGain = audioCtx.createGain();
+                  silentGain.gain.value = 0.0;
+                  keepAliveOsc = audioCtx.createOscillator();
+                  keepAliveOsc.connect(silentGain);
+                  silentGain.connect(destNode);
+                  keepAliveOsc.start();
+
+                  outTracks.push(...destNode.stream.getAudioTracks());
                 }
-
-                // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger bei Segmentwechseln
-                const silentGain = audioCtx.createGain();
-                silentGain.gain.value = 0.0;
-                keepAliveOsc = audioCtx.createOscillator();
-                keepAliveOsc.connect(silentGain);
-                silentGain.connect(destNode);
-                keepAliveOsc.start();
-
-                outTracks.push(...destNode.stream.getAudioTracks());
-              } catch (_) { audioVids.forEach(av => { av.muted = true; }); }
+              } catch (_) { if (audioVid) audioVid.muted = true; }
             }
 
             const outStream = new MediaStream(outTracks);
@@ -7591,12 +7614,19 @@
             const mime = pickExportMime(outTracks.length > 1, codecPref);
             const isMp4Export = String(mime || '').toLowerCase().includes('mp4');
             const exportCodecLabel = formatShortCodecName(mime);
-            const srcEngineLabel = (eng1.engine === 'playlist' || (eng2 && eng2.engine === 'playlist')) ? 'Ping-Pong' : 'MSE';
+            const srcEngineLabel = (eng1.engine === 'playlist' || (eng2 && eng2.engine === 'playlist')) ? 'Playlist' : 'MSE';
             const targetBps = preset.bps || 3000000;
             const recorder = new MediaRecorder(outStream, { mimeType: mime, videoBitsPerSecond: targetBps, audioBitsPerSecond: 128000 });
             const chunks = [];
+            let encodedBytes = 0;
+            let drawnFramesCount = 0;
             let recorderError = null;
-            recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+            recorder.ondataavailable = (e) => {
+              if (e.data && e.data.size > 0) {
+                chunks.push(e.data);
+                encodedBytes += e.data.size;
+              }
+            };
             recorder.onerror = (e) => { recorderError = (e && e.error) ? e.error : new Error('MediaRecorder-Fehler'); };
 
             const exportDonePromise = new Promise((resolve) => {
@@ -7607,9 +7637,9 @@
             const firstCutCam = isDual ? ((clip.cuts && clip.cuts[0] && clip.cuts[0].cam) || 1) : 1;
             drawSceneModeOnCtx(ctx, firstCutCam, initZoneRate, '');
             const exportStartWallMs = Date.now();
-            // MP4 ohne timeslice starten (verhindert korrupte Fragment-MP4s), WebM mit 1000ms
+            // MP4 ohne timeslice starten (verhindert korrupte Fragment-MP4s), WebM alle 500ms für Live-MB-Anzeige
             if (isMp4Export) recorder.start();
-            else recorder.start(1000);
+            else recorder.start(500);
 
             await getV1().play();
             if (isDual && getV2() && startT2 >= 0 && startT2 < dur2 - 0.05) getV2().play().catch(() => {});
@@ -7977,10 +8007,13 @@
                 ctx.fillStyle = `rgba(0, 0, 0, ${clamp(blackAlpha, 0, 1).toFixed(3)})`;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
               }
+              drawnFramesCount += 1;
+              const q1 = (v1 && typeof v1.getVideoPlaybackQuality === 'function') ? v1.getVideoPlaybackQuality().totalVideoFrames : drawnFramesCount;
+              const mbLive = encodedBytes > 0 ? ` · ${formatBytes(encodedBytes)}` : '';
               const pct = Math.min(100, Math.round((outNow / Math.max(0.1, expectedOutDur)) * 100));
               const spdInfo = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
               if ($('export-progress-fill')) $('export-progress-fill').style.width = `${pct}%`;
-              if ($('export-progress-text')) $('export-progress-text').textContent = `Erstelle ${preset.label} (${exportCodecLabel} · ${srcEngineLabel})... ${pct} % · ${formatTime(outNow)} / ${formatTime(expectedOutDur)} (${driftBadge}${spdInfo})`;
+              if ($('export-progress-text')) $('export-progress-text').textContent = `Erstelle ${preset.label} (${exportCodecLabel} · ${srcEngineLabel})... ${pct} % · ${formatTime(outNow)} / ${formatTime(expectedOutDur)}${mbLive} · ${q1}F (${driftBadge}${spdInfo})`;
             };
 
             const rafLoop = () => {
@@ -8720,7 +8753,7 @@
           const savedF = localStorage.getItem(LS_EXPORT_FMT_KEY);
           if (savedF && ['auto', 'portrait', 'landscape', 'square'].includes(savedF)) { state.exportFormat = savedF; if ($('sel-export-format')) $('sel-export-format').value = savedF; }
           const savedC = localStorage.getItem(LS_EXPORT_CODEC_KEY);
-          if (savedC && ['auto', 'mp4', 'vp9', 'vp8'].includes(savedC)) { state.exportCodec = savedC; if ($('sel-export-codec')) $('sel-export-codec').value = savedC; }
+          if (savedC && ['auto', 'vp9', 'h264', 'mp4'].includes(savedC)) { state.exportCodec = savedC; if ($('sel-export-codec')) $('sel-export-codec').value = savedC; }
         } catch (_) {}
         bind('sel-export-quality', 'change', () => {
           state.exportQuality = $('sel-export-quality').value;
