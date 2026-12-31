@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.16 – Adressleiste ausblendbar, Fixiertes Vorschau-Video mit Scroll-Filter &amp; Absturzfreier Export</title>
+  <title>DelayCam v6.17 – Vorher/Nachher-Filtervergleich &amp; Flüssiger Cam-2-Export ohne Aussetzer</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.16)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.17)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -721,10 +721,19 @@
       outline: none; width: min(260px, 60vw);
     }
 
-    /* Temporäre Offscreen-Export-Videos (sichtbar für Chrome-Decoder, unsichtbar fürs Auge) */
+    /* Temporäre Offscreen-Export-Videos (über dem Modal bei z-index 9250, damit Android Chrome den stummen Cam-2-Decoder NICHT drosselt/einfriert!) */
     .export-hidden-video {
-      position: fixed; bottom: 0; left: 0; width: 16px; height: 16px;
-      opacity: 0.01; pointer-events: none; z-index: 1;
+      position: fixed; bottom: 0; left: 0; width: 48px; height: 48px;
+      opacity: 0.02; pointer-events: none; z-index: 9250;
+    }
+    .btn-compare-hold {
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+    }
+    .cp-compare-badge {
+      position: absolute; top: 44px; left: 50%; transform: translateX(-50%); z-index: 22;
+      pointer-events: none; padding: 5px 14px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.92); color: #1c1917; font-size: 0.82rem; font-weight: 900;
+      letter-spacing: 0.04em; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
     }
   </style>
 </head>
@@ -737,13 +746,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.16 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.17 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.16</span>
+      <span class="version-badge">v6.17</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -763,7 +772,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.16</span>
+        <span class="version-badge">v6.17</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -806,16 +815,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.16: Browser-Adressleiste per Knopfdruck aus-/einblendbar, fixiertes Vorschau-Video mit eigenem Filter-Scrollbereich &amp; komplett überarbeitetes, absturzfreies Speichern ohne Video-Hänger!
+          Neu in v6.17: Vorher/Nachher-Vergleichsbutton (gedrückt halten) für Farbfilter + tiefgreifender Fix gegen Kamera-2-Aussetzer &amp; Einfrieren im Regie-Schnitt!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.16</strong></span>
-      <span class="version-badge">v6.16</span>
-      <span>· Adressleiste ausblendbar · Fixierte Video-Vorschau + Filter-Scroll · Stabiler Export ohne Hänger · 10 Cinema-Filter</span>
+      <span><strong>DelayCam v6.17</strong></span>
+      <span class="version-badge">v6.17</span>
+      <span>· Vorher/Nachher-Filtervergleich · Flüssiger Cam-2-Export ohne Aussetzer · Adressleiste ausblendbar · 10 Cinema-Filter</span>
     </div>
   </main>
 
@@ -1120,7 +1129,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.16</span>
+          <span class="version-badge">v6.17</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1162,6 +1171,7 @@
           <div id="cp-fx-fade" class="cp-fx-fade"></div>
           <div id="cp-fx-title-overlay" class="cp-fx-title pos-center hidden"></div>
           <div id="cp-fx-timer-overlay" class="cp-fx-timer pos-br hidden">00:00.00</div>
+          <div id="cp-compare-badge" class="cp-compare-badge hidden">👁️ ORIGINAL (Vorher)</div>
 
           <div class="video-hud">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1393,7 +1403,10 @@
           <div id="tab-panel-look" class="studio-tab-panel hidden" role="tabpanel">
             <div class="studio-subcard-title">
               <span>🎨 Farbfilter-Looks (Cinema, Sport, Retro &amp; mehr)</span>
-              <button id="btn-fx-reset-all" class="btn btn-xs btn-danger hidden" type="button">↺ Alles zurücksetzen</button>
+              <div class="control-group">
+                <button id="btn-fx-compare" class="btn btn-xs btn-warn btn-compare-hold hidden" type="button" oncontextmenu="return false;" title="Gedrückt halten für direkten Vorher/Nachher-Vergleich">👁️ Vorher (halten)</button>
+                <button id="btn-fx-reset-all" class="btn btn-xs btn-danger hidden" type="button">↺ Alles zurücksetzen</button>
+              </div>
             </div>
 
             <div id="look-presets-grid" class="look-grid">
@@ -1823,7 +1836,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.16: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.17: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1839,7 +1852,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.16
+       HAUPTANWENDUNG: DelayCam v6.17
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1853,7 +1866,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.16';
+        const APP_VERSION = 'v6.17';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -2041,6 +2054,7 @@
           exportQuality: '720p-std',
           exportFormat: 'auto',
           fxEditTarget: 'both',
+          fxCompareOriginal: false,
           previewAudioGraph: null,
           extAudioUrl: null,
           extAudioPeaks: null,
@@ -2958,7 +2972,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.16 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.17 aktiv?`);
                 }
                 return;
               }
@@ -4156,15 +4170,39 @@
             return (b && b.length > 0) ? b.start(0) : 0;
           }
 
+          // Verhindert, dass ein Seek jemals in eine unbuffered MSE-Lücke springt (dort friert Chrome sonst für immer bei seeking=true ein!)
+          snapToBuffered(sec) {
+            if (this.engine !== 'mse' || !this.videoEl || !this.videoEl.buffered) return sec;
+            const b = this.videoEl.buffered;
+            if (b.length === 0) return sec;
+            const minT = b.start(0);
+            const maxT = b.end(b.length - 1);
+            let t = clamp(sec, minT, maxT);
+            for (let i = 0; i < b.length; i++) {
+              const s = b.start(i), e = b.end(i);
+              if (t >= s && t <= e) {
+                // Liegt t ganz am Ende eines Teilbereichs vor einer Lücke, direkt in den nächsten Bereich springen
+                if (i < b.length - 1 && t >= e - 0.05) {
+                  return Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
+                }
+                return t;
+              }
+              if (i < b.length - 1 && t > e && t < b.start(i + 1)) {
+                return Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
+              }
+            }
+            return t;
+          }
+
           skipGapProactive() {
             if (this.engine !== 'mse' || !this.videoEl || !this.videoEl.buffered) return false;
             const b = this.videoEl.buffered;
             if (b.length < 2) return false;
             const t = this.videoEl.currentTime;
             for (let i = 0; i < b.length - 1; i++) {
-              if (t >= b.end(i) - 0.08 && t < b.start(i + 1)) {
+              if (t >= b.end(i) - 0.14 && t < b.start(i + 1)) {
                 try {
-                  this.videoEl.currentTime = b.start(i + 1) + 0.015;
+                  this.videoEl.currentTime = Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
                   if (this.videoEl.paused) this.videoEl.play().catch(() => {});
                   return true;
                 } catch (_) {}
@@ -4178,9 +4216,9 @@
             const b = this.videoEl.buffered;
             const t = this.videoEl.currentTime;
             for (let i = 0; i < b.length - 1; i++) {
-              if (t >= b.end(i) - 0.35 && t < b.start(i + 1)) {
+              if (t >= b.end(i) - 0.45 && t < b.start(i + 1) + 0.05) {
                 try {
-                  this.videoEl.currentTime = b.start(i + 1) + 0.015;
+                  this.videoEl.currentTime = Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
                   if (this.videoEl.paused) this.videoEl.play().catch(() => {});
                   return true;
                 } catch (_) {}
@@ -4217,7 +4255,8 @@
               else this.videoEl.currentTime = local;
               return;
             }
-            try { this.videoEl.currentTime = clamped; } catch (_) {}
+            const safeT = this.snapToBuffered(clamped);
+            try { this.videoEl.currentTime = safeT; } catch (_) {}
           }
         }
 
@@ -4320,27 +4359,30 @@
           ensureClipFx(clip);
           const vfx = clip.videoFx;
           const look = VIDEO_LOOKS[vfx.look || 'none'] || VIDEO_LOOKS.none;
+          const isCmp = !!state.fxCompareOriginal;
+
+          if ($('cp-compare-badge')) $('cp-compare-badge').classList.toggle('hidden', !isCmp);
 
           if (v1) {
-            v1.style.filter = buildCssFilterForCam(vfx, vfx.cam1);
-            v1.style.transform = buildCssTransformForCam(vfx.cam1);
+            v1.style.filter = isCmp ? 'none' : buildCssFilterForCam(vfx, vfx.cam1);
+            v1.style.transform = isCmp ? 'none' : buildCssTransformForCam(vfx.cam1);
           }
           if (v2) {
-            v2.style.filter = buildCssFilterForCam(vfx, vfx.cam2);
-            v2.style.transform = buildCssTransformForCam(vfx.cam2);
+            v2.style.filter = isCmp ? 'none' : buildCssFilterForCam(vfx, vfx.cam2);
+            v2.style.transform = isCmp ? 'none' : buildCssTransformForCam(vfx.cam2);
           }
 
           // Look-Tint-Overlay in Vorschau
           const tintEl = $('cp-fx-tint');
           if (tintEl) {
             const avgWarm = isActiveClipDual() ? ((vfx.cam1.warmth + vfx.cam2.warmth) / 2) : vfx.cam1.warmth;
-            if (look.tintA) {
+            if (!isCmp && look.tintA) {
               tintEl.classList.remove('hidden');
               tintEl.style.background = look.tintB
                 ? `linear-gradient(135deg, ${look.tintA}, ${look.tintB})`
                 : look.tintA;
               tintEl.style.mixBlendMode = look.blend || 'soft-light';
-            } else if (Math.abs(avgWarm) >= 4) {
+            } else if (!isCmp && Math.abs(avgWarm) >= 4) {
               tintEl.classList.remove('hidden');
               tintEl.style.background = avgWarm > 0
                 ? `rgba(245, 158, 11, ${(avgWarm / 40 * 0.22).toFixed(3)})`
@@ -4355,7 +4397,7 @@
           // Vignette-Overlay
           const vigEl = $('cp-fx-vignette');
           if (vigEl) {
-            const vig = clamp(vfx.vignette || 0, 0, 100);
+            const vig = isCmp ? 0 : clamp(vfx.vignette || 0, 0, 100);
             if (vig > 1) {
               vigEl.classList.remove('hidden');
               const alpha = (vig / 100 * 0.82).toFixed(3);
@@ -4366,7 +4408,7 @@
           }
 
           // Kino-Balken (21:9)
-          if ($('cp-fx-bars')) $('cp-fx-bars').classList.toggle('hidden', !vfx.cinemaBars);
+          if ($('cp-fx-bars')) $('cp-fx-bars').classList.toggle('hidden', isCmp || !vfx.cinemaBars);
 
           // Crossfade-Dauer in der Regie-Vorschau
           const cfDur = clamp(vfx.crossfadeSec || 0, 0, 1);
@@ -4785,6 +4827,11 @@
 
         function startClipSyncRaf() {
           stopClipSyncRaf();
+          let lastCp2SeekAt = 0;
+          let cp2SeekingSince = 0;
+          let lastCp2T = -1;
+          let lastCp2ProgAt = Date.now();
+          let cp2NudgeCount = 0;
           const tick = () => {
             const v1 = $('clipVideo1'), v2 = $('clipVideo2');
             if (!v1 || v1.paused || v1.ended || !state.cpPlayer1) {
@@ -4837,6 +4884,7 @@
             syncExternalAudioPreview(cur, true);
 
             if (isActiveClipDual() && state.cpPlayer2 && v2) {
+              const nowCp = Date.now();
               const syncRate = getActiveClipSyncRate();
               const baseRate2 = effRate1 * syncRate;
               const targetT2 = mapCam1ToCam2Time(cur);
@@ -4847,22 +4895,51 @@
                 if (state.cpPlayer2.getCurrentTime() > 0.05) state.cpPlayer2.seekTo(0);
               } else if (dur2 > 0 && targetT2 >= dur2 - 0.04) {
                 if (!v2.paused) v2.pause();
+              } else if (v2.seeking) {
+                if (!cp2SeekingSince) cp2SeekingSince = nowCp;
+                // Deadlock-Schutz: Wenn seeking > 550ms klemmt (MSE-Lücke), hart vorbeispringen!
+                if (nowCp - cp2SeekingSince > 550) {
+                  cp2SeekingSince = nowCp;
+                  lastCp2SeekAt = nowCp;
+                  state.cpPlayer2.seekTo(clamp(targetT2 + 0.12, 0, Math.max(0, dur2 - 0.05)));
+                  v2.play().catch(() => {});
+                }
               } else {
+                cp2SeekingSince = 0;
                 const curT2 = state.cpPlayer2.getCurrentTime();
+                if (Math.abs(curT2 - lastCp2T) > 0.004) {
+                  lastCp2T = curT2;
+                  lastCp2ProgAt = nowCp;
+                  cp2NudgeCount = 0;
+                } else if (!v2.paused && nowCp - lastCp2ProgAt > 420 && nowCp - lastCp2SeekAt > 550) {
+                  if (!state.cpPlayer2.skipGapIfStalled()) {
+                    cp2NudgeCount = Math.min(4, cp2NudgeCount + 1);
+                    const step = cp2NudgeCount === 1 ? 0.12 : (cp2NudgeCount === 2 ? 0.30 : 0.60);
+                    state.cpPlayer2.seekTo(clamp(Math.max(targetT2, curT2 + step), 0, Math.max(0, dur2 - 0.05)));
+                    v2.play().catch(() => {});
+                    lastCp2SeekAt = nowCp;
+                  }
+                  lastCp2ProgAt = nowCp;
+                }
                 const err = targetT2 - curT2;
-                if (v2.paused) {
-                  if (Math.abs(err) > 0.08) state.cpPlayer2.seekTo(targetT2);
+                if (v2.paused || v2.ended) {
+                  if (Math.abs(err) > 0.12 && nowCp - lastCp2SeekAt > 600) {
+                    state.cpPlayer2.seekTo(clamp(targetT2, 0, Math.max(0, dur2 - 0.05)));
+                    lastCp2SeekAt = nowCp;
+                  }
                   v2.playbackRate = clamp(baseRate2, 0.1, 4.0);
                   v2.play().catch(() => {});
-                } else if (Math.abs(err) < 0.035) {
+                } else if (Math.abs(err) < 0.04) {
                   const desired = Number(clamp(baseRate2, 0.1, 4.0).toFixed(4));
-                  if (Math.abs(v2.playbackRate - desired) > 0.002) v2.playbackRate = desired;
-                } else if (Math.abs(err) <= 0.35) {
-                  const factor = 1 + clamp(err * 0.45, -0.06, 0.06);
-                  v2.playbackRate = Number(clamp(baseRate2 * factor, 0.1, 4.0).toFixed(4));
-                } else {
-                  state.cpPlayer2.seekTo(targetT2);
+                  if (Math.abs(v2.playbackRate - desired) > 0.004) v2.playbackRate = desired;
+                } else if (Math.abs(err) <= 0.90) {
+                  // Sanfte Tempo-Nachführung bis 0.90s Abweichung -> vermeidet Keyframe-Stottern alle paar Sekunden!
+                  const factor = 1 + clamp(err * 0.32, -0.15, 0.16);
+                  v2.playbackRate = Number(clamp(baseRate2 * factor, 0.15, 4.0).toFixed(4));
+                } else if (nowCp - lastCp2SeekAt > 1500) {
+                  state.cpPlayer2.seekTo(clamp(targetT2, 0, Math.max(0, dur2 - 0.05)));
                   v2.playbackRate = Number(clamp(baseRate2, 0.1, 4.0).toFixed(4));
+                  lastCp2SeekAt = nowCp;
                 }
               }
             }
@@ -4909,6 +4986,7 @@
           if (typeof clip.origAudioVolume !== 'number') clip.origAudioVolume = 1.0;
           ensureClipFx(clip);
           state.fxEditTarget = 'both';
+          state.fxCompareOriginal = false;
           if (typeof clip.syncOffsetMs !== 'number') clip.syncOffsetMs = clip.autoSyncOffsetMs || 0;
           if (typeof clip.autoSyncRate !== 'number') clip.autoSyncRate = 1.0;
 
@@ -5563,6 +5641,7 @@
           // Badges für Filter & Bild sowie Effekte
           const hasLook = (vfx.look && vfx.look !== 'none') || (vfx.vignette || 0) > 0 || !!vfx.cinemaBars || isCamFxModified(vfx.cam1) || (isDual && isCamFxModified(vfx.cam2));
           if ($('btn-fx-reset-all')) $('btn-fx-reset-all').classList.toggle('hidden', !hasLook);
+          if ($('btn-fx-compare')) $('btn-fx-compare').classList.toggle('hidden', !hasLook);
           if ($('tab-badge-look')) {
             $('tab-badge-look').classList.toggle('hidden', !hasLook);
             const lk = VIDEO_LOOKS[vfx.look || 'none'];
@@ -5772,6 +5851,7 @@
             v.setAttribute('webkit-playsinline', '');
             v.muted = true;
             v.preservesPitch = true;
+            v.disableRemotePlayback = true;
             document.body.appendChild(v);
           });
 
@@ -6121,6 +6201,21 @@
                   } catch (_) { extFallbackAudioEl = null; }
                 }
 
+                // Zweite Kamera stumm (Gain 0.0) in AudioContext einkoppeln -> verhindert, dass Android Chrome den stummen Cam-2-Decoder drosselt/einfriert!
+                const otherVid = (isDual && rv2) ? (audioVid === rv1 ? rv2 : rv1) : null;
+                if (otherVid) {
+                  try {
+                    otherVid.muted = false;
+                    const wakeSrc = audioCtx.createMediaElementSource(otherVid);
+                    const wakeZeroGain = audioCtx.createGain();
+                    wakeZeroGain.gain.value = 0.0;
+                    wakeSrc.connect(wakeZeroGain);
+                    wakeZeroGain.connect(destNode);
+                  } catch (_) {
+                    otherVid.muted = true;
+                  }
+                }
+
                 // Stiller Keep-Alive-Takt verhindert MediaRecorder-Muxer-Hänger bei Segmentwechseln
                 const silentGain = audioCtx.createGain();
                 silentGain.gain.value = 0.0;
@@ -6204,6 +6299,8 @@
             let lastProgressAt = Date.now();
             let lastT2 = Math.max(0, startT2);
             let lastProgress2At = Date.now();
+            let rv2SeekingSince = 0;
+            let stall2NudgeCount = 0;
             let lastDrawAt = 0;
             let lastRv2HardSeekAt = 0;
 
@@ -6276,40 +6373,64 @@
               const targetR1 = clamp(zoneRate, 0.25, 4.0);
               if (Math.abs(rv1.playbackRate - targetR1) > 0.005) rv1.playbackRate = targetR1;
 
-              // Drift-kompensierte Nachführung + Stall-Schutz für Kamera 2
+              // Drift-kompensierte Nachführung + Anti-Aussetzer- & Deadlock-Schutz für Kamera 2
               if (isDual && eng2 && rv2) {
                 const rv2Base = clamp(targetR1 * syncRate, 0.2, 4.0);
                 const targetT2 = mapCam1ToCam2Time(t1, clip);
                 if (targetT2 < 0 || targetT2 >= dur2 - 0.04) {
                   if (!rv2.paused) rv2.pause();
-                } else if (!rv2.seeking) {
+                } else if (rv2.seeking) {
+                  if (!rv2SeekingSince) rv2SeekingSince = nowMs;
+                  // Deadlock-Schutz: Wenn rv2.seeking > 500ms in einer MSE-Lücke festklemmt, sofort vorbeispringen!
+                  if (nowMs - rv2SeekingSince > 500) {
+                    rv2SeekingSince = nowMs;
+                    lastRv2HardSeekAt = nowMs;
+                    stall2NudgeCount = Math.min(5, stall2NudgeCount + 1);
+                    const escapeJump = clamp(targetT2 + 0.10 * stall2NudgeCount, 0, Math.max(0, dur2 - 0.05));
+                    eng2.seekTo(escapeJump);
+                    rv2.playbackRate = rv2Base;
+                    rv2.play().catch(() => {});
+                  }
+                } else {
+                  rv2SeekingSince = 0;
                   const curT2 = eng2.getCurrentTime();
                   if (Math.abs(curT2 - lastT2) > 0.003) {
                     lastT2 = curT2;
                     lastProgress2At = nowMs;
-                  } else if (!rv2.paused && nowMs - lastProgress2At > 450) {
-                    if (!eng2.skipGapIfStalled() && nowMs - lastRv2HardSeekAt > 600) {
-                      eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
-                      rv2.play().catch(() => {});
+                    stall2NudgeCount = 0;
+                  } else if (nowMs - lastProgress2At > 380 && nowMs - lastRv2HardSeekAt > 550) {
+                    // Progressive Hänger-Rettung für Kamera 2 (Lücken-Sprung -> stufenweiser Vorwärtssprung)
+                    if (!eng2.skipGapIfStalled()) {
+                      stall2NudgeCount = Math.min(5, stall2NudgeCount + 1);
+                      const jumpStep = stall2NudgeCount === 1 ? 0.12 : (stall2NudgeCount === 2 ? 0.30 : (stall2NudgeCount === 3 ? 0.60 : 1.0));
+                      const rescueT = clamp(Math.max(targetT2, curT2 + jumpStep), 0, Math.max(0, dur2 - 0.05));
+                      if (eng2.engine === 'playlist' && eng2.idx + 1 < eng2.playlistUrls.length && curT2 >= (eng2.offsets[eng2.idx] || 0) + 1.5) {
+                        eng2.loadPlaylistIdx(eng2.idx + 1, 0, true);
+                      } else {
+                        eng2.seekTo(rescueT);
+                        rv2.play().catch(() => {});
+                      }
                       lastRv2HardSeekAt = nowMs;
                     }
                     lastProgress2At = nowMs;
                   }
+
                   const err = targetT2 - curT2;
-                  if (rv2.paused) {
-                    if (Math.abs(err) > 0.08 && nowMs - lastRv2HardSeekAt > 500) {
-                      eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
+                  if (rv2.paused || rv2.ended) {
+                    if (Math.abs(err) > 0.12 && nowMs - lastRv2HardSeekAt > 650) {
+                      eng2.seekTo(clamp(targetT2, 0, Math.max(0, dur2 - 0.05)));
                       lastRv2HardSeekAt = nowMs;
                     }
                     rv2.playbackRate = rv2Base;
                     rv2.play().catch(() => {});
-                  } else if (Math.abs(err) < 0.03) {
-                    if (Math.abs(rv2.playbackRate - rv2Base) > 0.005) rv2.playbackRate = rv2Base;
-                  } else if (Math.abs(err) <= 0.35) {
-                    const factor = 1 + clamp(err * 0.5, -0.08, 0.08);
+                  } else if (Math.abs(err) < 0.035) {
+                    if (Math.abs(rv2.playbackRate - rv2Base) > 0.004) rv2.playbackRate = rv2Base;
+                  } else if (Math.abs(err) <= 0.90) {
+                    // Sanfte Tempo-Nachführung bis 0.90s Abweichung -> keine Keyframe-Aussetzer alle paar Sekunden!
+                    const factor = 1 + clamp(err * 0.32, -0.15, 0.16);
                     rv2.playbackRate = Number(clamp(rv2Base * factor, 0.2, 4.0).toFixed(4));
-                  } else if (nowMs - lastRv2HardSeekAt > 550) {
-                    eng2.seekTo(clamp(targetT2, 0, dur2 - 0.05));
+                  } else if (nowMs - lastRv2HardSeekAt > 1600) {
+                    eng2.seekTo(clamp(targetT2, 0, Math.max(0, dur2 - 0.05)));
                     rv2.playbackRate = rv2Base;
                     lastRv2HardSeekAt = nowMs;
                   }
@@ -7335,6 +7456,32 @@
           saveVideoFxChanges(true);
           showToast('Zoom & Horizont zurückgesetzt.', 'info', 1800);
         });
+        // Vorher/Nachher-Vergleichsbutton (gedrückt halten zeigt das ungefilterte Original)
+        const setCompareHold = (active) => {
+          const next = !!active;
+          if (state.fxCompareOriginal === next) return;
+          state.fxCompareOriginal = next;
+          const btn = $('btn-fx-compare');
+          if (btn) {
+            btn.classList.toggle('btn-active', next);
+            btn.textContent = next ? '👁️ Original aktiv' : '👁️ Vorher (halten)';
+          }
+          applyPreviewVideoFx();
+        };
+        const cmpBtn = $('btn-fx-compare');
+        if (cmpBtn) {
+          cmpBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            try { cmpBtn.setPointerCapture(e.pointerId); } catch (_) {}
+            setCompareHold(true);
+          });
+          cmpBtn.addEventListener('pointerup', () => setCompareHold(false));
+          cmpBtn.addEventListener('pointercancel', () => setCompareHold(false));
+          cmpBtn.addEventListener('lostpointercapture', () => setCompareHold(false));
+          cmpBtn.addEventListener('pointerleave', (e) => { if (!(e.buttons & 1)) setCompareHold(false); });
+        }
+        window.addEventListener('blur', () => setCompareHold(false));
+
         bind('btn-fx-reset-all', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
