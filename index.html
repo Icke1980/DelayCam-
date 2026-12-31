@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.30 – Kompakte Tablet-Steuerung (Mic Cam On/Off, Vollbild-Icon oben, 1 Hauptzeile)</title>
+  <title>DelayCam v6.31 – Farb-Fix für aktive Buttons auf Touchscreens (Mic Cam 1/2 rein grün) &amp; WebCodecs-Export</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.30)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.31)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -148,26 +148,31 @@
       transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, filter 0.15s ease;
     }
     .btn:active { transform: scale(0.97); }
-    .btn:hover { background: var(--bg-card-hover); }
+    .btn:focus:not(:focus-visible) { outline: none; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--cyan-bright), var(--cyan)); border-color: var(--cyan-bright); color: var(--cyan-dark); }
-    .btn-primary:hover { filter: brightness(1.08); }
-    .btn-active { background: var(--cyan); border-color: var(--cyan-bright); color: var(--cyan-dark); }
-    .btn-emerald { background: linear-gradient(135deg, var(--emerald), #059669); border-color: #34d399; color: var(--emerald-dark); }
-    .btn-emerald:hover { filter: brightness(1.08); }
-    .btn-purple { background: rgba(168, 85, 247, 0.24); border-color: rgba(168, 85, 247, 0.6); color: #f3e8ff; }
-    .btn-purple:hover { background: rgba(168, 85, 247, 0.36); }
-    .btn-cut-c1 { background: #06b6d4; border-color: #22d3ee; color: #042f2e; }
-    .btn-cut-c1:hover { filter: brightness(1.08); }
-    .btn-cut-c2 { background: #a855f7; border-color: #c084fc; color: #faf5ff; }
-    .btn-cut-c2:hover { filter: brightness(1.08); }
-    .btn-cut-both { background: #10b981; border-color: #34d399; color: #052e16; }
-    .btn-cut-both:hover { filter: brightness(1.08); }
-    .btn-seek { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.48); color: #fde68a; }
-    .btn-seek:hover { background: rgba(245, 158, 11, 0.26); }
-    .btn-warn { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.32); }
+    .btn.btn-primary { background: linear-gradient(135deg, var(--cyan-bright), var(--cyan)); border-color: var(--cyan-bright); color: var(--cyan-dark); }
+    .btn.btn-active { background: var(--cyan); border-color: var(--cyan-bright); color: var(--cyan-dark); }
+    .btn.btn-emerald { background: linear-gradient(135deg, var(--emerald), #059669); border-color: #34d399; color: var(--emerald-dark); }
+    .btn.btn-purple { background: rgba(168, 85, 247, 0.24); border-color: rgba(168, 85, 247, 0.6); color: #f3e8ff; }
+    .btn.btn-cut-c1 { background: #06b6d4; border-color: #22d3ee; color: #042f2e; }
+    .btn.btn-cut-c2 { background: #a855f7; border-color: #c084fc; color: #faf5ff; }
+    .btn.btn-cut-both { background: #10b981; border-color: #34d399; color: #052e16; }
+    .btn.btn-seek { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.48); color: #fde68a; }
+    .btn.btn-warn { background: rgba(245, 158, 11, 0.22); border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+    .btn.btn-danger { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.55); color: #fecaca; }
+    @media (hover: hover) {
+      .btn:hover:not(:disabled) { background: var(--bg-card-hover); }
+      .btn.btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--cyan-bright), var(--cyan)); filter: brightness(1.08); }
+      .btn.btn-active:hover:not(:disabled) { background: var(--cyan); filter: brightness(1.08); }
+      .btn.btn-emerald:hover:not(:disabled) { background: linear-gradient(135deg, var(--emerald), #059669); filter: brightness(1.08); }
+      .btn.btn-purple:hover:not(:disabled) { background: rgba(168, 85, 247, 0.36); }
+      .btn.btn-cut-c1:hover:not(:disabled) { background: #06b6d4; filter: brightness(1.08); }
+      .btn.btn-cut-c2:hover:not(:disabled) { background: #a855f7; filter: brightness(1.08); }
+      .btn.btn-cut-both:hover:not(:disabled) { background: #10b981; filter: brightness(1.08); }
+      .btn.btn-seek:hover:not(:disabled) { background: rgba(245, 158, 11, 0.26); }
+      .btn.btn-warn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.32); }
+      .btn.btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.32); }
+    }
     .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.84rem; border-radius: var(--radius-sm); }
     .btn-xs { min-height: 32px; padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
 
@@ -761,13 +766,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.30 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.31 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.30</span>
+      <span class="version-badge">v6.31</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -788,7 +793,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.30</span>
+        <span class="version-badge">v6.31</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -831,15 +836,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.30: Kürzere Mikrofon-Beschriftungen („Mic Cam 1: On/Off“ &amp; „Mic Cam 2: On/Off“), Vollbild-Symbol (⛶) oben rechts &amp; kompakte 1-Zeilen-Steuerung!
+          Neu in v6.31: Button-Farbfix für Touchscreens – aktive grüne Buttons (wie „Mic Cam 1: On“ &amp; „Mic Cam 2: On“) bleiben nach dem Antippen sauber rein grün ohne bläulich-lila Hover-Stich!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.30</strong></span>
-      <span class="version-badge">v6.30</span>
+      <span><strong>DelayCam v6.31</strong></span>
+      <span class="version-badge">v6.31</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1143,7 +1148,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.30</span>
+          <span class="version-badge">v6.31</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1857,7 +1862,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.30: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.31: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1873,7 +1878,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.30
+       HAUPTANWENDUNG: DelayCam v6.31
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1887,7 +1892,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.30';
+        const APP_VERSION = 'v6.31';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3681,7 +3686,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.30 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.31 aktiv?`);
                 }
                 return;
               }
@@ -7179,7 +7184,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.30'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.31'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8952,8 +8957,8 @@
           state.audioSourceCam = order[(order.indexOf(state.audioSourceCam) + 1) % order.length];
           applyAudioSourceSelection();
         });
-        bind('btn-remote-mic-1', 'click', () => toggleRemoteCameraMic(1));
-        bind('btn-remote-mic-2', 'click', () => toggleRemoteCameraMic(2));
+        bind('btn-remote-mic-1', 'click', (e) => { toggleRemoteCameraMic(1); if (e.currentTarget) e.currentTarget.blur(); });
+        bind('btn-remote-mic-2', 'click', (e) => { toggleRemoteCameraMic(2); if (e.currentTarget) e.currentTarget.blur(); });
 
         function handleStopStartToggle() { if (state.isBufferingStopped) resumeBufferingFresh(); else stopBufferingCompletely(true); }
 
