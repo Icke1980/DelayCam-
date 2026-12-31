@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.13 – Wählbare Export-Qualität &amp; Format (Hoch/Quer/1:1) + Stabiler Regie-Export</title>
+  <title>DelayCam v6.14 – Cinema-Farbfilter, Zoom/Horizont, Übergänge, Timer, Titel &amp; Ton-Boost</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +60,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.13)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.14)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -486,7 +486,49 @@
 
     .cp-video-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
     .cp-video-grid.dual-stacked .cp-video-slot { aspect-ratio: auto; max-height: none; min-height: 0; }
-    .cp-video-slot video { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .cp-video-slot video { width: 100%; height: 100%; object-fit: contain; display: block; transform-origin: center center; will-change: filter, transform; }
+
+    /* Live-Vorschau-Overlays für Cinema-Looks, Vignette, Kino-Balken, Fade, Titel & Stoppuhr */
+    .cp-fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 12; }
+    .cp-fx-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 13; }
+    .cp-fx-bars { position: absolute; inset: 0; pointer-events: none; z-index: 14; }
+    .cp-fx-bar-top, .cp-fx-bar-bottom { position: absolute; left: 0; right: 0; height: 10.5%; background: #000; }
+    .cp-fx-bar-top { top: 0; }
+    .cp-fx-bar-bottom { bottom: 0; }
+    .cp-fx-fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 15; }
+    .cp-fx-title {
+      position: absolute; left: 50%; transform: translateX(-50%); z-index: 17; pointer-events: none;
+      max-width: 86%; padding: 8px 18px; border-radius: 10px; text-align: center;
+      background: rgba(11, 18, 32, 0.72); border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff; font-weight: 900; font-size: clamp(0.95rem, 2.6vw, 1.55rem);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75); letter-spacing: 0.02em;
+      backdrop-filter: blur(4px);
+    }
+    .cp-fx-title.pos-center { top: 50%; transform: translate(-50%, -50%); }
+    .cp-fx-title.pos-top { top: 14%; }
+    .cp-fx-title.pos-bottom { bottom: 14%; }
+    .cp-fx-timer {
+      position: absolute; z-index: 17; pointer-events: none;
+      padding: 5px 12px; border-radius: 8px;
+      background: rgba(11, 18, 32, 0.84); border: 1.5px solid rgba(34, 211, 238, 0.7);
+      color: #67e8f9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 900; font-size: clamp(0.88rem, 2vw, 1.12rem); font-variant-numeric: tabular-nums;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .cp-fx-timer.pos-tr { top: 44px; right: 12px; }
+    .cp-fx-timer.pos-br { bottom: 14px; right: 12px; }
+    .cp-fx-timer.pos-bc { bottom: 14px; left: 50%; transform: translateX(-50%); }
+
+    .look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+    .look-btn {
+      min-height: 36px; padding: 5px 8px; border-radius: var(--radius-sm);
+      background: var(--bg-app); border: 1px solid var(--border-strong); color: var(--text-main);
+      font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .look-btn:hover { background: var(--bg-card-hover); border-color: var(--cyan); }
+    .look-btn.active { background: linear-gradient(135deg, var(--cyan-bright), var(--cyan)); border-color: var(--cyan-bright); color: var(--cyan-dark); }
+    .fx-divider { border-top: 1px solid var(--border); padding-top: 8px; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; }
 
     .clip-play-center {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -578,7 +620,7 @@
       display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
     }
     .studio-tab-btn {
-      flex: 1 1 118px; min-height: 40px; padding: 6px 10px; border-radius: var(--radius-sm);
+      flex: 1 1 104px; min-height: 38px; padding: 5px 8px; border-radius: var(--radius-sm);
       background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-main);
       font-size: 0.84rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
@@ -647,13 +689,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.13 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.14 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.13</span>
+      <span class="version-badge">v6.14</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -672,7 +714,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.13</span>
+        <span class="version-badge">v6.14</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -715,16 +757,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.13: Wählbare Export-Qualität (720p Sparsam bis 1080p60 Ultra) &amp; Export-Format (Auto, Hochformat 9:16, Querformat 16:9, 1:1) direkt im Regie-Studio!
+          Neu in v6.14: 10 Cinema-/Farbfilter-Looks, Licht/Farbe &amp; Zoom/Horizont pro Kamera, Fade &amp; Crossfade-Übergänge, Stoppuhr, Titel-Text &amp; 200% Ton-Boost + Windfilter!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.13</strong></span>
-      <span class="version-badge">v6.13</span>
-      <span>· Export-Qualität &amp; Formatwahl · Absturzfreier Regie-Export · Exakte Länge · Cam-2-Schutz · 5-Reiter Studio</span>
+      <span><strong>DelayCam v6.14</strong></span>
+      <span class="version-badge">v6.14</span>
+      <span>· 10 Cinema-/Farbfilter · Zoom &amp; Horizont · Fade &amp; Crossfade · Stoppuhr &amp; Titel · 200% Ton-Boost &amp; Windfilter</span>
     </div>
   </main>
 
@@ -1029,7 +1071,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.13</span>
+          <span class="version-badge">v6.14</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1061,6 +1103,14 @@
             <video id="clipVideo2" playsinline webkit-playsinline preload="auto" muted></video>
             <span class="cam-label-tag" style="border-color: rgba(168, 85, 247, 0.7); color: #e9d5ff;">Kamera 2</span>
           </div>
+
+          <!-- Live-Vorschau für Farbfilter, Vignette, Kino-Balken, Fade, Titel & Stoppuhr -->
+          <div id="cp-fx-tint" class="cp-fx-layer hidden"></div>
+          <div id="cp-fx-vignette" class="cp-fx-vignette hidden"></div>
+          <div id="cp-fx-bars" class="cp-fx-bars hidden"><div class="cp-fx-bar-top"></div><div class="cp-fx-bar-bottom"></div></div>
+          <div id="cp-fx-fade" class="cp-fx-fade"></div>
+          <div id="cp-fx-title-overlay" class="cp-fx-title pos-center hidden"></div>
+          <div id="cp-fx-timer-overlay" class="cp-fx-timer pos-br hidden">00:00.00</div>
 
           <div class="video-hud">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -1153,7 +1203,7 @@
             </div>
           </div>
 
-          <!-- 5 Reiter (Tabs) -->
+          <!-- 7 Reiter (Tabs) -->
           <div class="studio-tabs-bar" role="tablist" aria-label="Regie-Werkzeuge">
             <button id="tab-btn-trim" class="studio-tab-btn" data-tab="trim" type="button" role="tab" aria-selected="false">
               <span>✂️ Zuschnitt</span>
@@ -1168,6 +1218,16 @@
             <button id="tab-btn-speed" class="studio-tab-btn" data-tab="speed" type="button" role="tab" aria-selected="false">
               <span>⏱ Tempo</span>
               <span id="tab-badge-speed" class="studio-tab-badge hidden">0</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-look" class="studio-tab-btn" data-tab="look" type="button" role="tab" aria-selected="false">
+              <span>🎨 Filter &amp; Bild</span>
+              <span id="tab-badge-look" class="studio-tab-badge hidden">Look</span>
+              <span class="studio-tab-arrow">▸</span>
+            </button>
+            <button id="tab-btn-fx" class="studio-tab-btn" data-tab="fx" type="button" role="tab" aria-selected="false">
+              <span>✨ Effekte</span>
+              <span id="tab-badge-fx" class="studio-tab-badge hidden">AN</span>
               <span class="studio-tab-arrow">▸</span>
             </button>
             <button id="tab-btn-audio" class="studio-tab-btn" data-tab="audio" type="button" role="tab" aria-selected="false">
@@ -1276,18 +1336,201 @@
             <div id="director-speed-list" class="cut-list"></div>
           </div>
 
-          <!-- REITER 4: Audio-Spur / Musik -->
+          <!-- REITER 4: 🎨 Filter, Farb-Looks, Belichtung & Zoom/Horizont -->
+          <div id="tab-panel-look" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>🎨 Farbfilter-Looks (Cinema, Sport, Retro &amp; mehr)</span>
+              <button id="btn-fx-reset-all" class="btn btn-xs btn-danger hidden" type="button">↺ Alles zurücksetzen</button>
+            </div>
+
+            <div id="look-presets-grid" class="look-grid">
+              <button class="look-btn active" data-look="none" type="button">✨ Original</button>
+              <button class="look-btn" data-look="cinema" type="button">🎬 Cinema</button>
+              <button class="look-btn" data-look="golden" type="button">🌅 Kino Warm</button>
+              <button class="look-btn" data-look="cold" type="button">❄️ Thriller Kühl</button>
+              <button class="look-btn" data-look="sport" type="button">⚡ Sport HD</button>
+              <button class="look-btn" data-look="bright" type="button">💡 Halle Hell</button>
+              <button class="look-btn" data-look="vintage" type="button">🎞️ Retro 90s</button>
+              <button class="look-btn" data-look="noir" type="button">🖤 Film Noir</button>
+              <button class="look-btn" data-look="cyber" type="button">🌆 Neon Look</button>
+              <button class="look-btn" data-look="vivid" type="button">🌿 Natur Vivid</button>
+            </div>
+
+            <!-- Kamera-Zielwahl für Dual-Kamera-Abgleich & Ausschnitt -->
+            <div class="fx-divider">
+              <div class="control-row" style="justify-content: space-between;">
+                <div id="fx-target-group" class="control-group hidden">
+                  <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Anpassen für:</span>
+                  <button id="btn-fx-target-both" class="btn btn-xs btn-active" type="button">Beide Kams</button>
+                  <button id="btn-fx-target-cam1" class="btn btn-xs" type="button">Nur Kam 1</button>
+                  <button id="btn-fx-target-cam2" class="btn btn-xs" type="button">Nur Kam 2</button>
+                  <button id="btn-fx-copy-c1c2" class="btn btn-xs btn-purple" type="button" title="Einstellungen von Kamera 1 auf Kamera 2 kopieren">📋 K1→K2</button>
+                </div>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; cursor: pointer;">
+                  <input id="chk-fx-cinemabars" type="checkbox" style="width: 16px; height: 16px;" />
+                  🎬 Kino-Balken (21:9)
+                </label>
+              </div>
+
+              <!-- Belichtung, Kontrast, Sättigung, Wärme & Vignette -->
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">☀️ Helligkeit: <strong id="txt-fx-bright" style="color: var(--text-main);">100 %</strong></span>
+                <input id="rng-fx-bright" type="range" min="60" max="160" step="1" value="100" />
+                <button id="btn-fx-bright-r" class="btn btn-xs" type="button">↺</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">🌗 Kontrast: <strong id="txt-fx-contrast" style="color: var(--text-main);">100 %</strong></span>
+                <input id="rng-fx-contrast" type="range" min="60" max="160" step="1" value="100" />
+                <button id="btn-fx-contrast-r" class="btn btn-xs" type="button">↺</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">🎨 Sättigung: <strong id="txt-fx-sat" style="color: var(--text-main);">100 %</strong></span>
+                <input id="rng-fx-sat" type="range" min="0" max="200" step="2" value="100" />
+                <button id="btn-fx-sat-r" class="btn btn-xs" type="button">↺</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">🌡️ Wärme: <strong id="txt-fx-warmth" style="color: var(--text-main);">0</strong></span>
+                <input id="rng-fx-warmth" type="range" min="-40" max="40" step="1" value="0" />
+                <button id="btn-fx-warmth-r" class="btn btn-xs" type="button">↺</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">🕶️ Vignette: <strong id="txt-fx-vig" style="color: var(--text-main);">0 %</strong></span>
+                <input id="rng-fx-vig" type="range" min="0" max="100" step="2" value="0" />
+                <button id="btn-fx-vig-r" class="btn btn-xs" type="button">↺</button>
+              </div>
+            </div>
+
+            <!-- Bildausschnitt, Digital-Zoom, Horizont & Spiegeln -->
+            <div class="fx-divider">
+              <div class="studio-subcard-title">
+                <span>🔍 Zoom, Bildausschnitt &amp; Horizont</span>
+                <div class="control-group">
+                  <button id="btn-fx-fliph" class="btn btn-xs" type="button">🪞 Spiegeln: AUS</button>
+                  <button id="btn-fx-reset-geo" class="btn btn-xs" type="button">↺ Ausschnitt Reset</button>
+                </div>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--cyan-bright);">🔍 Zoom: <strong id="txt-fx-zoom">1.00x</strong></span>
+                <input id="rng-fx-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+                <button id="btn-fx-zoom-r" class="btn btn-xs" type="button">1x</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">↔️ Pos. X: <strong id="txt-fx-panx" style="color: var(--text-main);">0 %</strong></span>
+                <input id="rng-fx-panx" type="range" min="-45" max="45" step="1" value="0" />
+                <button id="btn-fx-panx-r" class="btn btn-xs" type="button">0</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: var(--text-muted);">↕️ Pos. Y: <strong id="txt-fx-pany" style="color: var(--text-main);">0 %</strong></span>
+                <input id="rng-fx-pany" type="range" min="-45" max="45" step="1" value="0" />
+                <button id="btn-fx-pany-r" class="btn btn-xs" type="button">0</button>
+              </div>
+              <div class="inline-range-row">
+                <span style="font-weight: 700; color: #fde68a;">📐 Horizont: <strong id="txt-fx-rot">0.0°</strong></span>
+                <input id="rng-fx-rot" type="range" min="-10" max="10" step="0.5" value="0" />
+                <button id="btn-fx-rot-r" class="btn btn-xs" type="button">0°</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- REITER 5: ✨ Übergänge, Stoppuhr & Titel-Einblendung -->
+          <div id="tab-panel-fx" class="studio-tab-panel hidden" role="tabpanel">
+            <div class="studio-subcard-title">
+              <span>✨ Weiche Übergänge &amp; Einblendungen</span>
+              <button id="btn-eff-reset" class="btn btn-xs btn-danger hidden" type="button">↺ Zurücksetzen</button>
+            </div>
+
+            <div class="control-row">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+                Fade-In (Schwarz):
+                <select id="sel-fx-fadein" class="select-input" style="width: auto; min-height: 34px; padding: 2px 8px; font-size: 0.82rem;">
+                  <option value="0" selected>Aus</option>
+                  <option value="0.3">0.3s</option>
+                  <option value="0.5">0.5s</option>
+                  <option value="1">1.0s</option>
+                  <option value="1.5">1.5s</option>
+                  <option value="2">2.0s</option>
+                </select>
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-muted); font-weight: 700;">
+                Fade-Out (Schwarz):
+                <select id="sel-fx-fadeout" class="select-input" style="width: auto; min-height: 34px; padding: 2px 8px; font-size: 0.82rem;">
+                  <option value="0" selected>Aus</option>
+                  <option value="0.3">0.3s</option>
+                  <option value="0.5">0.5s</option>
+                  <option value="1">1.0s</option>
+                  <option value="1.5">1.5s</option>
+                  <option value="2">2.0s</option>
+                </select>
+              </label>
+              <label id="lbl-fx-crossfade" style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: #e9d5ff; font-weight: 700;">
+                Kamera-Crossfade:
+                <select id="sel-fx-crossfade" class="select-input" style="width: auto; min-height: 34px; padding: 2px 8px; font-size: 0.82rem;">
+                  <option value="0" selected>Hart (Aus)</option>
+                  <option value="0.15">0.15s Schnell</option>
+                  <option value="0.25">0.25s Weich</option>
+                  <option value="0.4">0.40s Cinema</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="fx-divider">
+              <div class="control-row">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--cyan-bright); font-weight: 700;">
+                  ⏱ Stoppuhr / Analyse-Timer:
+                  <select id="sel-fx-timer" class="select-input" style="width: auto; min-height: 34px; padding: 2px 8px; font-size: 0.82rem;">
+                    <option value="off" selected>Aus</option>
+                    <option value="tr">Oben rechts</option>
+                    <option value="br">Unten rechts</option>
+                    <option value="bc">Unten Mitte</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="fx-divider">
+              <div style="font-size: 0.82rem; font-weight: 800; color: var(--text-main);">📝 Titel-Einblendung am Videoanfang:</div>
+              <div class="control-row">
+                <input id="inp-fx-title" class="select-input" type="text" maxlength="60" placeholder="z. B. Technik-Analyse · Satz 3" style="flex: 1 1 200px; min-height: 38px;" />
+                <select id="sel-fx-titledur" class="select-input" style="width: auto; min-height: 38px; padding: 2px 8px; font-size: 0.82rem;">
+                  <option value="2">2 Sek.</option>
+                  <option value="3" selected>3 Sek.</option>
+                  <option value="4">4 Sek.</option>
+                  <option value="5">5 Sek.</option>
+                  <option value="999">Dauerhaft</option>
+                </select>
+                <select id="sel-fx-titlepos" class="select-input" style="width: auto; min-height: 38px; padding: 2px 8px; font-size: 0.82rem;">
+                  <option value="center" selected>Mitte</option>
+                  <option value="top">Oben</option>
+                  <option value="bottom">Unten</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- REITER 6: Audio-Spur, Sprach-Boost & Windfilter -->
           <div id="tab-panel-audio" class="studio-tab-panel hidden" role="tabpanel">
             <div class="studio-subcard-title">
-              <span>🎵 Audio-Spur / Musik (Einfügen, Schneiden &amp; Verschieben)</span>
+              <span>🎵 Audio-Spur, Sprach-Boost &amp; Windfilter</span>
               <span id="audio-track-pill" class="pill">Keine Audio-Datei</span>
             </div>
 
-            <!-- Original-Ton Lautstärke (immer nutzbar) -->
+            <!-- Original-Ton Lautstärke bis 200 % (mit Limiter) -->
             <div class="inline-range-row">
               <span style="font-weight: 700; color: var(--text-muted);">📹 Original-Ton: <strong id="txt-orig-vol" style="color: var(--text-main);">100 %</strong></span>
-              <input id="rng-orig-vol" type="range" min="0" max="1" step="0.05" value="1" />
+              <input id="rng-orig-vol" type="range" min="0" max="2" step="0.05" value="1" />
               <button id="btn-orig-vol-toggle" class="btn btn-xs" type="button">🔇 Stumm</button>
+            </div>
+
+            <!-- Ton-Optimierung: Wind-/Brummfilter & Sprach-Klarheit -->
+            <div class="control-row" style="padding: 6px 10px; border-radius: var(--radius-sm); background: var(--bg-app); border: 1px solid var(--border);">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--cyan-bright); font-weight: 700; cursor: pointer;">
+                <input id="chk-aud-wind" type="checkbox" style="width: 16px; height: 16px;" />
+                🌬️ Wind- &amp; Brummfilter (100 Hz)
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #6ee7b7; font-weight: 700; cursor: pointer;">
+                <input id="chk-aud-voice" type="checkbox" style="width: 16px; height: 16px;" />
+                🎙️ Sprach-Klarheit &amp; Limiter
+              </label>
             </div>
 
             <!-- Datei wählen / entfernen (ohne restriktiven accept-Filter, damit MP3 auf allen Android-Tablets auswählbar ist) -->
@@ -1527,7 +1770,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.13: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.14: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1543,7 +1786,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.13
+       HAUPTANWENDUNG: DelayCam v6.14
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1557,7 +1800,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.13';
+        const APP_VERSION = 'v6.14';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1572,6 +1815,58 @@
           '1080p-high': { label: '1080p Hoch',    longEdge: 1920, shortEdge: 1080, square: 1080, bps: 5500000, fps: 30 },
           '1080p-60':   { label: '1080p60 Ultra', longEdge: 1920, shortEdge: 1080, square: 1080, bps: 7000000, fps: 60 }
         };
+
+        const VIDEO_LOOKS = {
+          none:    { name: 'Original',      short: '',       b: 1,    c: 1,    s: 1,    sepia: 0,    gray: 0, hue: 0,   tintA: null,                    tintB: null,                    blend: 'soft-light', defVig: 0 },
+          cinema:  { name: 'Cinema',        short: 'Cinema', b: 0.96, c: 1.18, s: 1.10, sepia: 0.08, gray: 0, hue: -4,  tintA: 'rgba(14,116,144,0.28)', tintB: 'rgba(234,88,12,0.22)',  blend: 'soft-light', defVig: 42 },
+          golden:  { name: 'Kino Warm',     short: 'Warm',   b: 1.04, c: 1.10, s: 1.22, sepia: 0.22, gray: 0, hue: -4,  tintA: 'rgba(245,158,11,0.24)', tintB: 'rgba(234,88,12,0.16)',  blend: 'soft-light', defVig: 24 },
+          cold:    { name: 'Thriller Kühl', short: 'Kühl',   b: 0.98, c: 1.18, s: 0.85, sepia: 0,    gray: 0, hue: -10, tintA: 'rgba(14,165,233,0.24)', tintB: 'rgba(30,58,138,0.26)',  blend: 'soft-light', defVig: 34 },
+          sport:   { name: 'Sport HD',      short: 'Sport',  b: 1.05, c: 1.22, s: 1.32, sepia: 0,    gray: 0, hue: 0,   tintA: null,                    tintB: null,                    blend: 'soft-light', defVig: 0 },
+          bright:  { name: 'Halle Hell',    short: 'Hell',   b: 1.24, c: 1.10, s: 1.08, sepia: 0,    gray: 0, hue: 0,   tintA: null,                    tintB: null,                    blend: 'soft-light', defVig: 0 },
+          vintage: { name: 'Retro 90s',     short: 'Retro',  b: 0.98, c: 1.08, s: 0.82, sepia: 0.34, gray: 0, hue: -6,  tintA: 'rgba(180,83,9,0.22)',   tintB: 'rgba(120,53,15,0.18)',  blend: 'screen',     defVig: 48 },
+          noir:    { name: 'Film Noir',     short: 'Noir',   b: 0.96, c: 1.38, s: 0,    sepia: 0,    gray: 1, hue: 0,   tintA: null,                    tintB: null,                    blend: 'soft-light', defVig: 55 },
+          cyber:   { name: 'Neon Look',     short: 'Neon',   b: 1.00, c: 1.24, s: 1.45, sepia: 0,    gray: 0, hue: 14,  tintA: 'rgba(236,72,153,0.24)', tintB: 'rgba(6,182,212,0.24)',  blend: 'overlay',    defVig: 38 },
+          vivid:   { name: 'Natur Vivid',   short: 'Vivid',  b: 1.03, c: 1.12, s: 1.35, sepia: 0.04, gray: 0, hue: -3,  tintA: 'rgba(16,185,129,0.12)', tintB: 'rgba(250,204,21,0.12)', blend: 'soft-light', defVig: 10 }
+        };
+
+        function createDefaultCamFx() {
+          return { brightness: 100, contrast: 100, saturate: 100, warmth: 0, zoom: 1.0, panX: 0, panY: 0, rotate: 0, flipH: false };
+        }
+        function createDefaultVideoFx() {
+          return {
+            look: 'none',
+            vignette: 0,
+            cinemaBars: false,
+            cam1: createDefaultCamFx(),
+            cam2: createDefaultCamFx(),
+            fadeInSec: 0,
+            fadeOutSec: 0,
+            crossfadeSec: 0,
+            timerMode: 'off',
+            titleText: '',
+            titleDurSec: 3,
+            titlePos: 'center'
+          };
+        }
+        function createDefaultAudioFx() {
+          return { windFilter: false, voiceBoost: false };
+        }
+        function ensureClipFx(clip) {
+          if (!clip) return;
+          const defV = createDefaultVideoFx();
+          if (!clip.videoFx || typeof clip.videoFx !== 'object') {
+            clip.videoFx = defV;
+          } else {
+            clip.videoFx = Object.assign(defV, clip.videoFx);
+            clip.videoFx.cam1 = Object.assign(createDefaultCamFx(), clip.videoFx.cam1 || {});
+            clip.videoFx.cam2 = Object.assign(createDefaultCamFx(), clip.videoFx.cam2 || {});
+          }
+          if (!clip.audioFx || typeof clip.audioFx !== 'object') {
+            clip.audioFx = createDefaultAudioFx();
+          } else {
+            clip.audioFx = Object.assign(createDefaultAudioFx(), clip.audioFx);
+          }
+        }
 
         const PEER_CONFIG = {
           debug: 1,
@@ -1692,6 +1987,8 @@
           activeStudioTab: null,
           exportQuality: '720p-std',
           exportFormat: 'auto',
+          fxEditTarget: 'both',
+          previewAudioGraph: null,
           extAudioUrl: null,
           extAudioPeaks: null,
           extAudioSoloPlaying: false,
@@ -2608,7 +2905,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.13 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.14 aktiv?`);
                 }
                 return;
               }
@@ -3375,6 +3672,8 @@
               trimStartSec: 0,
               trimEndSec: null,
               speedZones: [],
+              videoFx: createDefaultVideoFx(),
+              audioFx: createDefaultAudioFx(),
               audioTrack: null,
               origAudioVolume: 1.0,
               sizeBytes: res1.bytes + res2.bytes
@@ -3802,6 +4101,206 @@
           return { offsetMs, rate };
         }
 
+        function buildCssFilterForCam(vfx, camAdj) {
+          const look = VIDEO_LOOKS[(vfx && vfx.look) || 'none'] || VIDEO_LOOKS.none;
+          const c = camAdj || createDefaultCamFx();
+          const b = Number(((look.b || 1) * (c.brightness / 100)).toFixed(3));
+          const ct = Number(((look.c || 1) * (c.contrast / 100)).toFixed(3));
+          const sat = Number(((look.s !== undefined ? look.s : 1) * (c.saturate / 100)).toFixed(3));
+          const warmth = c.warmth || 0;
+          const sep = clamp((look.sepia || 0) + (warmth > 0 ? warmth * 0.008 : 0), 0, 1);
+          const hue = Math.round((look.hue || 0) + (warmth < 0 ? warmth * 0.55 : (warmth > 0 ? -warmth * 0.12 : 0)));
+          const parts = [];
+          if (Math.abs(b - 1) > 0.005) parts.push(`brightness(${b})`);
+          if (Math.abs(ct - 1) > 0.005) parts.push(`contrast(${ct})`);
+          if (Math.abs(sat - 1) > 0.005) parts.push(`saturate(${sat})`);
+          if (sep > 0.005) parts.push(`sepia(${sep.toFixed(3)})`);
+          if (look.gray > 0.005) parts.push(`grayscale(${look.gray})`);
+          if (hue !== 0) parts.push(`hue-rotate(${hue}deg)`);
+          return parts.length > 0 ? parts.join(' ') : 'none';
+        }
+
+        function buildCssTransformForCam(camAdj) {
+          const c = camAdj || createDefaultCamFx();
+          const parts = [];
+          if (c.panX || c.panY) parts.push(`translate(${c.panX || 0}%, ${c.panY || 0}%)`);
+          const z = c.zoom || 1;
+          const sx = c.flipH ? -z : z;
+          if (Math.abs(z - 1) > 0.005 || c.flipH) parts.push(`scale(${sx.toFixed(3)}, ${z.toFixed(3)})`);
+          if (c.rotate) parts.push(`rotate(${c.rotate}deg)`);
+          return parts.length > 0 ? parts.join(' ') : 'none';
+        }
+
+        function formatStopwatch(sec) {
+          if (!Number.isFinite(sec) || sec < 0) sec = 0;
+          const m = Math.floor(sec / 60);
+          const s = Math.floor(sec % 60);
+          const cs = Math.floor((sec % 1) * 100);
+          return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+        }
+
+        function applyPreviewVideoFx(curSrcSec = null) {
+          const clip = state.activeClip;
+          const v1 = $('clipVideo1'), v2 = $('clipVideo2');
+          if (!clip) return;
+          ensureClipFx(clip);
+          const vfx = clip.videoFx;
+          const look = VIDEO_LOOKS[vfx.look || 'none'] || VIDEO_LOOKS.none;
+
+          if (v1) {
+            v1.style.filter = buildCssFilterForCam(vfx, vfx.cam1);
+            v1.style.transform = buildCssTransformForCam(vfx.cam1);
+          }
+          if (v2) {
+            v2.style.filter = buildCssFilterForCam(vfx, vfx.cam2);
+            v2.style.transform = buildCssTransformForCam(vfx.cam2);
+          }
+
+          // Look-Tint-Overlay in Vorschau
+          const tintEl = $('cp-fx-tint');
+          if (tintEl) {
+            const avgWarm = isActiveClipDual() ? ((vfx.cam1.warmth + vfx.cam2.warmth) / 2) : vfx.cam1.warmth;
+            if (look.tintA) {
+              tintEl.classList.remove('hidden');
+              tintEl.style.background = look.tintB
+                ? `linear-gradient(135deg, ${look.tintA}, ${look.tintB})`
+                : look.tintA;
+              tintEl.style.mixBlendMode = look.blend || 'soft-light';
+            } else if (Math.abs(avgWarm) >= 4) {
+              tintEl.classList.remove('hidden');
+              tintEl.style.background = avgWarm > 0
+                ? `rgba(245, 158, 11, ${(avgWarm / 40 * 0.22).toFixed(3)})`
+                : `rgba(56, 189, 248, ${(-avgWarm / 40 * 0.22).toFixed(3)})`;
+              tintEl.style.mixBlendMode = 'soft-light';
+            } else {
+              tintEl.classList.add('hidden');
+              tintEl.style.background = 'none';
+            }
+          }
+
+          // Vignette-Overlay
+          const vigEl = $('cp-fx-vignette');
+          if (vigEl) {
+            const vig = clamp(vfx.vignette || 0, 0, 100);
+            if (vig > 1) {
+              vigEl.classList.remove('hidden');
+              const alpha = (vig / 100 * 0.82).toFixed(3);
+              vigEl.style.background = `radial-gradient(circle, rgba(0,0,0,0) 44%, rgba(0,0,0,${alpha}) 100%)`;
+            } else {
+              vigEl.classList.add('hidden');
+            }
+          }
+
+          // Kino-Balken (21:9)
+          if ($('cp-fx-bars')) $('cp-fx-bars').classList.toggle('hidden', !vfx.cinemaBars);
+
+          // Crossfade-Dauer in der Regie-Vorschau
+          const cfDur = clamp(vfx.crossfadeSec || 0, 0, 1);
+          [$('cp-slot-1'), $('cp-slot-2')].forEach(sl => {
+            if (sl) sl.style.transition = cfDur > 0 ? `opacity ${cfDur}s linear` : 'opacity 0.04s linear';
+          });
+
+          // Zeitabhängige Vorschau-Overlays (Fade-In/Out, Titel, Stoppuhr)
+          const srcT = curSrcSec !== null ? curSrcSec : (state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0);
+          const trim = getClipTrimBounds(clip);
+          const zones = state.previewSpeedZones ? (clip.speedZones || []) : [];
+          const outNow = Math.max(0, sourceTimeToOutputTime(srcT, zones, trim.start));
+          const outDur = getOutputDuration(clip);
+
+          const fadeEl = $('cp-fx-fade');
+          if (fadeEl) {
+            let blackAlpha = 0;
+            const fIn = vfx.fadeInSec || 0;
+            const fOut = vfx.fadeOutSec || 0;
+            if (fIn > 0.02 && outNow < fIn) blackAlpha = Math.max(blackAlpha, 1 - outNow / fIn);
+            if (fOut > 0.02 && (outDur - outNow) < fOut) blackAlpha = Math.max(blackAlpha, 1 - Math.max(0, outDur - outNow) / fOut);
+            fadeEl.style.opacity = clamp(blackAlpha, 0, 1).toFixed(3);
+          }
+
+          const titleEl = $('cp-fx-title-overlay');
+          if (titleEl) {
+            const txt = (vfx.titleText || '').trim();
+            const dur = vfx.titleDurSec || 3;
+            if (txt && outNow <= dur + 0.05) {
+              titleEl.textContent = txt;
+              titleEl.classList.remove('hidden', 'pos-center', 'pos-top', 'pos-bottom');
+              titleEl.classList.add('pos-' + (vfx.titlePos || 'center'));
+              let tAlpha = 1;
+              if (outNow < 0.35) tAlpha = outNow / 0.35;
+              else if (dur < 500 && outNow > dur - 0.4) tAlpha = Math.max(0, (dur - outNow) / 0.4);
+              titleEl.style.opacity = clamp(tAlpha, 0, 1).toFixed(3);
+            } else {
+              titleEl.classList.add('hidden');
+            }
+          }
+
+          const timerEl = $('cp-fx-timer-overlay');
+          if (timerEl) {
+            const mode = vfx.timerMode || 'off';
+            if (mode !== 'off') {
+              timerEl.classList.remove('hidden', 'pos-tr', 'pos-br', 'pos-bc');
+              timerEl.classList.add('pos-' + mode);
+              timerEl.textContent = formatStopwatch(outNow);
+            } else {
+              timerEl.classList.add('hidden');
+            }
+          }
+        }
+
+        // Singleton-WebAudio-Kette für Live-Vorschau von Windfilter & Sprach-Boost (>100% + Limiter)
+        function applyPreviewAudioFx() {
+          const clip = state.activeClip;
+          const v1 = $('clipVideo1');
+          if (!clip || !v1) return;
+          ensureClipFx(clip);
+          const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 2) : 1.0;
+          const afx = clip.audioFx;
+          const needsGraph = origVol > 1.01 || !!afx.windFilter || !!afx.voiceBoost;
+
+          if (!needsGraph && !state.previewAudioGraph) {
+            v1.volume = clamp(origVol, 0, 1);
+            return;
+          }
+
+          try {
+            if (!state.previewAudioGraph) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) { v1.volume = clamp(origVol, 0, 1); return; }
+              const ctx = new AudioCtx();
+              const src = ctx.createMediaElementSource(v1);
+              const hp = ctx.createBiquadFilter();
+              hp.type = 'highpass';
+              hp.Q.value = 0.7;
+              const presence = ctx.createBiquadFilter();
+              presence.type = 'peaking';
+              presence.frequency.value = 2800;
+              presence.Q.value = 1.0;
+              const gain = ctx.createGain();
+              const comp = ctx.createDynamicsCompressor();
+              comp.threshold.value = -8;
+              comp.knee.value = 12;
+              comp.ratio.value = 6;
+              comp.attack.value = 0.005;
+              comp.release.value = 0.12;
+              src.connect(hp);
+              hp.connect(presence);
+              presence.connect(gain);
+              gain.connect(comp);
+              comp.connect(ctx.destination);
+              state.previewAudioGraph = { ctx, hp, presence, gain, comp };
+            }
+            const g = state.previewAudioGraph;
+            if (g.ctx.state === 'suspended') g.ctx.resume().catch(() => {});
+            v1.volume = 1.0;
+            g.hp.frequency.value = afx.windFilter ? 105 : 10;
+            g.presence.gain.value = afx.voiceBoost ? 4.5 : 0;
+            g.gain.gain.value = clamp(origVol * (afx.voiceBoost ? 1.15 : 1.0), 0, 2.3);
+            g.comp.ratio.value = (afx.voiceBoost || origVol > 1.01) ? 8 : 1;
+          } catch (_) {
+            v1.volume = clamp(origVol, 0, 1);
+          }
+        }
+
         function stopClipSyncRaf() {
           if (state.cpSyncRafId !== null) {
             cancelAnimationFrame(state.cpSyncRafId);
@@ -4136,6 +4635,7 @@
             }
 
             applyDirectorOpacityAtTime(cur);
+            applyPreviewVideoFx(cur);
 
             // Tempo-Bereiche in der Vorschau live anwenden
             const zoneRate = (state.previewSpeedZones && state.activeClip)
@@ -4233,6 +4733,8 @@
           if (typeof clip.trimEndSec !== 'number' || !Number.isFinite(clip.trimEndSec) || clip.trimEndSec <= 0) clip.trimEndSec = null;
           if (!Array.isArray(clip.speedZones)) clip.speedZones = [];
           if (typeof clip.origAudioVolume !== 'number') clip.origAudioVolume = 1.0;
+          ensureClipFx(clip);
+          state.fxEditTarget = 'both';
           if (typeof clip.syncOffsetMs !== 'number') clip.syncOffsetMs = clip.autoSyncOffsetMs || 0;
           if (typeof clip.autoSyncRate !== 'number') clip.autoSyncRate = 1.0;
 
@@ -4267,7 +4769,9 @@
           if ($('tab-btn-cuts')) $('tab-btn-cuts').classList.toggle('hidden', !isDual);
           if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
           if ($('director-cuts-pill')) $('director-cuts-pill').classList.toggle('hidden', !isDual);
-          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio (5 Reiter – tippen zum Auf-/Zuklappen)' : '🎬 Video-Studio (3 Reiter – tippen zum Auf-/Zuklappen)';
+          if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio (7 Reiter – tippen zum Auf-/Zuklappen)' : '🎬 Video-Studio (5 Reiter – tippen zum Auf-/Zuklappen)';
+          if ($('fx-target-group')) $('fx-target-group').classList.toggle('hidden', !isDual);
+          if ($('lbl-fx-crossfade')) $('lbl-fx-crossfade').classList.toggle('hidden', !isDual);
           if (!isDual && (state.activeStudioTab === 'cuts' || state.activeStudioTab === 'sync')) {
             state.activeStudioTab = null;
           }
@@ -4315,6 +4819,7 @@
           renderVideoTrimUI();
           renderDirectorCutsUI();
           renderSpeedZonesUI();
+          renderVideoFxUI();
           renderAudioTrackUI();
 
           const initTrim = getClipTrimBounds(clip);
@@ -4403,6 +4908,7 @@
             state.cpPlayer2.seekTo(t2Sec);
           }
           applyDirectorOpacityAtTime(clampedT1);
+          applyPreviewVideoFx(clampedT1);
           const v1 = $('clipVideo1');
           syncExternalAudioPreview(clampedT1, !!(v1 && !v1.paused && !v1.ended));
         }
@@ -4416,7 +4922,7 @@
           const zoneRate = (state.previewSpeedZones && state.activeClip)
             ? getSpeedRateAtTime(cur, state.activeClip.speedZones) : 1.0;
           v1.playbackRate = clamp(state.cpSpeedRate * zoneRate, 0.1, 4.0);
-          v1.volume = clamp((state.activeClip && typeof state.activeClip.origAudioVolume === 'number') ? state.activeClip.origAudioVolume : 1.0, 0, 1);
+          applyPreviewAudioFx();
           if (v2) v2.playbackRate = clamp(state.cpSpeedRate * zoneRate * getActiveClipSyncRate(), 0.1, 4.0);
           const p = v1.play();
           if (p && typeof p.then === 'function') {
@@ -4484,7 +4990,7 @@
         }
 
         function setActiveStudioTab(tabKey, toggleIfSame = true) {
-          const validTabs = ['trim', 'cuts', 'speed', 'audio', 'sync'];
+          const validTabs = ['trim', 'cuts', 'speed', 'look', 'fx', 'audio', 'sync'];
           let next = tabKey;
           if (toggleIfSame && next && state.activeStudioTab === next) next = null;
           if (next && !isActiveClipDual() && (next === 'cuts' || next === 'sync')) next = null;
@@ -4811,14 +5317,98 @@
           updateDirectorOutputDurationBadge();
         }
 
+        function isCamFxModified(c) {
+          if (!c) return false;
+          return c.brightness !== 100 || c.contrast !== 100 || c.saturate !== 100 || c.warmth !== 0 ||
+                 Math.abs((c.zoom || 1) - 1) > 0.01 || (c.panX || 0) !== 0 || (c.panY || 0) !== 0 ||
+                 Math.abs(c.rotate || 0) > 0.05 || !!c.flipH;
+        }
+
+        function renderVideoFxUI() {
+          const clip = state.activeClip;
+          if (!clip) return;
+          ensureClipFx(clip);
+          const vfx = clip.videoFx;
+          const isDual = isActiveClipDual();
+          if (!isDual) state.fxEditTarget = 'cam1';
+          const targetCam = (state.fxEditTarget === 'cam2' && isDual) ? vfx.cam2 : vfx.cam1;
+
+          // Look-Buttons markieren
+          document.querySelectorAll('.look-btn').forEach(b => b.classList.toggle('active', b.dataset.look === (vfx.look || 'none')));
+
+          // Zielwahl-Buttons (Beide / Kam 1 / Kam 2)
+          if ($('btn-fx-target-both')) $('btn-fx-target-both').classList.toggle('btn-active', state.fxEditTarget === 'both');
+          if ($('btn-fx-target-cam1')) $('btn-fx-target-cam1').classList.toggle('btn-active', state.fxEditTarget === 'cam1');
+          if ($('btn-fx-target-cam2')) $('btn-fx-target-cam2').classList.toggle('btn-active', state.fxEditTarget === 'cam2');
+          if ($('chk-fx-cinemabars')) $('chk-fx-cinemabars').checked = !!vfx.cinemaBars;
+
+          // Regler & Texte
+          if ($('rng-fx-bright')) $('rng-fx-bright').value = targetCam.brightness;
+          if ($('txt-fx-bright')) $('txt-fx-bright').textContent = `${targetCam.brightness} %`;
+          if ($('rng-fx-contrast')) $('rng-fx-contrast').value = targetCam.contrast;
+          if ($('txt-fx-contrast')) $('txt-fx-contrast').textContent = `${targetCam.contrast} %`;
+          if ($('rng-fx-sat')) $('rng-fx-sat').value = targetCam.saturate;
+          if ($('txt-fx-sat')) $('txt-fx-sat').textContent = `${targetCam.saturate} %`;
+          if ($('rng-fx-warmth')) $('rng-fx-warmth').value = targetCam.warmth;
+          if ($('txt-fx-warmth')) $('txt-fx-warmth').textContent = `${targetCam.warmth > 0 ? '+' : ''}${targetCam.warmth}`;
+          if ($('rng-fx-vig')) $('rng-fx-vig').value = vfx.vignette || 0;
+          if ($('txt-fx-vig')) $('txt-fx-vig').textContent = `${vfx.vignette || 0} %`;
+
+          if ($('rng-fx-zoom')) $('rng-fx-zoom').value = targetCam.zoom || 1;
+          if ($('txt-fx-zoom')) $('txt-fx-zoom').textContent = `${(targetCam.zoom || 1).toFixed(2)}x`;
+          if ($('rng-fx-panx')) $('rng-fx-panx').value = targetCam.panX || 0;
+          if ($('txt-fx-panx')) $('txt-fx-panx').textContent = `${targetCam.panX > 0 ? '+' : ''}${targetCam.panX || 0} %`;
+          if ($('rng-fx-pany')) $('rng-fx-pany').value = targetCam.panY || 0;
+          if ($('txt-fx-pany')) $('txt-fx-pany').textContent = `${targetCam.panY > 0 ? '+' : ''}${targetCam.panY || 0} %`;
+          if ($('rng-fx-rot')) $('rng-fx-rot').value = targetCam.rotate || 0;
+          if ($('txt-fx-rot')) $('txt-fx-rot').textContent = `${targetCam.rotate > 0 ? '+' : ''}${(targetCam.rotate || 0).toFixed(1)}°`;
+          if ($('btn-fx-fliph')) {
+            $('btn-fx-fliph').textContent = targetCam.flipH ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
+            $('btn-fx-fliph').classList.toggle('btn-active', !!targetCam.flipH);
+          }
+
+          // Effekte-Reiter Felder
+          if ($('sel-fx-fadein')) $('sel-fx-fadein').value = String(vfx.fadeInSec || 0);
+          if ($('sel-fx-fadeout')) $('sel-fx-fadeout').value = String(vfx.fadeOutSec || 0);
+          if ($('sel-fx-crossfade')) $('sel-fx-crossfade').value = String(vfx.crossfadeSec || 0);
+          if ($('sel-fx-timer')) $('sel-fx-timer').value = vfx.timerMode || 'off';
+          if ($('inp-fx-title') && document.activeElement !== $('inp-fx-title')) $('inp-fx-title').value = vfx.titleText || '';
+          if ($('sel-fx-titledur')) $('sel-fx-titledur').value = String(vfx.titleDurSec || 3);
+          if ($('sel-fx-titlepos')) $('sel-fx-titlepos').value = vfx.titlePos || 'center';
+
+          // Badges für Filter & Bild sowie Effekte
+          const hasLook = (vfx.look && vfx.look !== 'none') || (vfx.vignette || 0) > 0 || !!vfx.cinemaBars || isCamFxModified(vfx.cam1) || (isDual && isCamFxModified(vfx.cam2));
+          if ($('btn-fx-reset-all')) $('btn-fx-reset-all').classList.toggle('hidden', !hasLook);
+          if ($('tab-badge-look')) {
+            $('tab-badge-look').classList.toggle('hidden', !hasLook);
+            const lk = VIDEO_LOOKS[vfx.look || 'none'];
+            $('tab-badge-look').textContent = (lk && lk.short) ? lk.short : 'Aktiv';
+          }
+          if ($('tab-btn-look')) $('tab-btn-look').classList.toggle('has-data', hasLook);
+
+          const effCount = (vfx.fadeInSec > 0 ? 1 : 0) + (vfx.fadeOutSec > 0 ? 1 : 0) + (isDual && vfx.crossfadeSec > 0 ? 1 : 0) + (vfx.timerMode && vfx.timerMode !== 'off' ? 1 : 0) + ((vfx.titleText || '').trim() ? 1 : 0);
+          if ($('btn-eff-reset')) $('btn-eff-reset').classList.toggle('hidden', effCount === 0);
+          if ($('tab-badge-fx')) {
+            $('tab-badge-fx').classList.toggle('hidden', effCount === 0);
+            $('tab-badge-fx').textContent = String(effCount);
+          }
+          if ($('tab-btn-fx')) $('tab-btn-fx').classList.toggle('has-data', effCount > 0);
+
+          applyPreviewVideoFx();
+        }
+
         function renderAudioTrackUI() {
           if (!state.activeClip) return;
           const clip = state.activeClip;
-          const origVol = typeof clip.origAudioVolume === 'number' ? clip.origAudioVolume : 1.0;
+          ensureClipFx(clip);
+          const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 2) : 1.0;
+          const afx = clip.audioFx;
           if ($('rng-orig-vol')) $('rng-orig-vol').value = origVol;
-          if ($('txt-orig-vol')) $('txt-orig-vol').textContent = `${Math.round(origVol * 100)} %`;
+          if ($('txt-orig-vol')) $('txt-orig-vol').textContent = `${Math.round(origVol * 100)} %${origVol > 1.01 ? ' (Boost)' : ''}`;
           if ($('btn-orig-vol-toggle')) $('btn-orig-vol-toggle').textContent = origVol <= 0.01 ? '🔊 100%' : '🔇 Stumm';
-          if ($('clipVideo1')) $('clipVideo1').volume = clamp(origVol, 0, 1);
+          if ($('chk-aud-wind')) $('chk-aud-wind').checked = !!afx.windFilter;
+          if ($('chk-aud-voice')) $('chk-aud-voice').checked = !!afx.voiceBoost;
+          applyPreviewAudioFx();
 
           const track = clip.audioTrack;
           const hasTrack = !!(track && track.buffer);
@@ -4828,11 +5418,14 @@
           if ($('audio-editor-box')) $('audio-editor-box').classList.toggle('hidden', !hasTrack);
           if ($('cp-audio-bar')) $('cp-audio-bar').classList.toggle('hidden', !hasTrack || !track.enabled);
 
+          const hasAudioOpt = origVol <= 0.01 || origVol > 1.01 || !!afx.windFilter || !!afx.voiceBoost;
           if (!hasTrack) {
-            if ($('audio-track-pill')) { $('audio-track-pill').textContent = 'Keine Audio-Datei'; $('audio-track-pill').className = 'pill'; }
-            if ($('tab-badge-audio')) $('tab-badge-audio').classList.toggle('hidden', origVol > 0.01);
-            if ($('tab-badge-audio') && origVol <= 0.01) $('tab-badge-audio').textContent = 'Stumm';
-            if ($('tab-btn-audio')) $('tab-btn-audio').classList.toggle('has-data', origVol <= 0.01);
+            if ($('audio-track-pill')) { $('audio-track-pill').textContent = hasAudioOpt ? 'Ton optimiert' : 'Keine Audio-Datei'; $('audio-track-pill').className = hasAudioOpt ? 'pill ok' : 'pill'; }
+            if ($('tab-badge-audio')) {
+              $('tab-badge-audio').classList.toggle('hidden', !hasAudioOpt);
+              $('tab-badge-audio').textContent = origVol <= 0.01 ? 'Stumm' : (origVol > 1.01 ? `${Math.round(origVol * 100)}%` : 'Opt.');
+            }
+            if ($('tab-btn-audio')) $('tab-btn-audio').classList.toggle('has-data', hasAudioOpt);
             return;
           }
 
@@ -5132,27 +5725,121 @@
             if (captureLastFrame(rv1, lastFrame1, lfCtx1)) hasLastFrame1 = true;
             if (rv2 && captureLastFrame(rv2, lastFrame2, lfCtx2)) hasLastFrame2 = true;
 
-            const drawSourceInBox = (srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center') => {
+            ensureClipFx(clip);
+            const vfx = clip.videoFx;
+            const afx = clip.audioFx;
+            const look = VIDEO_LOOKS[vfx.look || 'none'] || VIDEO_LOOKS.none;
+            const filterStr1 = buildCssFilterForCam(vfx, vfx.cam1);
+            const filterStr2 = buildCssFilterForCam(vfx, vfx.cam2);
+            const crossfadeSec = isDual ? clamp(vfx.crossfadeSec || 0, 0, 1.0) : 0;
+            const transCanvas = crossfadeSec > 0 ? document.createElement('canvas') : null;
+            const transCtx = transCanvas ? transCanvas.getContext('2d') : null;
+            if (transCanvas) { transCanvas.width = canvas.width; transCanvas.height = canvas.height; }
+
+            // Vignette-Gradient einmalig vorbereiten (null CPU-Overhead pro Frame)
+            let vigGrad = null;
+            if ((vfx.vignette || 0) > 1) {
+              const cx = canvas.width / 2, cy = canvas.height / 2;
+              const rOuter = Math.hypot(cx, cy);
+              vigGrad = ctx.createRadialGradient(cx, cy, rOuter * 0.42, cx, cy, rOuter);
+              vigGrad.addColorStop(0, 'rgba(0,0,0,0)');
+              vigGrad.addColorStop(1, `rgba(0,0,0,${((vfx.vignette / 100) * 0.82).toFixed(3)})`);
+            }
+
+            const drawSourceOnCtx = (targetCtx, camIdx, srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center') => {
               if (!srcEl || !srcW || !srcH) return;
+              const camAdj = camIdx === 2 ? vfx.cam2 : vfx.cam1;
               const ratio = Math.min(bw / srcW, bh / srcH);
               const dw = srcW * ratio, dh = srcH * ratio;
               let dx = bx + (bw - dw) / 2;
               if (alignX === 'right') dx = bx + (bw - dw);
               else if (alignX === 'left') dx = bx;
-              ctx.drawImage(srcEl, dx, by + (bh - dh) / 2, dw, dh);
+              const dy = by + (bh - dh) / 2;
+
+              targetCtx.save();
+              targetCtx.beginPath();
+              targetCtx.rect(bx, by, bw, bh);
+              targetCtx.clip();
+
+              targetCtx.translate(dx + dw / 2, dy + dh / 2);
+              if (camAdj.panX || camAdj.panY) {
+                targetCtx.translate((camAdj.panX || 0) / 100 * dw, (camAdj.panY || 0) / 100 * dh);
+              }
+              const z = camAdj.zoom || 1;
+              if (Math.abs(z - 1) > 0.005 || camAdj.flipH) {
+                targetCtx.scale(camAdj.flipH ? -z : z, z);
+              }
+              if (camAdj.rotate) {
+                targetCtx.rotate((camAdj.rotate * Math.PI) / 180);
+              }
+
+              const fStr = camIdx === 2 ? filterStr2 : filterStr1;
+              if (fStr && fStr !== 'none') targetCtx.filter = fStr;
+              targetCtx.drawImage(srcEl, -dw / 2, -dh / 2, dw, dh);
+              targetCtx.filter = 'none';
+
+              // Kamera-spezifischer Farbtemperatur-Tint (wenn kein globales Look-Tint aktiv ist)
+              if (!look.tintA && Math.abs(camAdj.warmth || 0) >= 4) {
+                targetCtx.setTransform(1, 0, 0, 1, 0, 0);
+                targetCtx.globalCompositeOperation = 'soft-light';
+                targetCtx.fillStyle = camAdj.warmth > 0
+                  ? `rgba(245, 158, 11, ${(camAdj.warmth / 40 * 0.22).toFixed(3)})`
+                  : `rgba(56, 189, 248, ${(-camAdj.warmth / 40 * 0.22).toFixed(3)})`;
+                targetCtx.fillRect(bx, by, bw, bh);
+              }
+              targetCtx.restore();
             };
 
-            const drawCamInBox = (camIdx, bx, by, bw, bh, alignX = 'center') => {
+            const drawCamOnCtx = (targetCtx, camIdx, bx, by, bw, bh, alignX = 'center') => {
               const vid = camIdx === 2 ? rv2 : rv1;
               const bufCanvas = camIdx === 2 ? lastFrame2 : lastFrame1;
               const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
               if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
-                drawSourceInBox(vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
+                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
                 if (captureLastFrame(vid, bufCanvas, bufCtx)) {
                   if (camIdx === 2) hasLastFrame2 = true; else hasLastFrame1 = true;
                 }
               } else if ((camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0) {
-                drawSourceInBox(bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
+                drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
+              }
+            };
+
+            const drawSceneModeOnCtx = (targetCtx, camMode, zoneRate, speedSuffix) => {
+              targetCtx.fillStyle = '#000';
+              targetCtx.fillRect(0, 0, canvas.width, canvas.height);
+              if (isDual && camMode === 'both') {
+                const gap = 4;
+                const halfW = Math.floor((canvas.width - gap) / 2);
+                drawCamOnCtx(targetCtx, 1, 0, 0, halfW, canvas.height, 'right');
+                drawCamOnCtx(targetCtx, 2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
+                if (showLabel) {
+                  targetCtx.font = 'bold 16px sans-serif';
+                  const tLeft = 'Kamera 1' + speedSuffix;
+                  const twL = Math.ceil(targetCtx.measureText(tLeft).width);
+                  targetCtx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  targetCtx.fillRect(14, 14, twL + 22, 30);
+                  targetCtx.fillStyle = zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee');
+                  targetCtx.fillText(tLeft, 25, 35);
+
+                  const tRight = 'Kamera 2';
+                  const twR = Math.ceil(targetCtx.measureText(tRight).width);
+                  targetCtx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  targetCtx.fillRect(halfW + gap + 14, 14, twR + 22, 30);
+                  targetCtx.fillStyle = '#e9d5ff';
+                  targetCtx.fillText(tRight, halfW + gap + 25, 35);
+                }
+              } else {
+                const targetCam = (isDual && camMode === 2) ? 2 : 1;
+                drawCamOnCtx(targetCtx, targetCam, 0, 0, canvas.width, canvas.height, 'center');
+                if (showLabel) {
+                  const txt = (isDual ? `Kamera ${targetCam}` : 'DelayCam') + speedSuffix;
+                  targetCtx.font = 'bold 16px sans-serif';
+                  const tw = Math.ceil(targetCtx.measureText(txt).width);
+                  targetCtx.fillStyle = 'rgba(11, 18, 32, 0.78)';
+                  targetCtx.fillRect(14, 14, tw + 24, 30);
+                  targetCtx.fillStyle = targetCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
+                  targetCtx.fillText(txt, 26, 35);
+                }
               }
             };
 
@@ -5161,8 +5848,8 @@
             const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
-            // WebAudio-Mixer (Original-Ton + Externe Audio-Spur + Keep-Alive)
-            const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 1) : 1.0;
+            // WebAudio-Mixer (Original-Ton inkl. Windfilter, Sprach-Boost bis 200 % & Limiter + Externe Audio-Spur + Keep-Alive)
+            const origVol = typeof clip.origAudioVolume === 'number' ? clamp(clip.origAudioVolume, 0, 2) : 1.0;
             const useCam2Audio = isDual && (clip.cam1MicEnabled === false && clip.cam2MicEnabled === true);
             const audioVid = (useCam2Audio && rv2) ? rv2 : rv1;
             let destNode = null;
@@ -5174,11 +5861,39 @@
 
                 if (origVol > 0.01) {
                   audioVid.muted = false;
-                  const srcNode = audioCtx.createMediaElementSource(audioVid);
+                  let node = audioCtx.createMediaElementSource(audioVid);
+                  if (afx.windFilter) {
+                    const hp = audioCtx.createBiquadFilter();
+                    hp.type = 'highpass';
+                    hp.frequency.value = 105;
+                    hp.Q.value = 0.7;
+                    node.connect(hp);
+                    node = hp;
+                  }
+                  if (afx.voiceBoost) {
+                    const presence = audioCtx.createBiquadFilter();
+                    presence.type = 'peaking';
+                    presence.frequency.value = 2800;
+                    presence.Q.value = 1.0;
+                    presence.gain.value = 4.5;
+                    node.connect(presence);
+                    node = presence;
+                  }
                   const origGain = audioCtx.createGain();
-                  origGain.gain.value = origVol;
-                  srcNode.connect(origGain);
-                  origGain.connect(destNode);
+                  origGain.gain.value = clamp(origVol * (afx.voiceBoost ? 1.15 : 1.0), 0, 2.3);
+                  node.connect(origGain);
+                  if (afx.voiceBoost || origVol > 1.01) {
+                    const limiter = audioCtx.createDynamicsCompressor();
+                    limiter.threshold.value = -8;
+                    limiter.knee.value = 12;
+                    limiter.ratio.value = 8;
+                    limiter.attack.value = 0.005;
+                    limiter.release.value = 0.12;
+                    origGain.connect(limiter);
+                    limiter.connect(destNode);
+                  } else {
+                    origGain.connect(destNode);
+                  }
                 } else {
                   audioVid.muted = true;
                 }
@@ -5421,47 +6136,117 @@
                 }
               }
 
-              const activeCam = isDual ? getActiveCamAtTime(t1) : 1;
+              const cutsArr = (isDual && Array.isArray(clip.cuts) && clip.cuts.length > 0) ? clip.cuts : [{ time: 0, cam: 1 }];
+              let cutIdx = 0;
+              for (let ci = 0; ci < cutsArr.length; ci++) {
+                if (cutsArr[ci].time <= t1 + 0.02) cutIdx = ci; else break;
+              }
+              const activeCam = isDual ? cutsArr[cutIdx].cam : 1;
               const speedSuffix = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
 
-              ctx.fillStyle = '#000';
-              ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-              if (isDual && activeCam === 'both') {
-                const gap = 4;
-                const halfW = Math.floor((canvas.width - gap) / 2);
-                drawCamInBox(1, 0, 0, halfW, canvas.height, 'right');
-                drawCamInBox(2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
-
-                if (showLabel) {
-                  ctx.font = 'bold 16px sans-serif';
-                  const tLeft = 'Kamera 1' + speedSuffix;
-                  const twL = Math.ceil(ctx.measureText(tLeft).width);
-                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                  ctx.fillRect(14, 14, twL + 22, 30);
-                  ctx.fillStyle = zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee');
-                  ctx.fillText(tLeft, 25, 35);
-
-                  const tRight = 'Kamera 2';
-                  const twR = Math.ceil(ctx.measureText(tRight).width);
-                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                  ctx.fillRect(halfW + gap + 14, 14, twR + 22, 30);
-                  ctx.fillStyle = '#e9d5ff';
-                  ctx.fillText(tRight, halfW + gap + 25, 35);
-                }
+              // Weicher Kamerawechsel (Crossfade) oder direkter Schnitt
+              if (isDual && crossfadeSec > 0 && transCtx && cutIdx > 0 && (t1 - cutsArr[cutIdx].time) < crossfadeSec) {
+                const prevCam = cutsArr[cutIdx - 1].cam;
+                const cfAlpha = clamp((t1 - cutsArr[cutIdx].time) / crossfadeSec, 0, 1);
+                drawSceneModeOnCtx(ctx, prevCam, zoneRate, speedSuffix);
+                drawSceneModeOnCtx(transCtx, activeCam, zoneRate, speedSuffix);
+                ctx.save();
+                ctx.globalAlpha = cfAlpha;
+                ctx.drawImage(transCanvas, 0, 0);
+                ctx.restore();
               } else {
-                const targetCam = (isDual && activeCam === 2) ? 2 : 1;
-                drawCamInBox(targetCam, 0, 0, canvas.width, canvas.height, 'center');
+                drawSceneModeOnCtx(ctx, activeCam, zoneRate, speedSuffix);
+              }
 
-                if (showLabel) {
-                  const txt = (isDual ? `Kamera ${targetCam}` : 'DelayCam') + speedSuffix;
-                  ctx.font = 'bold 16px sans-serif';
-                  const tw = Math.ceil(ctx.measureText(txt).width);
-                  ctx.fillStyle = 'rgba(11, 18, 32, 0.78)';
-                  ctx.fillRect(14, 14, tw + 24, 30);
-                  ctx.fillStyle = targetCam === 2 ? '#e9d5ff' : (zoneRate < 0.99 ? '#fde68a' : (zoneRate > 1.01 ? '#6ee7b7' : '#22d3ee'));
-                  ctx.fillText(txt, 26, 35);
+              // Globales Cinema-/Look-Tint-Overlay
+              if (look.tintA) {
+                ctx.save();
+                ctx.globalCompositeOperation = look.blend || 'soft-light';
+                if (look.tintB) {
+                  const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                  g.addColorStop(0, look.tintA);
+                  g.addColorStop(1, look.tintB);
+                  ctx.fillStyle = g;
+                } else {
+                  ctx.fillStyle = look.tintA;
                 }
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.restore();
+              }
+
+              // Vignette
+              if (vigGrad) {
+                ctx.fillStyle = vigGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+              }
+
+              // Kino-Balken (21:9 Letterbox)
+              if (vfx.cinemaBars) {
+                const barH = Math.round(canvas.height * 0.105);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, canvas.width, barH);
+                ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+              }
+
+              // Titel-Einblendung am Anfang
+              const titleStr = (vfx.titleText || '').trim();
+              if (titleStr && outNow <= (vfx.titleDurSec || 3) + 0.05) {
+                const tDur = vfx.titleDurSec || 3;
+                let tAlpha = 1;
+                if (outNow < 0.35) tAlpha = outNow / 0.35;
+                else if (tDur < 500 && outNow > tDur - 0.4) tAlpha = Math.max(0, (tDur - outNow) / 0.4);
+                ctx.save();
+                ctx.globalAlpha = clamp(tAlpha, 0, 1);
+                const fontSize = Math.max(22, Math.round(Math.min(canvas.width, canvas.height) * 0.048));
+                ctx.font = `800 ${fontSize}px sans-serif`;
+                const tw = Math.min(canvas.width - 48, Math.ceil(ctx.measureText(titleStr).width));
+                const boxW = tw + 36, boxH = Math.round(fontSize * 1.65);
+                const bx = Math.round((canvas.width - boxW) / 2);
+                const by = vfx.titlePos === 'top' ? Math.round(canvas.height * 0.14)
+                  : (vfx.titlePos === 'bottom' ? Math.round(canvas.height * 0.86 - boxH) : Math.round((canvas.height - boxH) / 2));
+                ctx.fillStyle = 'rgba(11, 18, 32, 0.74)';
+                ctx.fillRect(bx, by, boxW, boxH);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bx, by, boxW, boxH);
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(titleStr, canvas.width / 2, by + boxH / 2, canvas.width - 64);
+                ctx.restore();
+              }
+
+              // Stoppuhr / Analyse-Timer (Millisekunden)
+              if (vfx.timerMode && vfx.timerMode !== 'off') {
+                const swTxt = formatStopwatch(outNow);
+                ctx.save();
+                const swSize = Math.max(18, Math.round(Math.min(canvas.width, canvas.height) * 0.036));
+                ctx.font = `900 ${swSize}px monospace`;
+                const swW = Math.ceil(ctx.measureText(swTxt).width) + 24;
+                const swH = Math.round(swSize * 1.6);
+                const sx = vfx.timerMode === 'bc' ? Math.round((canvas.width - swW) / 2) : (canvas.width - swW - 18);
+                const sy = vfx.timerMode === 'tr' ? 18 : (canvas.height - swH - 18);
+                ctx.fillStyle = 'rgba(11, 18, 32, 0.84)';
+                ctx.fillRect(sx, sy, swW, swH);
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(sx, sy, swW, swH);
+                ctx.fillStyle = '#67e8f9';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(swTxt, sx + swW / 2, sy + swH / 2);
+                ctx.restore();
+              }
+
+              // Fade-In / Fade-Out aus/nach Schwarz
+              let blackAlpha = 0;
+              const fIn = vfx.fadeInSec || 0;
+              const fOut = vfx.fadeOutSec || 0;
+              if (fIn > 0.02 && outNow < fIn) blackAlpha = Math.max(blackAlpha, 1 - outNow / fIn);
+              if (fOut > 0.02 && (expectedOutDur - outNow) < fOut) blackAlpha = Math.max(blackAlpha, 1 - Math.max(0, expectedOutDur - outNow) / fOut);
+              if (blackAlpha > 0.005) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${clamp(blackAlpha, 0, 1).toFixed(3)})`;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
               }
               const pct = Math.min(100, Math.round((outNow / Math.max(0.1, expectedOutDur)) * 100));
               const spdInfo = Math.abs(zoneRate - 1.0) >= 0.05 ? ` · ${zoneRate}x` : '';
@@ -5491,6 +6276,7 @@
             const outW = canvas.width, outH = canvas.height;
             lastFrame1.width = 0; lastFrame1.height = 0;
             lastFrame2.width = 0; lastFrame2.height = 0;
+            if (transCanvas) { transCanvas.width = 0; transCanvas.height = 0; }
             cleanupRenderResources();
 
             if (!state.exportAbort && chunks.length > 0) {
@@ -5515,6 +6301,8 @@
                 trimStartSec: 0,
                 trimEndSec: null,
                 speedZones: [],
+                videoFx: createDefaultVideoFx(),
+                audioFx: createDefaultAudioFx(),
                 audioTrack: null,
                 origAudioVolume: 1.0,
                 sizeBytes: finalBuf.byteLength
@@ -5897,6 +6685,7 @@
             if ($('cp-fs-slider')) { $('cp-fs-slider').max = dur.toFixed(2); $('cp-fs-slider').value = Math.min(dur, cur).toFixed(2); }
           }
           applyDirectorOpacityAtTime(cur);
+          applyPreviewVideoFx(cur);
         });
 
         function stepClipFrame(dir) {
@@ -6201,6 +6990,167 @@
           showToast('Alle Tempo-Bereiche gelöscht.', 'info', 2000);
         });
 
+        // Filter, Farb-Looks, Zoom/Horizont & Effekte Events (v6.14)
+        let fxSaveTimer = null;
+        function saveVideoFxChanges(immediate = false) {
+          if (!state.activeClip) return;
+          renderVideoFxUI();
+          if (fxSaveTimer) { clearTimeout(fxSaveTimer); fxSaveTimer = null; }
+          if (immediate) {
+            saveClipToDB(state.activeClip).catch(() => {});
+          } else {
+            fxSaveTimer = setTimeout(() => {
+              fxSaveTimer = null;
+              if (state.activeClip) saveClipToDB(state.activeClip).catch(() => {});
+            }, 350);
+          }
+        }
+
+        function setTargetCamFxProp(prop, val, immediate = false) {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const isDual = isActiveClipDual();
+          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') vfx.cam1[prop] = val;
+          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) vfx.cam2[prop] = val;
+          saveVideoFxChanges(immediate);
+        }
+
+        document.querySelectorAll('.look-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!state.activeClip) return;
+            ensureClipFx(state.activeClip);
+            const key = btn.dataset.look || 'none';
+            const lk = VIDEO_LOOKS[key] || VIDEO_LOOKS.none;
+            state.activeClip.videoFx.look = key;
+            state.activeClip.videoFx.vignette = lk.defVig || 0;
+            saveVideoFxChanges(true);
+            showToast(`🎨 Farbfilter: ${lk.name}`, 'info', 1800);
+          });
+        });
+
+        bind('btn-fx-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
+        bind('btn-fx-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
+        bind('btn-fx-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
+        bind('btn-fx-copy-c1c2', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.cam2 = Object.assign({}, state.activeClip.videoFx.cam1);
+          saveVideoFxChanges(true);
+          showToast('📋 Bild-Einstellungen von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
+        });
+        bind('chk-fx-cinemabars', 'change', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.cinemaBars = !!$('chk-fx-cinemabars').checked;
+          saveVideoFxChanges(true);
+        });
+
+        bind('rng-fx-bright', 'input', () => setTargetCamFxProp('brightness', parseInt($('rng-fx-bright').value, 10), false));
+        bind('btn-fx-bright-r', 'click', () => setTargetCamFxProp('brightness', 100, true));
+        bind('rng-fx-contrast', 'input', () => setTargetCamFxProp('contrast', parseInt($('rng-fx-contrast').value, 10), false));
+        bind('btn-fx-contrast-r', 'click', () => setTargetCamFxProp('contrast', 100, true));
+        bind('rng-fx-sat', 'input', () => setTargetCamFxProp('saturate', parseInt($('rng-fx-sat').value, 10), false));
+        bind('btn-fx-sat-r', 'click', () => setTargetCamFxProp('saturate', 100, true));
+        bind('rng-fx-warmth', 'input', () => setTargetCamFxProp('warmth', parseInt($('rng-fx-warmth').value, 10), false));
+        bind('btn-fx-warmth-r', 'click', () => setTargetCamFxProp('warmth', 0, true));
+        bind('rng-fx-vig', 'input', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.vignette = parseInt($('rng-fx-vig').value, 10);
+          saveVideoFxChanges(false);
+        });
+        bind('btn-fx-vig-r', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.vignette = 0;
+          saveVideoFxChanges(true);
+        });
+
+        bind('rng-fx-zoom', 'input', () => setTargetCamFxProp('zoom', parseFloat($('rng-fx-zoom').value), false));
+        bind('btn-fx-zoom-r', 'click', () => setTargetCamFxProp('zoom', 1.0, true));
+        bind('rng-fx-panx', 'input', () => setTargetCamFxProp('panX', parseInt($('rng-fx-panx').value, 10), false));
+        bind('btn-fx-panx-r', 'click', () => setTargetCamFxProp('panX', 0, true));
+        bind('rng-fx-pany', 'input', () => setTargetCamFxProp('panY', parseInt($('rng-fx-pany').value, 10), false));
+        bind('btn-fx-pany-r', 'click', () => setTargetCamFxProp('panY', 0, true));
+        bind('rng-fx-rot', 'input', () => setTargetCamFxProp('rotate', parseFloat($('rng-fx-rot').value), false));
+        bind('btn-fx-rot-r', 'click', () => setTargetCamFxProp('rotate', 0, true));
+        bind('btn-fx-fliph', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const cur = (state.fxEditTarget === 'cam2' && isActiveClipDual()) ? vfx.cam2.flipH : vfx.cam1.flipH;
+          setTargetCamFxProp('flipH', !cur, true);
+        });
+        bind('btn-fx-reset-geo', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const isDual = isActiveClipDual();
+          const resetGeo = (c) => { c.zoom = 1.0; c.panX = 0; c.panY = 0; c.rotate = 0; c.flipH = false; };
+          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') resetGeo(vfx.cam1);
+          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) resetGeo(vfx.cam2);
+          saveVideoFxChanges(true);
+          showToast('Zoom & Horizont zurückgesetzt.', 'info', 1800);
+        });
+        bind('btn-fx-reset-all', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          vfx.look = 'none';
+          vfx.vignette = 0;
+          vfx.cinemaBars = false;
+          vfx.cam1 = createDefaultCamFx();
+          vfx.cam2 = createDefaultCamFx();
+          saveVideoFxChanges(true);
+          showToast('Alle Bild- & Farbfilter zurückgesetzt.', 'info', 2000);
+        });
+
+        // Effekte-Reiter (Fade, Crossfade, Stoppuhr, Titel)
+        bind('sel-fx-fadein', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.fadeInSec = parseFloat($('sel-fx-fadein').value) || 0;
+          saveVideoFxChanges(true);
+        });
+        bind('sel-fx-fadeout', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.fadeOutSec = parseFloat($('sel-fx-fadeout').value) || 0;
+          saveVideoFxChanges(true);
+        });
+        bind('sel-fx-crossfade', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.crossfadeSec = parseFloat($('sel-fx-crossfade').value) || 0;
+          saveVideoFxChanges(true);
+        });
+        bind('sel-fx-timer', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.timerMode = $('sel-fx-timer').value || 'off';
+          saveVideoFxChanges(true);
+        });
+        bind('inp-fx-title', 'input', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.titleText = $('inp-fx-title').value;
+          saveVideoFxChanges(false);
+        });
+        bind('sel-fx-titledur', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.titleDurSec = parseFloat($('sel-fx-titledur').value) || 3;
+          saveVideoFxChanges(true);
+        });
+        bind('sel-fx-titlepos', 'change', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.titlePos = $('sel-fx-titlepos').value || 'center';
+          saveVideoFxChanges(true);
+        });
+        bind('btn-eff-reset', 'click', () => {
+          if (!state.activeClip) return; ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          vfx.fadeInSec = 0; vfx.fadeOutSec = 0; vfx.crossfadeSec = 0;
+          vfx.timerMode = 'off'; vfx.titleText = ''; vfx.titleDurSec = 3; vfx.titlePos = 'center';
+          saveVideoFxChanges(true);
+          showToast('Alle Übergänge & Einblendungen zurückgesetzt.', 'info', 2000);
+        });
+
         // Audio-Spur Events (Einfügen, Schneiden, Verschieben & Anpassen)
         let audioSaveDebounceTimer = null;
         function saveAudioTrackChanges(immediate = false) {
@@ -6224,6 +7174,18 @@
         bind('btn-orig-vol-toggle', 'click', async () => {
           if (!state.activeClip) return;
           state.activeClip.origAudioVolume = (state.activeClip.origAudioVolume > 0.01) ? 0.0 : 1.0;
+          saveAudioTrackChanges(true);
+        });
+        bind('chk-aud-wind', 'change', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.audioFx.windFilter = !!$('chk-aud-wind').checked;
+          saveAudioTrackChanges(true);
+        });
+        bind('chk-aud-voice', 'change', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.audioFx.voiceBoost = !!$('chk-aud-voice').checked;
           saveAudioTrackChanges(true);
         });
         bind('btn-audio-upload', 'click', () => { if ($('input-audio-file')) { $('input-audio-file').value = ''; $('input-audio-file').click(); } });
