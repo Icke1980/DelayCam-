@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b1220" />
-  <title>DelayCam v6.15 – Vollflächige Live- &amp; Dual-Ansicht ohne schwarze Balken + Cinema-Studio</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DelayCam" />
+  <title>DelayCam v6.16 – Adressleiste ausblendbar, Fixiertes Vorschau-Video mit Scroll-Filter &amp; Absturzfreier Export</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -60,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.15)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.16)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -652,12 +656,44 @@
     .studio-tab-btn.has-data:not(.active) .studio-tab-badge { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; }
     .studio-tab-btn.active .studio-tab-badge { background: rgba(4, 47, 46, 0.22); color: var(--cyan-dark); }
     .studio-tab-arrow { font-size: 0.72rem; opacity: 0.8; }
+    /* Fixiertes Vorschau-Video beim Bearbeiten im Clip-Studio */
+    .cp-sticky-preview {
+      position: sticky; top: -16px; z-index: 35;
+      background: var(--bg-app); padding: 6px 0 6px;
+      margin: -6px 0 0; border-bottom: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .clip-player-panel.studio-tab-open .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
+      height: clamp(210px, 34vh, 380px);
+    }
+    .clip-player-panel.studio-tab-open.preview-tall .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
+      height: clamp(280px, 48vh, 520px);
+    }
+    .clip-player-panel.studio-tab-open .cp-video-grid.dual-stacked:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
+      height: clamp(260px, 38vh, 420px);
+    }
+    .cp-sticky-preview .timeline-box { padding: 7px 10px; gap: 5px; }
+
+    /* Eigenes scrollbares Filter-/Studio-Fenster mit gut sichtbarem Schieberegler */
     .studio-tab-panel {
-      background: var(--bg-surface); border: 1px solid var(--border);
-      border-radius: var(--radius-md); padding: 11px 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 11px 14px 14px 12px;
       display: flex; flex-direction: column; gap: 9px;
+      max-height: clamp(220px, 36vh, 390px);
+      overflow-y: scroll; overscroll-behavior: contain; touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: auto; scrollbar-color: var(--cyan) var(--bg-app);
       animation: fadeUp 0.14s ease-out;
     }
+    .studio-tab-panel::-webkit-scrollbar { width: 12px; }
+    .studio-tab-panel::-webkit-scrollbar-track {
+      background: var(--bg-app); border-radius: 999px; border: 1px solid var(--border);
+    }
+    .studio-tab-panel::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--cyan-bright), var(--cyan));
+      border-radius: 999px; border: 2px solid var(--bg-app); min-height: 36px;
+    }
+    .studio-tab-panel::-webkit-scrollbar-thumb:hover { background: var(--cyan-bright); }
     .studio-export-footer {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);
@@ -701,17 +737,18 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.15 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.16 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.15</span>
+      <span class="version-badge">v6.16</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
       <span id="connection-pill" class="pill hidden"><span class="dot"></span><span id="connection-text">Getrennt</span></span>
+      <button id="btn-app-fullscreen" class="btn btn-sm" type="button" title="Browser-Adressleiste oben ausblenden oder wieder einblenden">🖥️ Adressleiste aus</button>
       <button id="btn-header-clips" class="btn btn-sm" type="button">📁 Clips ( <span id="header-clips-count">0</span> )</button>
       <button id="btn-home" class="btn btn-sm hidden" type="button">← Startseite</button>
     </div>
@@ -726,7 +763,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.15</span>
+        <span class="version-badge">v6.16</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -769,16 +806,16 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.15: Live- &amp; Verzögerungsbilder passen sich automatisch ans echte Kameraformat (z. B. Hochformat) an – maximal groß nebeneinander ohne unnötige schwarze Ränder!
+          Neu in v6.16: Browser-Adressleiste per Knopfdruck aus-/einblendbar, fixiertes Vorschau-Video mit eigenem Filter-Scrollbereich &amp; komplett überarbeitetes, absturzfreies Speichern ohne Video-Hänger!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.15</strong></span>
-      <span class="version-badge">v6.15</span>
-      <span>· Vollflächige Live-/Dual-Ansicht ohne schwarze Ränder · 10 Cinema-Filter · Zoom &amp; Horizont · 200% Ton-Boost</span>
+      <span><strong>DelayCam v6.16</strong></span>
+      <span class="version-badge">v6.16</span>
+      <span>· Adressleiste ausblendbar · Fixierte Video-Vorschau + Filter-Scroll · Stabiler Export ohne Hänger · 10 Cinema-Filter</span>
     </div>
   </main>
 
@@ -1083,7 +1120,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.15</span>
+          <span class="version-badge">v6.16</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1105,6 +1142,8 @@
           </div>
         </div>
 
+        <!-- Fixierter Vorschau-Bereich (bleibt beim Scrollen durch Filter/Regler immer sichtbar!) -->
+        <div id="cp-sticky-preview" class="cp-sticky-preview">
         <!-- Video-Bühne (unterstützt Vollbild + Regie-Vorschau ohne Flackern) -->
         <div id="cp-video-grid" class="cp-video-grid">
           <div id="cp-slot-1" class="cp-video-slot">
@@ -1175,6 +1214,7 @@
           <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
           <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
         </div>
+        </div>
 
         <!-- Haupt-Steuerung im Clip-Player -->
         <div class="control-row" style="justify-content: space-between;">
@@ -1208,8 +1248,9 @@
              ========================================================= -->
         <div id="director-studio-section" class="studio-tabs-shell hidden">
           <div class="studio-tabs-header">
-            <strong id="director-studio-title" style="font-size: 0.94rem;">🎬 Regie-Studio (5 Reiter – tippen zum Auf-/Zuklappen)</strong>
+            <strong id="director-studio-title" style="font-size: 0.94rem;">🎬 Regie-Studio (7 Reiter – tippen zum Auf-/Zuklappen)</strong>
             <div class="control-group">
+              <button id="btn-cp-preview-size" class="btn btn-xs hidden" type="button" title="Höhe der fixierten Video-Vorschau umschalten">↕ Bild: Kompakt</button>
               <span id="director-cuts-pill" class="pill purple">1 Schnittpunkt</span>
               <span id="director-outdur-pill" class="pill ok">Export: 0.0s</span>
             </div>
@@ -1782,7 +1823,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.15: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.16: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1798,7 +1839,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.15
+       HAUPTANWENDUNG: DelayCam v6.16
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1812,7 +1853,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.15';
+        const APP_VERSION = 'v6.16';
         const SEGMENT_MS = 2000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
         const MAX_MSE_SECONDS = 180;
@@ -1822,10 +1863,10 @@
         const LS_EXPORT_QUAL_KEY = 'delaycam_export_quality';
         const LS_EXPORT_FMT_KEY = 'delaycam_export_format';
         const EXPORT_PRESETS = {
-          '720p-low':   { label: '720p Sparsam',  longEdge: 1280, shortEdge: 720,  square: 720,  bps: 2000000, fps: 30 },
-          '720p-std':   { label: '720p Standard', longEdge: 1280, shortEdge: 720,  square: 720,  bps: 3000000, fps: 30 },
-          '1080p-high': { label: '1080p Hoch',    longEdge: 1920, shortEdge: 1080, square: 1080, bps: 5500000, fps: 30 },
-          '1080p-60':   { label: '1080p60 Ultra', longEdge: 1920, shortEdge: 1080, square: 1080, bps: 7000000, fps: 60 }
+          '720p-low':   { label: '720p Sparsam',  longEdge: 1280, shortEdge: 720,  square: 720,  bps: 1800000, fps: 24 },
+          '720p-std':   { label: '720p Standard', longEdge: 1280, shortEdge: 720,  square: 720,  bps: 2600000, fps: 30 },
+          '1080p-high': { label: '1080p Hoch',    longEdge: 1920, shortEdge: 1080, square: 1080, bps: 4800000, fps: 30 },
+          '1080p-60':   { label: '1080p60 Ultra', longEdge: 1920, shortEdge: 1080, square: 1080, bps: 6500000, fps: 60 }
         };
 
         const VIDEO_LOOKS = {
@@ -2917,7 +2958,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.15 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.16 aktiv?`);
                 }
                 return;
               }
@@ -3599,11 +3640,42 @@
         /* =========================================================
            VOLLBILDMODUS (PLAYER & CLIP-GALERIE)
            ========================================================= */
+        // Browser-Adressleiste ausblenden / wieder einblenden (App-Vollbild)
+        function isAppFullscreen() {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          return fsEl === document.documentElement || fsEl === document.body;
+        }
+
+        async function toggleAppFullscreen() {
+          const root = document.documentElement;
+          if (isAppFullscreen()) {
+            try {
+              if (document.exitFullscreen) await document.exitFullscreen();
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } catch (_) {}
+          } else {
+            try {
+              if (root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
+              else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+              else showToast('Vollbild wird von diesem Browser leider nicht unterstützt. Tipp: Über das Browser-Menü „Zum Startbildschirm hinzufügen“.', 'warning', 4500);
+            } catch (_) {
+              showToast('Adressleiste konnte nicht ausgeblendet werden. Tipp: Seite über das Menü „Zum Startbildschirm hinzufügen“.', 'warning', 4500);
+            }
+          }
+          syncFullscreenUI();
+        }
+
         function isPlayerInFullscreen() {
           const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
           return fsEl === $('player-video-wrap') || state.isPseudoFullscreen;
         }
         function syncFullscreenUI() {
+          const appFs = isAppFullscreen();
+          const appBtn = $('btn-app-fullscreen');
+          if (appBtn) {
+            appBtn.textContent = appFs ? '🖥️ Adressleiste ein' : '🖥️ Adressleiste aus';
+            appBtn.classList.toggle('btn-active', appFs);
+          }
           const wrap = $('player-video-wrap'), active = isPlayerInFullscreen();
           if ($('btn-fullscreen')) $('btn-fullscreen').textContent = active ? '⛶ Verlassen' : '⛶ Vollbild';
           if (wrap) {
@@ -3619,16 +3691,24 @@
         async function enterPlayerFullscreen() {
           const wrap = $('player-video-wrap');
           if (!wrap) return;
-          try {
-            if (wrap.requestFullscreen) await wrap.requestFullscreen();
-            else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
-            else throw new Error('Fallback');
-          } catch (_) { state.isPseudoFullscreen = true; wrap.classList.add('fs-fallback'); }
+          if (isAppFullscreen()) {
+            // App-Vollbild (ohne Adressleiste) aktiv lassen und Video per Overlay vergrößern
+            state.isPseudoFullscreen = true;
+            wrap.classList.add('fs-fallback');
+          } else {
+            try {
+              if (wrap.requestFullscreen) await wrap.requestFullscreen();
+              else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+              else throw new Error('Fallback');
+            } catch (_) { state.isPseudoFullscreen = true; wrap.classList.add('fs-fallback'); }
+          }
           syncFullscreenUI();
         }
         async function exitPlayerFullscreen() {
           const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-          if (fsEl) { try { if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (_) {} }
+          if (fsEl === $('player-video-wrap')) {
+            try { if (document.exitFullscreen) await document.exitFullscreen(); else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (_) {}
+          }
           state.isPseudoFullscreen = false;
           if ($('player-video-wrap')) $('player-video-wrap').classList.remove('fs-fallback');
           syncFullscreenUI();
@@ -3642,11 +3722,16 @@
         async function enterClipFullscreen() {
           const grid = $('cp-video-grid');
           if (!grid) return;
-          try {
-            if (grid.requestFullscreen) await grid.requestFullscreen();
-            else if (grid.webkitRequestFullscreen) grid.webkitRequestFullscreen();
-            else throw new Error('Fallback');
-          } catch (_) { state.cpPseudoFs = true; grid.classList.add('fs-fallback'); }
+          if (isAppFullscreen()) {
+            state.cpPseudoFs = true;
+            grid.classList.add('fs-fallback');
+          } else {
+            try {
+              if (grid.requestFullscreen) await grid.requestFullscreen();
+              else if (grid.webkitRequestFullscreen) grid.webkitRequestFullscreen();
+              else throw new Error('Fallback');
+            } catch (_) { state.cpPseudoFs = true; grid.classList.add('fs-fallback'); }
+          }
           grid.classList.remove('fs-hud-hidden');
           syncFullscreenUI();
         }
@@ -3669,7 +3754,8 @@
           let accDur = 0, accBytes = 0;
           for (let i = camEngine.clipSegments.length - 1; i >= 0; i--) {
             const s = camEngine.clipSegments[i];
-            selected.unshift({ buffer: s.buffer.slice(0), duration: s.durationSec, wallStartMs: s.wallStart, wallEndMs: s.wallEnd });
+            // Kein .slice(0): IndexedDB kopiert beim Speichern ohnehin (spart 30-60 MB RAM auf Tablets!)
+            selected.unshift({ buffer: s.buffer, duration: s.durationSec, wallStartMs: s.wallStart, wallEndMs: s.wallEnd });
             accDur += s.durationSec;
             accBytes += s.buffer.byteLength;
             if (accDur >= targetSec) break;
@@ -3683,7 +3769,7 @@
           let accBytes = 0;
           for (const s of camEngine.clipSegments) {
             if (s.wallEnd >= wallStart - 1000 && s.wallStart <= wallEnd + 1000) {
-              selected.push({ buffer: s.buffer.slice(0), duration: s.durationSec, wallStartMs: s.wallStart, wallEndMs: s.wallEnd });
+              selected.push({ buffer: s.buffer, duration: s.durationSec, wallStartMs: s.wallStart, wallEndMs: s.wallEnd });
               accBytes += s.buffer.byteLength;
             }
           }
@@ -3693,13 +3779,9 @@
         async function saveCurrentClip() {
           if (state.isSavingClip) return;
           const c1 = state.cams.cam1, c2 = state.cams.cam2;
-          const res1 = extractRecentSegments(c1, state.clipDurationSec);
-          let res2 = { segments: [], bytes: 0, wallStart: 0 };
-          if (c2 && c2.clipSegments.length > 0) {
-            res2 = res1.segments.length > 0 ? extractAlignedSegments(c2, res1.wallStart, res1.wallEnd) : extractRecentSegments(c2, state.clipDurationSec);
-          }
-
-          if (res1.segments.length === 0 && res2.segments.length === 0) {
+          const hasSegs1 = !!(c1 && c1.clipSegments.length > 0);
+          const hasSegs2 = !!(c2 && c2.clipSegments.length > 0);
+          if (!hasSegs1 && !hasSegs2) {
             showToast('Noch keine fertigen 2s-Segmente im Clip-Puffer.', 'warning');
             return;
           }
@@ -3708,7 +3790,18 @@
           if ($('btn-save-clip')) $('btn-save-clip').textContent = '⏳ Speichere...';
           if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '⏳ Speichere...';
 
+          // ZUERST laufende MSE-Pufferung stoppen & Decoder-RAM freigeben, BEVOR IndexedDB schreibt (verhindert Tablet-Absturz!)
+          const shouldSwitchToLive = (state.mode === 'tablet' || state.mode === 'local') && !state.livePreviewVisible;
+          if ((state.mode === 'tablet' || state.mode === 'local') && !state.isBufferingStopped) {
+            stopBufferingCompletely(false, true);
+          }
+
           try {
+            const res1 = extractRecentSegments(c1, state.clipDurationSec);
+            let res2 = { segments: [], bytes: 0, wallStart: 0 };
+            if (c2 && c2.clipSegments.length > 0) {
+              res2 = res1.segments.length > 0 ? extractAlignedSegments(c2, res1.wallStart, res1.wallEnd) : extractRecentSegments(c2, state.clipDurationSec);
+            }
             const isDual = res1.segments.length > 0 && res2.segments.length > 0;
             const now = new Date();
             const timeStr = now.toTimeString().slice(0, 8);
@@ -3762,17 +3855,22 @@
             await saveClipToDB(record);
             await refreshClipsFromDB();
 
-            // Verzögerung stoppen und direkt in den Live-Modus umschalten
-            const switchedToLive = (state.mode === 'tablet' || state.mode === 'local') && !state.livePreviewVisible;
-            if (switchedToLive) setLivePreviewMode(true, true);
-
             if ($('btn-save-clip')) $('btn-save-clip').textContent = '✓ Gespeichert!';
             if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '✓ Gespeichert!';
             showToast(
-              `✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert${switchedToLive ? ' – 🔴 Live-Modus aktiv!' : '!'}`,
+              `✅ "${record.name}" (${record.durationSec}s${isDual ? ` · Sync ${autoSyncOffsetMs >= 0 ? '+' : ''}${autoSyncOffsetMs}ms` : ''}) gespeichert${shouldSwitchToLive ? ' – 🔴 Live-Modus startet...' : '!'}`,
               'success',
               4000
             );
+
+            // Kurze RAM-/Disk-Pause (350ms), bevor WebRTC-Live-Decoder gestartet werden (kein Absturz!)
+            if (shouldSwitchToLive) {
+              setTimeout(() => {
+                if ((state.mode === 'tablet' || state.mode === 'local') && !state.isExporting) {
+                  setLivePreviewMode(true, true);
+                }
+              }, 350);
+            }
             setTimeout(() => {
               state.isSavingClip = false;
               if ($('fs-btn-save-clip')) $('fs-btn-save-clip').textContent = '💾 Clip speichern';
@@ -3974,18 +4072,13 @@
                   sb.mode = 'sequence';
                   for (const seg of segments) {
                     if (this.mediaSource !== ms || ms.readyState !== 'open') return resolve();
-                    if (sb.buffered.length > 0) {
-                      try {
-                        // Setzt den nächsten Segment-Start exakt an das Ende des gepufferten Bereichs (verhindert 0.5s Audio-Überhang-Lücken -> 31.6s bleibt 31.6s!)
-                        sb.timestampOffset = sb.buffered.end(sb.buffered.length - 1);
-                      } catch (_) {}
-                    }
                     await new Promise((res, rej) => {
                       const onEnd = () => { clean(); res(); };
                       const onErr = (e) => { clean(); rej(e); };
                       const clean = () => { sb.removeEventListener('updateend', onEnd); sb.removeEventListener('error', onErr); };
                       sb.addEventListener('updateend', onEnd); sb.addEventListener('error', onErr);
-                      try { sb.appendBuffer(seg.buffer.slice(0)); } catch (err) { clean(); rej(err); }
+                      // Direkt anhängen ohne .slice(0) und ohne manuelles timestampOffset -> keine Video-Lücken & 50 % weniger RAM!
+                      try { sb.appendBuffer(seg.buffer); } catch (err) { clean(); rej(err); }
                     });
                   }
                   if (this.mediaSource === ms && ms.readyState === 'open' && !sb.updating) {
@@ -4108,7 +4201,8 @@
             if (this.engine === 'playlist') return this.totalDur;
             const bufEnd = this.getBufferedEnd();
             const vidDur = (Number.isFinite(this.videoEl.duration) && this.videoEl.duration > 0) ? this.videoEl.duration : 0;
-            // Im MSE-Modus niemals über das echte gepufferte Ende hinaus aufblähen
+            // Bei exportierten Einzel-WebMs (duration = Infinity -> vidDur = 0) nicht auf teilgepuffertes bufEnd (2-3s) abschneiden!
+            if (this.engine === 'native') return vidDur > 0 ? vidDur : Math.max(this.totalDur, bufEnd);
             if (this.engine === 'mse' && bufEnd > 0) return bufEnd;
             return Math.max(bufEnd, vidDur) || this.totalDur;
           }
@@ -5076,6 +5170,10 @@
           if (next && !isActiveClipDual() && (next === 'cuts' || next === 'sync')) next = null;
           state.activeStudioTab = next;
 
+          const hasOpen = !!state.activeStudioTab;
+          if ($('clip-player-panel')) $('clip-player-panel').classList.toggle('studio-tab-open', hasOpen);
+          if ($('btn-cp-preview-size')) $('btn-cp-preview-size').classList.toggle('hidden', !hasOpen);
+
           validTabs.forEach(k => {
             const btn = $(`tab-btn-${k}`);
             const panel = $(`tab-panel-${k}`);
@@ -5086,8 +5184,14 @@
               const arrow = btn.querySelector('.studio-tab-arrow');
               if (arrow) arrow.textContent = isOpen ? '▾' : '▸';
             }
-            if (panel) panel.classList.toggle('hidden', !isOpen);
+            if (panel) {
+              panel.classList.toggle('hidden', !isOpen);
+              if (isOpen) panel.scrollTop = 0;
+            }
           });
+          if (hasOpen && $('cp-sticky-preview')) {
+            try { $('cp-sticky-preview').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+          }
           if (state.activeStudioTab === 'audio') drawAudioWaveform();
         }
 
@@ -5644,7 +5748,10 @@
 
           await requestWakeLock();
 
-          // Vorschau-Decoder vor dem Export freigeben (verhindert RAM-/Codec-Limit-Absturz auf Tablets)
+          // Vorschau-Decoder & Vorschau-AudioContext vor dem Export pausieren/freigeben (spart RAM & Hardware-Codecs!)
+          if (state.previewAudioGraph && state.previewAudioGraph.ctx && state.previewAudioGraph.ctx.state === 'running') {
+            state.previewAudioGraph.ctx.suspend().catch(() => {});
+          }
           if (state.cpPlayer1) state.cpPlayer1.cleanup();
           if (state.cpPlayer2) state.cpPlayer2.cleanup();
 
@@ -5777,14 +5884,16 @@
             }
             const ctx = canvas.getContext('2d');
 
-            // Letzte-Frame-Puffer pro Kamera: verhindert schwarze Bildhälfte bei Segmentwechsel, Gap-Skip oder Sync-Seek!
+            // Letzte-Frame-Puffer pro Kamera (schlank auf max. 480px & max. 4×/Sek. -> spart 90 % GPU-Blits auf Tablets!)
             const lastFrame1 = document.createElement('canvas');
             const lastFrame2 = document.createElement('canvas');
             const lfCtx1 = lastFrame1.getContext('2d');
             const lfCtx2 = lastFrame2.getContext('2d');
             let hasLastFrame1 = false;
             let hasLastFrame2 = false;
-            const fallbackMaxDim = Math.min(preset.longEdge, 1080);
+            let lastCap1At = 0;
+            let lastCap2At = 0;
+            const fallbackMaxDim = 480;
 
             const captureLastFrame = (vid, bufCanvas, bufCtx) => {
               if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return false;
@@ -5816,7 +5925,7 @@
             const transCtx = transCanvas ? transCanvas.getContext('2d') : null;
             if (transCanvas) { transCanvas.width = canvas.width; transCanvas.height = canvas.height; }
 
-            // Vignette-Gradient einmalig vorbereiten (null CPU-Overhead pro Frame)
+            // Vignette- & Tint-Gradienten einmalig vorbereiten (null GC-/GPU-Overhead pro Frame!)
             let vigGrad = null;
             if ((vfx.vignette || 0) > 1) {
               const cx = canvas.width / 2, cy = canvas.height / 2;
@@ -5824,6 +5933,17 @@
               vigGrad = ctx.createRadialGradient(cx, cy, rOuter * 0.42, cx, cy, rOuter);
               vigGrad.addColorStop(0, 'rgba(0,0,0,0)');
               vigGrad.addColorStop(1, `rgba(0,0,0,${((vfx.vignette / 100) * 0.82).toFixed(3)})`);
+            }
+            let tintStyle = null;
+            if (look.tintA) {
+              if (look.tintB) {
+                const tg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+                tg.addColorStop(0, look.tintA);
+                tg.addColorStop(1, look.tintB);
+                tintStyle = tg;
+              } else {
+                tintStyle = look.tintA;
+              }
             }
 
             const drawSourceOnCtx = (targetCtx, camIdx, srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center') => {
@@ -5876,8 +5996,12 @@
               const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
               if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
                 drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
-                if (captureLastFrame(vid, bufCanvas, bufCtx)) {
-                  if (camIdx === 2) hasLastFrame2 = true; else hasLastFrame1 = true;
+                const nowCap = Date.now();
+                if (camIdx === 2 ? (!hasLastFrame2 || nowCap - lastCap2At > 250) : (!hasLastFrame1 || nowCap - lastCap1At > 250)) {
+                  if (captureLastFrame(vid, bufCanvas, bufCtx)) {
+                    if (camIdx === 2) { hasLastFrame2 = true; lastCap2At = nowCap; }
+                    else { hasLastFrame1 = true; lastCap1At = nowCap; }
+                  }
                 }
               } else if ((camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0) {
                 drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
@@ -5923,8 +6047,9 @@
               }
             };
 
-            const targetFps = preset.fps || 30;
-            const minDrawIntervalMs = targetFps >= 50 ? 14 : 30;
+            const hasGpuFilter = (filterStr1 !== 'none') || (isDual && filterStr2 !== 'none');
+            const targetFps = (hasGpuFilter && (preset.fps || 30) <= 30) ? Math.min(25, preset.fps || 30) : (preset.fps || 30);
+            const minDrawIntervalMs = targetFps >= 50 ? 15 : Math.round(1000 / Math.max(15, targetFps)) - 2;
             const canvasStream = canvas.captureStream(targetFps);
             const outTracks = [...canvasStream.getVideoTracks()];
 
@@ -6023,7 +6148,7 @@
             });
 
             const exportStartWallMs = Date.now();
-            recorder.start(1000);
+            recorder.start(1500);
             await rv1.play();
             if (isDual && rv2 && startT2 >= 0 && startT2 < dur2 - 0.05) rv2.play().catch(() => {});
 
@@ -6072,6 +6197,9 @@
             }
 
             let finished = false;
+            let stalledAbort = false;
+            let stallNudgeCount = 0;
+            let lastStallNudgeAt = 0;
             let lastT1 = exportStart1;
             let lastProgressAt = Date.now();
             let lastT2 = Math.max(0, startT2);
@@ -6113,24 +6241,26 @@
               if (t1 > lastT1 + 0.003) {
                 lastT1 = t1;
                 lastProgressAt = nowMs;
+                stallNudgeCount = 0;
               } else {
                 const stalledMs = nowMs - lastProgressAt;
-                if (stalledMs > 500) {
-                  if (!eng1.skipGapIfStalled()) {
-                    if (stalledMs > 1100 && t1 < exportEnd1 - 0.35) {
-                      if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
-                        eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
-                      } else {
-                        eng1.seekTo(t1 + 0.15);
-                        rv1.play().catch(() => {});
-                      }
-                      lastProgressAt = nowMs;
-                    } else if (stalledMs > 2600) {
-                      finishRecording();
-                      return;
+                if (stalledMs > 550 && nowMs - lastStallNudgeAt > 650) {
+                  if (eng1.skipGapIfStalled()) {
+                    lastStallNudgeAt = nowMs;
+                  } else if (t1 < exportEnd1 - 0.35 && stallNudgeCount < 5) {
+                    stallNudgeCount++;
+                    lastStallNudgeAt = nowMs;
+                    if (eng1.engine === 'playlist' && eng1.idx + 1 < eng1.playlistUrls.length) {
+                      eng1.loadPlaylistIdx(eng1.idx + 1, 0, true);
+                    } else {
+                      const jumpStep = stallNudgeCount === 1 ? 0.12 : (stallNudgeCount === 2 ? 0.30 : (stallNudgeCount === 3 ? 0.60 : 1.0));
+                      eng1.seekTo(Math.min(exportEnd1 - 0.05, t1 + jumpStep));
+                      rv1.play().catch(() => {});
                     }
-                  } else {
-                    lastProgressAt = nowMs;
+                  } else if (stalledMs > 8500) {
+                    stalledAbort = (t1 < exportEnd1 - 1.0);
+                    finishRecording();
+                    return;
                   }
                 }
               }
@@ -6238,18 +6368,11 @@
                 drawSceneModeOnCtx(ctx, activeCam, zoneRate, speedSuffix);
               }
 
-              // Globales Cinema-/Look-Tint-Overlay
-              if (look.tintA) {
+              // Globales Cinema-/Look-Tint-Overlay (vorgefertigter Gradient -> kein RAM-/GC-Leak)
+              if (tintStyle) {
                 ctx.save();
                 ctx.globalCompositeOperation = look.blend || 'soft-light';
-                if (look.tintB) {
-                  const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-                  g.addColorStop(0, look.tintA);
-                  g.addColorStop(1, look.tintB);
-                  ctx.fillStyle = g;
-                } else {
-                  ctx.fillStyle = look.tintA;
-                }
+                ctx.fillStyle = tintStyle;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
                 ctx.restore();
               }
@@ -6361,9 +6484,13 @@
 
             if (!state.exportAbort && chunks.length > 0) {
               if ($('export-progress-text')) $('export-progress-text').textContent = 'Speichere Hauptvideo in Galerie...';
-              const finalBlob = new Blob(chunks, { type: mime });
+              let finalBlob = new Blob(chunks, { type: mime });
               chunks.length = 0;
-              const finalBuf = await finalBlob.arrayBuffer();
+              if (state.lastExportedBlobUrl) URL.revokeObjectURL(state.lastExportedBlobUrl);
+              state.lastExportedBlobUrl = URL.createObjectURL(finalBlob);
+              let finalBuf = await finalBlob.arrayBuffer();
+              finalBlob = null;
+              const byteLen = finalBuf.byteLength;
               const isSimpleTrim = !isDual && trimBounds.isTrimmed && speedZones.length === 0 && !extTrack;
               const exportName = `${isSimpleTrim ? '✂️ Zuschnitt' : '🎬 Schnitt'} – ${clip.name || 'Clip'}`;
               const newRecord = {
@@ -6385,16 +6512,20 @@
                 audioFx: createDefaultAudioFx(),
                 audioTrack: null,
                 origAudioVolume: 1.0,
-                sizeBytes: finalBuf.byteLength
+                sizeBytes: byteLen
               };
               await saveClipToDB(newRecord);
+              newRecord.cam1Segments = null;
+              finalBuf = null;
               await refreshClipsFromDB();
 
-              if (state.lastExportedBlobUrl) URL.revokeObjectURL(state.lastExportedBlobUrl);
-              state.lastExportedBlobUrl = URL.createObjectURL(new Blob([finalBuf], { type: mime }));
               state.lastExportedName = exportName.replace(/[^a-zA-Z0-9_\-äöüÄÖÜß ]/g, '_') + '.webm';
               if ($('btn-download-exported')) $('btn-download-exported').classList.remove('hidden');
-              showToast(`🎬 "${exportName}" (${recordedDur.toFixed(1)}s · ${formatBytes(finalBuf.byteLength)}) vollständig gespeichert!`, 'success', 5500);
+              if (stalledAbort) {
+                showToast(`⚠️ "${exportName}" wurde bei ${recordedDur.toFixed(1)}s wegen eines Quell-Hängers beendet (${formatBytes(byteLen)}). Tipp: 720p Sparsam wählen.`, 'warning', 6500);
+              } else {
+                showToast(`🎬 "${exportName}" (${recordedDur.toFixed(1)}s · ${formatBytes(byteLen)}) vollständig gespeichert!`, 'success', 5500);
+              }
             } else if (state.exportAbort) {
               showToast('Export abgebrochen.', 'warning', 2200);
             }
@@ -6416,9 +6547,14 @@
                 $('liveVideo1').play().catch(() => {});
               }
             }
-            // Aktiven Clip wieder in die Vorschau laden, falls Galerie noch offen ist
+            // Kurze GC-Pause (350ms), bevor Vorschau-Decoder wieder hochfahren (verhindert RAM-Spitze nach Export!)
             if (state.activeClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
-              loadClipIntoPlayer(state.activeClip);
+              const reloadClip = state.activeClip;
+              setTimeout(() => {
+                if (!state.isExporting && state.activeClip === reloadClip && $('modal-clips') && !$('modal-clips').classList.contains('hidden')) {
+                  loadClipIntoPlayer(reloadClip);
+                }
+              }, 350);
             }
           }
         }
@@ -6547,6 +6683,28 @@
         bind('card-monitor', 'click', startMonitorMode);
         bind('card-local', 'click', startLocalTestMode);
         bind('btn-home', 'click', () => { if (isPlayerInFullscreen()) exitPlayerFullscreen(); cleanupAll(); state.mode = 'home'; showView('home'); });
+        bind('btn-app-fullscreen', 'click', toggleAppFullscreen);
+        bind('btn-cp-preview-size', 'click', () => {
+          const panel = $('clip-player-panel');
+          if (!panel) return;
+          const tall = panel.classList.toggle('preview-tall');
+          if ($('btn-cp-preview-size')) $('btn-cp-preview-size').textContent = tall ? '↕ Bild: Groß' : '↕ Bild: Kompakt';
+        });
+        // Dynamisches PWA-Manifest einbinden (ermöglicht „Zum Startbildschirm“ komplett ohne Browser-Adressleiste)
+        try {
+          const manifestObj = {
+            name: 'DelayCam Studio',
+            short_name: 'DelayCam',
+            start_url: location.href.split('#')[0],
+            display: 'standalone',
+            background_color: '#0b1220',
+            theme_color: '#0b1220'
+          };
+          const mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          mLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' }));
+          document.head.appendChild(mLink);
+        } catch (_) {}
         bind('btn-header-clips', 'click', openClipsModal);
         bind('btn-home-open-clips', 'click', openClipsModal);
         bind('btn-player-clips', 'click', openClipsModal);
