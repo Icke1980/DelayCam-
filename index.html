@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.40 – Vorher/Reset unter den Filtern &amp; Scroll-Schutz für Studio-Schieberegler</title>
+  <title>DelayCam v6.41 – Scroll-Schutz für Tablet-Regler &amp; Wechsel-Ansicht (Nebeneinander / Kam 1 / Kam 2)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.40)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.41)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -702,7 +702,8 @@
       border-radius: 999px; border: 2px solid var(--bg-app); min-height: 36px;
     }
     .studio-tab-panel::-webkit-scrollbar-thumb:hover { background: var(--cyan-bright); }
-    .studio-tab-panel input[type="range"] { touch-action: pan-y; }
+    .studio-tab-panel input[type="range"],
+    #view-player .setting-card input[type="range"] { touch-action: pan-y; }
     .studio-export-footer {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);
@@ -769,13 +770,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.40 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.41 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.40</span>
+      <span class="version-badge">v6.41</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -796,7 +797,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.40</span>
+        <span class="version-badge">v6.41</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -839,15 +840,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.40: „👁️ Vorher (halten)“ &amp; „↺ Alles zurücksetzen“ direkt unter den Farbfilter-Modi und intelligenter Scroll-Schutz für alle Studio-Schieberegler (verstellt sich nur noch direkt am Regler-Knopf)!
+          Neu in v6.41: Scroll-Schutz für Zeitversatz- &amp; Clip-Speicher-Regler am Tablet sowie Wechsel-Button „◫ Nebeneinander / 1️⃣ Kam 1 / 2️⃣ Kam 2“ (ohne Übereinander).
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.40</strong></span>
-      <span class="version-badge">v6.40</span>
+      <span><strong>DelayCam v6.41</strong></span>
+      <span class="version-badge">v6.41</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -996,10 +997,7 @@
       <div id="layout-switcher-row" class="layout-switcher-row hidden">
         <div class="control-group">
           <span class="field-label" style="margin-right: 2px;">Ansicht:</span>
-          <button id="btn-layout-side" class="btn btn-sm btn-active" type="button">◫ Nebeneinander</button>
-          <button id="btn-layout-stacked" class="btn btn-sm" type="button">⬓ Übereinander</button>
-          <button id="btn-layout-cam1" class="btn btn-sm" type="button">1️⃣ Nur Kam 1</button>
-          <button id="btn-layout-cam2" class="btn btn-sm" type="button">2️⃣ Nur Kam 2</button>
+          <button id="btn-layout-cycle" class="btn btn-sm btn-active" type="button" title="Wechselt zwischen Nebeneinander, Kam 1 und Kam 2">◫ Nebeneinander</button>
         </div>
         <button id="btn-audio-source" class="btn btn-sm" type="button">🔊 Wiedergabe: Kam 1</button>
       </div>
@@ -1055,7 +1053,7 @@
         <!-- Minimalistisches Vollbild-HUD im Live-Player -->
         <div id="fsHudWrapper" class="fs-hud-wrapper">
           <div class="fs-top-row" style="justify-content: flex-end;">
-            <button id="fs-btn-orient-toggle" class="btn btn-sm fs-top-btn hidden" type="button">◫ / ⬓</button>
+            <button id="fs-btn-orient-toggle" class="btn btn-sm fs-top-btn hidden" type="button">◫ / 1️⃣ / 2️⃣</button>
             <button id="btn-fs-exit" class="btn btn-sm fs-top-btn" type="button">✕ Vollbild beenden</button>
           </div>
           <div id="fsHudBar" class="fs-hud-bar">
@@ -1151,7 +1149,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.40</span>
+          <span class="version-badge">v6.41</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1867,7 +1865,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.40: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.41: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1883,7 +1881,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.40
+       HAUPTANWENDUNG: DelayCam v6.41
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1897,7 +1895,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.40';
+        const APP_VERSION = 'v6.41';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3691,7 +3689,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.40 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.41 aktiv?`);
                 }
                 return;
               }
@@ -3926,23 +3924,22 @@
             updatePlayerStageAspect();
             return;
           }
+          if (state.layoutMode === 'stacked') state.layoutMode = 'side-by-side';
           if (state.layoutMode === 'side-by-side') {
             wrap.classList.add('layout-side-by-side');
             if (slot1) slot1.classList.remove('hidden'); if (slot2) slot2.classList.remove('hidden');
-            if ($('fs-btn-orient-toggle')) $('fs-btn-orient-toggle').textContent = '◫ → ⬓';
-          } else if (state.layoutMode === 'stacked') {
-            wrap.classList.add('layout-stacked');
-            if (slot1) slot1.classList.remove('hidden'); if (slot2) slot2.classList.remove('hidden');
-            if ($('fs-btn-orient-toggle')) $('fs-btn-orient-toggle').textContent = '⬓ → ◫';
+            if ($('btn-layout-cycle')) $('btn-layout-cycle').textContent = '◫ Nebeneinander';
+            if ($('fs-btn-orient-toggle')) $('fs-btn-orient-toggle').textContent = '◫ → 1️⃣';
           } else if (state.layoutMode === 'cam1') {
             if (slot1) slot1.classList.remove('hidden'); if (slot2) slot2.classList.add('hidden');
+            if ($('btn-layout-cycle')) $('btn-layout-cycle').textContent = '1️⃣ Nur Kam 1';
+            if ($('fs-btn-orient-toggle')) $('fs-btn-orient-toggle').textContent = '1️⃣ → 2️⃣';
           } else {
+            state.layoutMode = 'cam2';
             if (slot1) slot1.classList.add('hidden'); if (slot2) slot2.classList.remove('hidden');
+            if ($('btn-layout-cycle')) $('btn-layout-cycle').textContent = '2️⃣ Nur Kam 2';
+            if ($('fs-btn-orient-toggle')) $('fs-btn-orient-toggle').textContent = '2️⃣ → ◫';
           }
-          if ($('btn-layout-side')) $('btn-layout-side').classList.toggle('btn-active', state.layoutMode === 'side-by-side');
-          if ($('btn-layout-stacked')) $('btn-layout-stacked').classList.toggle('btn-active', state.layoutMode === 'stacked');
-          if ($('btn-layout-cam1')) $('btn-layout-cam1').classList.toggle('btn-active', state.layoutMode === 'cam1');
-          if ($('btn-layout-cam2')) $('btn-layout-cam2').classList.toggle('btn-active', state.layoutMode === 'cam2');
           updatePlayerStageAspect();
         }
 
@@ -7212,7 +7209,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.40'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.41'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8934,11 +8931,21 @@
         bind('btn-connect-room', 'click', () => connectMonitorToRoom());
         bind('input-room-code', 'keydown', (e) => { if (e.key === 'Enter') connectMonitorToRoom(); });
         bind('btn-banner-reconnect', 'click', () => connectMonitorToRoom(state.roomCode));
-        bind('btn-layout-side', 'click', () => { state.preferredSplitOrient = 'side-by-side'; state.layoutMode = 'side-by-side'; saveSplitOrient('side-by-side'); updateLayoutUI(); });
-        bind('btn-layout-stacked', 'click', () => { state.preferredSplitOrient = 'stacked'; state.layoutMode = 'stacked'; saveSplitOrient('stacked'); updateLayoutUI(); });
-        bind('btn-layout-cam1', 'click', () => { state.layoutMode = 'cam1'; updateLayoutUI(); });
-        bind('btn-layout-cam2', 'click', () => { state.layoutMode = 'cam2'; updateLayoutUI(); });
-        bind('fs-btn-orient-toggle', 'click', (e) => { e.stopPropagation(); const n = state.preferredSplitOrient === 'side-by-side' ? 'stacked' : 'side-by-side'; state.preferredSplitOrient = n; state.layoutMode = n; saveSplitOrient(n); updateLayoutUI(); });
+        bind('btn-layout-cycle', 'click', () => {
+          const order = ['side-by-side', 'cam1', 'cam2'];
+          const next = order[(order.indexOf(state.layoutMode) + 1) % order.length];
+          state.layoutMode = next;
+          if (next === 'side-by-side') { state.preferredSplitOrient = 'side-by-side'; saveSplitOrient('side-by-side'); }
+          updateLayoutUI();
+        });
+        bind('fs-btn-orient-toggle', 'click', (e) => {
+          e.stopPropagation();
+          const order = ['side-by-side', 'cam1', 'cam2'];
+          const next = order[(order.indexOf(state.layoutMode) + 1) % order.length];
+          state.layoutMode = next;
+          if (next === 'side-by-side') { state.preferredSplitOrient = 'side-by-side'; saveSplitOrient('side-by-side'); }
+          updateLayoutUI();
+        });
         bind('btn-audio-source', 'click', () => {
           const order = [1, 2, 'both'];
           state.audioSourceCam = order[(order.indexOf(state.audioSourceCam) + 1) % order.length];
@@ -9358,7 +9365,7 @@
         // Scroll- & Tipp-Schutz für alle Schieberegler in den Studio-Reitern:
         // Reagiert nur, wenn man direkt am Regler-Knopf ansetzt und nicht vertikal scrollt.
         (function setupStudioRangeScrollGuard() {
-          document.querySelectorAll('.studio-tab-panel input[type="range"]').forEach(el => {
+          document.querySelectorAll('.studio-tab-panel input[type="range"], #view-player .setting-card input[type="range"]').forEach(el => {
             let blocked = false;
             let origVal = el.value;
             let startX = 0, startY = 0;
