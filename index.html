@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.39 – Standardmäßig großes Vorschau-Bild &amp; eigener Reiter „Zoom &amp; Horizont“</title>
+  <title>DelayCam v6.40 – Vorher/Reset unter den Filtern &amp; Scroll-Schutz für Studio-Schieberegler</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.39)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.40)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -702,6 +702,7 @@
       border-radius: 999px; border: 2px solid var(--bg-app); min-height: 36px;
     }
     .studio-tab-panel::-webkit-scrollbar-thumb:hover { background: var(--cyan-bright); }
+    .studio-tab-panel input[type="range"] { touch-action: pan-y; }
     .studio-export-footer {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);
@@ -768,13 +769,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.39 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.40 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.39</span>
+      <span class="version-badge">v6.40</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -795,7 +796,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.39</span>
+        <span class="version-badge">v6.40</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -838,15 +839,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.39: Standardmäßig großes Vorschau-Bild beim Bearbeiten (ohne Kompakt-Button) und eigener Reiter „🔍 Zoom &amp; Horizont“ sauber getrennt von „🎨 Filter“!
+          Neu in v6.40: „👁️ Vorher (halten)“ &amp; „↺ Alles zurücksetzen“ direkt unter den Farbfilter-Modi und intelligenter Scroll-Schutz für alle Studio-Schieberegler (verstellt sich nur noch direkt am Regler-Knopf)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.39</strong></span>
-      <span class="version-badge">v6.39</span>
+      <span><strong>DelayCam v6.40</strong></span>
+      <span class="version-badge">v6.40</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1150,7 +1151,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.39</span>
+          <span class="version-badge">v6.40</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1395,14 +1396,10 @@
             <div id="director-speed-list" class="cut-list"></div>
           </div>
 
-          <!-- REITER 4: 🎨 Filter, Farb-Looks, Belichtung & Zoom/Horizont -->
+          <!-- REITER 4: 🎨 Filter & Farb-Looks -->
           <div id="tab-panel-look" class="studio-tab-panel hidden" role="tabpanel">
             <div class="studio-subcard-title">
               <span>🎨 Farbfilter-Looks (Cinema, Sport, Retro &amp; mehr)</span>
-              <div class="control-group">
-                <button id="btn-fx-compare" class="btn btn-xs btn-warn btn-compare-hold hidden" type="button" oncontextmenu="return false;" title="Gedrückt halten für direkten Vorher/Nachher-Vergleich">👁️ Vorher (halten)</button>
-                <button id="btn-fx-reset-all" class="btn btn-xs btn-danger hidden" type="button">↺ Alles zurücksetzen</button>
-              </div>
             </div>
 
             <div id="look-presets-grid" class="look-grid">
@@ -1416,6 +1413,11 @@
               <button class="look-btn" data-look="noir" type="button">🖤 Film Noir</button>
               <button class="look-btn" data-look="cyber" type="button">🌆 Neon Look</button>
               <button class="look-btn" data-look="vivid" type="button">🌿 Natur Vivid</button>
+            </div>
+
+            <div id="fx-look-actions" class="control-row hidden">
+              <button id="btn-fx-compare" class="btn btn-xs btn-warn btn-compare-hold hidden" type="button" oncontextmenu="return false;" title="Gedrückt halten für direkten Vorher/Nachher-Vergleich">👁️ Vorher (halten)</button>
+              <button id="btn-fx-reset-all" class="btn btn-xs btn-danger hidden" type="button">↺ Alles zurücksetzen</button>
             </div>
 
             <!-- Kamera-Zielwahl für Dual-Kamera-Abgleich & Ausschnitt -->
@@ -1865,7 +1867,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.39: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.40: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1881,7 +1883,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.39
+       HAUPTANWENDUNG: DelayCam v6.40
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1895,7 +1897,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.39';
+        const APP_VERSION = 'v6.40';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3689,7 +3691,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.39 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.40 aktiv?`);
                 }
                 return;
               }
@@ -6935,6 +6937,7 @@
           // Badges für Filter, Zoom & Horizont sowie Effekte
           const hasLook = (vfx.look && vfx.look !== 'none') || (vfx.vignette || 0) > 0 || !!vfx.cinemaBars || isCamColorModified(vfx.cam1) || (isDual && isCamColorModified(vfx.cam2));
           const hasGeo = isCamGeoModified(vfx.cam1) || (isDual && isCamGeoModified(vfx.cam2));
+          if ($('fx-look-actions')) $('fx-look-actions').classList.toggle('hidden', !hasLook);
           if ($('btn-fx-reset-all')) $('btn-fx-reset-all').classList.toggle('hidden', !hasLook);
           if ($('btn-fx-compare')) $('btn-fx-compare').classList.toggle('hidden', !hasLook);
           if ($('tab-badge-look')) {
@@ -7209,7 +7212,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.39'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.40'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -9351,6 +9354,70 @@
           renderAudioTrackUI();
           showToast('Alle Tempo-Bereiche gelöscht.', 'info', 2000);
         });
+
+        // Scroll- & Tipp-Schutz für alle Schieberegler in den Studio-Reitern:
+        // Reagiert nur, wenn man direkt am Regler-Knopf ansetzt und nicht vertikal scrollt.
+        (function setupStudioRangeScrollGuard() {
+          document.querySelectorAll('.studio-tab-panel input[type="range"]').forEach(el => {
+            let blocked = false;
+            let origVal = el.value;
+            let startX = 0, startY = 0;
+            let tracking = false;
+            let releaseTimer = null;
+
+            const isNearThumb = (clientX) => {
+              const rect = el.getBoundingClientRect();
+              if (!rect || rect.width <= 0) return true;
+              const min = parseFloat(el.min);
+              const max = parseFloat(el.max);
+              const val = parseFloat(el.value);
+              const safeMin = Number.isFinite(min) ? min : 0;
+              const safeMax = Number.isFinite(max) ? max : 100;
+              const span = safeMax - safeMin;
+              const frac = span > 0 ? clamp((val - safeMin) / span, 0, 1) : 0;
+              const thumbHalf = 12; // 24px Thumb-Durchmesser
+              const thumbX = rect.left + thumbHalf + frac * Math.max(0, rect.width - thumbHalf * 2);
+              return Math.abs(clientX - thumbX) <= 28;
+            };
+
+            el.addEventListener('pointerdown', (e) => {
+              if (releaseTimer) { clearTimeout(releaseTimer); releaseTimer = null; }
+              origVal = el.value;
+              startX = e.clientX;
+              startY = e.clientY;
+              tracking = true;
+              blocked = !isNearThumb(e.clientX);
+            }, true);
+
+            el.addEventListener('pointermove', (e) => {
+              if (!tracking || blocked) return;
+              const dx = Math.abs(e.clientX - startX);
+              const dy = Math.abs(e.clientY - startY);
+              if (dy > 8 && dy > dx + 6) {
+                blocked = true;
+                el.value = origVal;
+              }
+            }, true);
+
+            const endGesture = () => {
+              tracking = false;
+              if (blocked) {
+                el.value = origVal;
+                releaseTimer = setTimeout(() => { blocked = false; releaseTimer = null; }, 60);
+              }
+            };
+            el.addEventListener('pointerup', endGesture, true);
+            el.addEventListener('pointercancel', endGesture, true);
+
+            const guardInput = (e) => {
+              if (!blocked) return;
+              el.value = origVal;
+              e.stopImmediatePropagation();
+            };
+            el.addEventListener('input', guardInput, true);
+            el.addEventListener('change', guardInput, true);
+          });
+        })();
 
         // Filter, Farb-Looks, Zoom/Horizont & Effekte Events (v6.14)
         let fxSaveTimer = null;
