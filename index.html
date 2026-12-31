@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.36 – Neustart-Button neben Play &amp; aufgeräumter Zuschnitt-Reiter</title>
+  <title>DelayCam v6.38 – Bild-Größenumschalter (Kompakt/Groß) wiederhergestellt neben Neustart</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.36)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.38)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -668,12 +668,21 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .clip-player-panel.studio-tab-open .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
+      height: clamp(210px, 34vh, 380px);
+    }
+    .clip-player-panel.studio-tab-open.preview-tall .cp-video-grid:not(:fullscreen):not(:-webkit-full-screen):not(.fs-fallback) {
       height: clamp(280px, 48vh, 520px);
     }
     .frames-step-grid {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
       width: 100%; max-width: 440px; margin: 0 auto;
     }
+    .speed-bounds-grid {
+      display: grid; grid-template-columns: max-content max-content;
+      align-items: center; justify-content: start; gap: 8px 10px;
+    }
+    .speed-bounds-grid .btn { width: 100%; }
+    .speed-bounds-grid .pill { justify-self: start; }
     .cp-sticky-preview .timeline-box { padding: 7px 10px; gap: 5px; }
 
     /* Eigenes scrollbares Filter-/Studio-Fenster mit gut sichtbarem Schieberegler */
@@ -762,13 +771,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.36 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.38 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.36</span>
+      <span class="version-badge">v6.38</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -789,7 +798,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.36</span>
+        <span class="version-badge">v6.38</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -832,15 +841,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.36: Neuer „↺ Neustart“-Button direkt neben Play (springt zum Anfang bzw. Zuschnitt-Start), aufgeräumter „✂️ Zuschnitt“-Reiter ohne doppelte Buttons und schlanker „🎬 Regie-Studio“-Titel!
+          Neu in v6.38: Die Umschalt-Funktion „↕ Bild: Kompakt / Groß“ für die fixierte Video-Vorschau ist wieder da – jetzt direkt rechts neben dem „↺ Neustart“-Button!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.36</strong></span>
-      <span class="version-badge">v6.36</span>
+      <span><strong>DelayCam v6.38</strong></span>
+      <span class="version-badge">v6.38</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1144,7 +1153,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.36</span>
+          <span class="version-badge">v6.38</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1249,6 +1258,7 @@
           <div class="control-group">
             <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
             <button id="cp-btn-restart" class="btn" type="button" title="An den Anfang (bzw. Zuschnitt-Start) springen">↺ Neustart</button>
+            <button id="btn-cp-preview-size" class="btn hidden" type="button" title="Höhe der fixierten Video-Vorschau umschalten">↕ Bild: Kompakt</button>
           </div>
           <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
         </div>
@@ -1369,7 +1379,7 @@
               </label>
             </div>
 
-            <div class="control-row">
+            <div class="speed-bounds-grid">
               <button id="btn-spd-set-start" class="btn btn-sm btn-primary" type="button">📍 Start merken</button>
               <span id="txt-spd-start" class="pill">Start: 00:00.0</span>
               <button id="btn-spd-set-end" class="btn btn-sm btn-warn" type="button">🏁 Ende merken</button>
@@ -1377,19 +1387,7 @@
             </div>
 
             <div class="control-row">
-              <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700;">Tempo:</span>
-              <button class="btn btn-xs spd-rate-btn" data-spd="0.25" type="button">🐢 0.25x</button>
-              <button class="btn btn-xs spd-rate-btn btn-active" data-spd="0.5" type="button">🐢 0.5x</button>
-              <button class="btn btn-xs spd-rate-btn" data-spd="0.75" type="button">🐢 0.75x</button>
-              <button class="btn btn-xs spd-rate-btn" data-spd="1.5" type="button">⚡ 1.5x</button>
-              <button class="btn btn-xs spd-rate-btn" data-spd="2" type="button">⚡ 2x</button>
-              <button class="btn btn-xs spd-rate-btn" data-spd="3" type="button">⚡ 3x</button>
-              <button class="btn btn-xs spd-rate-btn" data-spd="4" type="button">⚡ 4x</button>
-            </div>
-
-            <div class="control-row">
               <button id="btn-spd-add" class="btn btn-sm btn-emerald" type="button">➕ Tempo-Bereich hinzufügen</button>
-              <button id="btn-spd-add-3s" class="btn btn-sm" type="button">⚡ Schnell: Ab hier +3s</button>
               <button id="btn-spd-clear-all" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle löschen</button>
             </div>
 
@@ -1856,7 +1854,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.36: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.38: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1872,7 +1870,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.36
+       HAUPTANWENDUNG: DelayCam v6.38
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1886,7 +1884,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.36';
+        const APP_VERSION = 'v6.38';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -3680,7 +3678,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.36 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.38 aktiv?`);
                 }
                 return;
               }
@@ -6530,7 +6528,14 @@
           state.activeStudioTab = next;
 
           const hasOpen = !!state.activeStudioTab;
-          if ($('clip-player-panel')) $('clip-player-panel').classList.toggle('studio-tab-open', hasOpen);
+          const cpPanel = $('clip-player-panel');
+          if (cpPanel) cpPanel.classList.toggle('studio-tab-open', hasOpen);
+          const sizeBtn = $('btn-cp-preview-size');
+          if (sizeBtn) {
+            sizeBtn.classList.toggle('hidden', !hasOpen);
+            const tall = !!(cpPanel && cpPanel.classList.contains('preview-tall'));
+            sizeBtn.textContent = tall ? '↕ Bild: Groß' : '↕ Bild: Kompakt';
+          }
 
           validTabs.forEach(k => {
             const btn = $(`tab-btn-${k}`);
@@ -6793,7 +6798,6 @@
             $('tab-badge-speed').textContent = String(zones.length);
           }
           if ($('tab-btn-speed')) $('tab-btn-speed').classList.toggle('has-data', zones.length > 0);
-          document.querySelectorAll('.spd-rate-btn').forEach(b => b.classList.toggle('btn-active', parseFloat(b.dataset.spd) === state.spdDraftRate));
 
           // Farbige Tempo-Leiste unter der Zeitleiste
           const bar = $('cp-speed-bar');
@@ -7186,7 +7190,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.36'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.38'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8975,6 +8979,13 @@
           if (wasPlaying) attemptClipPlaySync();
           if (e.currentTarget) e.currentTarget.blur();
         });
+        bind('btn-cp-preview-size', 'click', (e) => {
+          const panel = $('clip-player-panel');
+          if (!panel) return;
+          const tall = panel.classList.toggle('preview-tall');
+          if ($('btn-cp-preview-size')) $('btn-cp-preview-size').textContent = tall ? '↕ Bild: Groß' : '↕ Bild: Kompakt';
+          if (e.currentTarget) e.currentTarget.blur();
+        });
         bind('cp-play-overlay', 'click', (e) => { e.stopPropagation(); toggleClipPlaySync(); });
         bind('cp-btn-fullscreen', 'click', () => { if (isClipInFullscreen()) exitClipFullscreen(); else enterClipFullscreen(); });
         bind('cp-fs-exit', 'click', (e) => { e.stopPropagation(); exitClipFullscreen(); });
@@ -9292,10 +9303,6 @@
             if ($('clipVideo2')) $('clipVideo2').playbackRate = clamp(state.cpSpeedRate * getActiveClipSyncRate(), 0.1, 4.0);
           }
         });
-        document.querySelectorAll('.spd-rate-btn').forEach(b => b.addEventListener('click', () => {
-          state.spdDraftRate = parseFloat(b.dataset.spd) || 0.5;
-          document.querySelectorAll('.spd-rate-btn').forEach(x => x.classList.toggle('btn-active', parseFloat(x.dataset.spd) === state.spdDraftRate));
-        }));
         bind('btn-spd-set-start', 'click', () => {
           if (!state.cpPlayer1) return;
           state.spdDraftStart = Number(state.cpPlayer1.getCurrentTime().toFixed(2));
@@ -9323,19 +9330,6 @@
           renderSpeedZonesUI();
           renderAudioTrackUI();
           showToast(`✅ Tempo-Bereich ${formatTime(s)} – ${formatTime(e)} (${state.spdDraftRate}x) gespeichert!`, 'success', 2600);
-        });
-        bind('btn-spd-add-3s', 'click', async () => {
-          if (!state.activeClip || !state.cpPlayer1) return;
-          const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 10;
-          const s = Number(state.cpPlayer1.getCurrentTime().toFixed(2));
-          const e = Number(Math.min(dur, s + 3.0).toFixed(2));
-          if (e - s < 0.2) { showToast('Zu nah am Clip-Ende.', 'warning'); return; }
-          state.spdDraftStart = s; state.spdDraftEnd = e;
-          state.activeClip.speedZones = insertSpeedZoneNonOverlapping(state.activeClip.speedZones, { start: s, end: e, rate: state.spdDraftRate }, dur);
-          await saveClipToDB(state.activeClip);
-          renderSpeedZonesUI();
-          renderAudioTrackUI();
-          showToast(`✅ ${state.spdDraftRate}x von ${formatTime(s)} bis ${formatTime(e)} hinzugefügt!`, 'success', 2400);
         });
         bind('btn-spd-clear-all', 'click', async () => {
           if (!state.activeClip) return;
