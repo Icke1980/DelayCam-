@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.41 – Scroll-Schutz für Tablet-Regler &amp; Wechsel-Ansicht (Nebeneinander / Kam 1 / Kam 2)</title>
+  <title>DelayCam v6.42 – Standard 30s Zeitversatz &amp; Clip-Speicher + versetztes High-FPS Clip-Fenster</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.41)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.42)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -770,13 +770,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.41 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.42 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.41</span>
+      <span class="version-badge">v6.42</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -797,7 +797,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.41</span>
+        <span class="version-badge">v6.42</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -840,15 +840,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.41: Scroll-Schutz für Zeitversatz- &amp; Clip-Speicher-Regler am Tablet sowie Wechsel-Button „◫ Nebeneinander / 1️⃣ Kam 1 / 2️⃣ Kam 2“ (ohne Übereinander).
+          Neu in v6.42: Zeitversatz &amp; Clip-Speicher standardmäßig auf 30 Sek. – und beim Clip-Speichern wird das versetzte Fenster (z. B. -60s bis -30s bei 30s Versatz + 30s Clip) von den Handys geladen!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.41</strong></span>
-      <span class="version-badge">v6.41</span>
+      <span><strong>DelayCam v6.42</strong></span>
+      <span class="version-badge">v6.42</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1105,26 +1105,26 @@
             <div class="control-group">
               <button class="btn btn-sm delay-preset" data-delay="3" type="button">3s</button>
               <button class="btn btn-sm delay-preset" data-delay="5" type="button">5s</button>
-              <button class="btn btn-sm delay-preset btn-active" data-delay="10" type="button">10s</button>
+              <button class="btn btn-sm delay-preset" data-delay="10" type="button">10s</button>
               <button class="btn btn-sm delay-preset" data-delay="15" type="button">15s</button>
-              <button class="btn btn-sm delay-preset" data-delay="30" type="button">30s</button>
+              <button class="btn btn-sm delay-preset btn-active" data-delay="30" type="button">30s</button>
               <button class="btn btn-sm delay-preset" data-delay="60" type="button">60s</button>
             </div>
           </div>
-          <input id="delay-slider" type="range" min="3" max="60" step="1" value="10" />
+          <input id="delay-slider" type="range" min="3" max="60" step="1" value="30" />
         </div>
 
         <div class="setting-card">
           <div class="setting-card-header">
-            <span>Clip-Speicher (Puffer davor): <strong id="clip-dur-label" style="color: var(--emerald);">20 Sek.</strong></span>
+            <span>Clip-Speicher (Puffer davor): <strong id="clip-dur-label" style="color: var(--emerald);">30 Sek.</strong></span>
             <div class="control-group">
               <button class="btn btn-sm clip-preset" data-clip="10" type="button">10s</button>
-              <button class="btn btn-sm clip-preset btn-active" data-clip="20" type="button">20s</button>
-              <button class="btn btn-sm clip-preset" data-clip="30" type="button">30s</button>
+              <button class="btn btn-sm clip-preset" data-clip="20" type="button">20s</button>
+              <button class="btn btn-sm clip-preset btn-active" data-clip="30" type="button">30s</button>
               <button class="btn btn-sm clip-preset" data-clip="60" type="button">60s</button>
             </div>
           </div>
-          <input id="clip-dur-slider" type="range" min="3" max="120" step="1" value="20" />
+          <input id="clip-dur-slider" type="range" min="3" max="120" step="1" value="30" />
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--text-muted);">
             <span>Handys puffern diese Länge dauerhaft lokal in voller High-FPS-Qualität für flüssige Zeitlupen.</span>
             <strong id="clip-ready-label" style="color: var(--emerald);">Clip-Puffer: Kam 1: 0s</strong>
@@ -1149,7 +1149,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.41</span>
+          <span class="version-badge">v6.42</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1865,7 +1865,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.41: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.42: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1881,7 +1881,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.41
+       HAUPTANWENDUNG: DelayCam v6.42
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1895,7 +1895,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.41';
+        const APP_VERSION = 'v6.42';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -1909,7 +1909,7 @@
         const LS_TABLET_QUAL_KEY = 'delaycam_tablet_preview_qual';
         const LS_SENDER_CODEC_KEY = 'delaycam_sender_codec_v1';
         const PROXY_CHUNK_BYTES = 256 * 1024;
-        const PROXY_MAX_RING_BYTES = 160 * 1024 * 1024;
+        const PROXY_MAX_RING_BYTES = 260 * 1024 * 1024;
         const TABLET_PREVIEW_PRESETS = {
           '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 500000,  delayBps: 550000 },
           '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 950000,  delayBps: 900000 },
@@ -2095,7 +2095,7 @@
           senderFpsRafHandle: null,
           senderProxyActive: false,
           senderProxyStartedAt: 0,
-          senderProxyClipSec: 20,
+          senderProxyClipSec: 30,
           senderProxyTargetShort: 480,
           senderProxyPreviewFps: 20,
           senderProxyPreviewBps: 950000,
@@ -2107,8 +2107,8 @@
           proxyTransfer: null,
           proxyConfigTimer: null,
 
-          delaySeconds: 10,
-          clipDurationSec: 20,
+          delaySeconds: 30,
+          clipDurationSec: 30,
           baseRate: 1.0,
           preferredSplitOrient: getSavedSplitOrient(),
           layoutMode: getSavedSplitOrient(),
@@ -2941,7 +2941,8 @@
            PROFI-MODUS (SENDER): LOKALER HIGH-FPS RINGPUFFER + TRANSFER
            ========================================================= */
         function trimSenderLocalRing() {
-          const maxSec = clamp((state.senderProxyClipSec || 20) + 8, 10, 130);
+          const reqSec = Math.max(state.senderProxyClipSec || 30, (state.senderProxyDelaySec || 0) + (state.senderProxyClipSec || 30));
+          const maxSec = clamp(reqSec + 10, 12, 185);
           let totalSec = state.senderLocalRing.reduce((a, s) => a + s.durationSec, 0);
           let totalBytes = state.senderLocalRing.reduce((a, s) => a + s.buffer.byteLength, 0);
           while (state.senderLocalRing.length > 1 && (totalSec - state.senderLocalRing[0].durationSec >= maxSec || totalBytes > PROXY_MAX_RING_BYTES)) {
@@ -3086,6 +3087,7 @@
 
         function startSenderProxyMode(clipSec, previewFps, targetShort, previewBps, forceRestart = false) {
           if (typeof clipSec === 'number' && Number.isFinite(clipSec)) state.senderProxyClipSec = clamp(Math.round(clipSec), 3, 120);
+          
           if (typeof previewFps === 'number' && Number.isFinite(previewFps)) state.senderProxyPreviewFps = clamp(Math.round(previewFps), 10, 60);
           if (typeof targetShort === 'number' && Number.isFinite(targetShort)) state.senderProxyTargetShort = clamp(Math.round(targetShort), 240, 2160);
           if (typeof previewBps === 'number' && Number.isFinite(previewBps)) state.senderProxyPreviewBps = clamp(Math.round(previewBps), 250000, 8000000);
@@ -3157,14 +3159,15 @@
             const ring = state.senderLocalRing;
             let selected = [];
 
-            if (msg.targetWallStartMs && msg.targetWallEndMs && ring.length > 0) {
+            const hasWindow = !!(msg.targetWallStartMs && msg.targetWallEndMs);
+            if (hasWindow && ring.length > 0) {
               for (const s of ring) {
-                if (s.wallEnd >= msg.targetWallStartMs - 1200 && s.wallStart <= msg.targetWallEndMs + 1200) {
+                if (s.wallEnd >= msg.targetWallStartMs - 800 && s.wallStart <= msg.targetWallEndMs + 800) {
                   selected.push(s);
                 }
               }
             }
-            if (selected.length === 0 && ring.length > 0) {
+            if (!hasWindow && selected.length === 0 && ring.length > 0) {
               let acc = 0;
               for (let i = ring.length - 1; i >= 0; i--) {
                 selected.unshift(ring[i]);
@@ -3435,8 +3438,9 @@
 
         function handleSenderRemoteCommand(cmd, msg = {}) {
           if (cmd === 'proxy-start') {
+            if (typeof msg.delaySec === 'number') state.senderProxyDelaySec = clamp(Math.round(msg.delaySec), 0, 120);
             startSenderProxyMode(
-              msg.clipSec || state.senderProxyClipSec || 20,
+              msg.clipSec || state.senderProxyClipSec || 30,
               msg.previewFps || state.senderProxyPreviewFps || 20,
               msg.targetShort || state.senderProxyTargetShort || 480,
               msg.previewBps || state.senderProxyPreviewBps || 950000
@@ -3451,6 +3455,7 @@
             }
           } else if (cmd === 'proxy-config') {
             if (typeof msg.clipSec === 'number') state.senderProxyClipSec = clamp(Math.round(msg.clipSec), 3, 120);
+            if (typeof msg.delaySec === 'number') state.senderProxyDelaySec = clamp(Math.round(msg.delaySec), 0, 120);
             trimSenderLocalRing();
             sendSenderProxyStatus();
           } else if (cmd === 'proxy-fetch') {
@@ -3689,7 +3694,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.41 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.42 aktiv?`);
                 }
                 return;
               }
@@ -3731,6 +3736,7 @@
                 type: 'cmd',
                 cmd: 'proxy-start',
                 clipSec: state.clipDurationSec,
+                delaySec: state.delaySeconds,
                 previewFps: pPreset.fps,
                 targetShort: pPreset.targetShort,
                 previewBps: pPreset.rtcBps
@@ -4741,8 +4747,9 @@
 
           const transferId = 'px-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
           const nowMs = Date.now();
-          const winStartTablet = nowMs - state.clipDurationSec * 1000;
-          const winEndTablet = nowMs;
+          const shiftSec = state.delayLockActive ? (state.delaySeconds || 0) : 0;
+          const winEndTablet = nowMs - shiftSec * 1000;
+          const winStartTablet = winEndTablet - state.clipDurationSec * 1000;
 
           try {
             const transferPromise = new Promise((resolve, reject) => {
@@ -7209,7 +7216,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.41'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.42'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8808,6 +8815,13 @@
           if ($('delay-slider')) $('delay-slider').value = clamped;
           if ($('delay-value-label')) $('delay-value-label').textContent = `${clamped} Sek.`;
           document.querySelectorAll('.delay-preset').forEach(b => b.classList.toggle('btn-active', parseInt(b.dataset.delay, 10) === clamped));
+          if (state.mode === 'tablet') {
+            if (state.proxyConfigTimer) clearTimeout(state.proxyConfigTimer);
+            state.proxyConfigTimer = setTimeout(() => {
+              state.proxyConfigTimer = null;
+              if (state.mode === 'tablet') sendCommandToCameras('proxy-config', { clipSec: state.clipDurationSec, delaySec: state.delaySeconds });
+            }, 250);
+          }
         }
         function setClipDurationSeconds(sec) {
           const clamped = clamp(Math.round(sec), 3, 120);
@@ -8819,7 +8833,7 @@
             if (state.proxyConfigTimer) clearTimeout(state.proxyConfigTimer);
             state.proxyConfigTimer = setTimeout(() => {
               state.proxyConfigTimer = null;
-              if (state.mode === 'tablet') sendCommandToCameras('proxy-config', { clipSec: state.clipDurationSec });
+              if (state.mode === 'tablet') sendCommandToCameras('proxy-config', { clipSec: state.clipDurationSec, delaySec: state.delaySeconds });
             }, 250);
           }
         }
