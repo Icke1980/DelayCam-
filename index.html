@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.46 – Objektiv-Auswahl, Browser-Limit-Anzeige &amp; 4K/60fps Kamera-Fix</title>
+  <title>DelayCam v6.47 – 16:9/9:16 Kamera-Fix, Faktor-8 Live-Skalierung &amp; gleich große Tablet-Bilder</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.46)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.47)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -302,6 +302,13 @@
     .cam-slot .live-video-layer.live-bg-keepalive { opacity: 0 !important; pointer-events: none !important; z-index: 1 !important; }
     .player-video-wrap.layout-side-by-side #cam1-slot video { object-position: right center; }
     .player-video-wrap.layout-side-by-side #cam2-slot video { object-position: left center; }
+    .player-video-wrap.layout-side-by-side.sbs-matched #cam1-slot video,
+    .player-video-wrap.layout-side-by-side.sbs-matched #cam2-slot video,
+    .player-video-wrap.layout-side-by-side.sbs-matched #cam1-slot .live-video-layer,
+    .player-video-wrap.layout-side-by-side.sbs-matched #cam2-slot .live-video-layer {
+      object-fit: cover;
+      object-position: center center;
+    }
     .cam-label-tag {
       position: absolute; bottom: 8px; left: 8px; z-index: 18;
       background: rgba(11, 18, 32, 0.84); border: 1px solid rgba(255, 255, 255, 0.22);
@@ -770,13 +777,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.46 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.47 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.46</span>
+      <span class="version-badge">v6.47</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -797,7 +804,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.46</span>
+        <span class="version-badge">v6.47</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -840,15 +847,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.46: Kamera-Objektiv-Auswahl (alle Linsen), Browser-Max-Anzeige (Auflösung/FPS) &amp; gezielte 4K/60fps-Anforderung inkl. Hoch-/Querformat-Erkennung für Pixel 7 &amp; Pixel 10 Pro!
+          Neu in v6.47: Sauberes 16:9/9:16 ohne 4:3-Fotosensor-Sprünge (Pixel 7 &amp; 10 Pro XL), echte 480p-Live-Skalierung bis Faktor 8, gleich große Tablet-Bilder ohne Verzerrung &amp; Dual-Auto-Export orientiert an der kleineren Auflösung!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.46</strong></span>
-      <span class="version-badge">v6.46</span>
+      <span><strong>DelayCam v6.47</strong></span>
+      <span class="version-badge">v6.47</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1157,7 +1164,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.46</span>
+          <span class="version-badge">v6.47</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1879,7 +1886,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.46: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.47: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1895,7 +1902,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.46
+       HAUPTANWENDUNG: DelayCam v6.47
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1909,7 +1916,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.46';
+        const APP_VERSION = 'v6.47';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2956,59 +2963,82 @@
             ? navigator.mediaDevices.getSupportedConstraints()
             : {};
           const noResize = supported.resizeMode ? { resizeMode: 'none' } : {};
+          const cropScale = supported.resizeMode ? { resizeMode: 'crop-and-scale' } : {};
           const reqFps = state.requestedFps || 30;
           const wantHighRes = Math.max(res.w, res.h) >= 2560;
           const wantHighFps = reqFps >= 45;
           const minFpsStrict = reqFps >= 58 ? 55 : Math.max(45, reqFps - 5);
-          const minW = Math.round(res.w * 0.85);
-          const minH = Math.round(res.h * 0.85);
           const isPortrait = window.innerHeight > window.innerWidth;
           const prio = state.cameraPriority || 'fps';
 
-          const resLandscape = { width: { min: minW, ideal: res.w }, height: { min: minH, ideal: res.h } };
-          const resPortrait = { width: { min: minH, ideal: res.h }, height: { min: minW, ideal: res.w } };
-          const resOrder = isPortrait ? [resPortrait, resLandscape] : [resLandscape, resPortrait];
+          // Ziel-Dimensionen & festes 16:9 / 9:16-Seitenverhältnis passend zur aktuellen Handy-Ausrichtung
+          // (verhindert 4:3/3:4-Fotosensor-Sprünge wie 4624x3472 am Pixel 7 sowie 2K-Übermaß 4032x2268 am Pixel 10 Pro XL)
+          const tW = isPortrait ? res.h : res.w;
+          const tH = isPortrait ? res.w : res.h;
+          const targetAr = isPortrait ? (9 / 16) : (16 / 9);
+          const arStrict = { min: Number((targetAr * 0.94).toFixed(4)), max: Number((targetAr * 1.06).toFixed(4)), ideal: targetAr };
+          const arIdeal = { ideal: targetAr };
+
+          const resExact = {
+            width: { min: Math.round(tW * 0.85), ideal: tW, max: Math.round(tW * 1.08) },
+            height: { min: Math.round(tH * 0.85), ideal: tH, max: Math.round(tH * 1.08) },
+            aspectRatio: arStrict
+          };
+          const res1080 = isPortrait
+            ? { width: { ideal: 1080, max: 1160 }, height: { ideal: 1920, max: 2050 }, aspectRatio: arStrict }
+            : { width: { ideal: 1920, max: 2050 }, height: { ideal: 1080, max: 1160 }, aspectRatio: arStrict };
+          const resSoft169 = { width: { ideal: tW }, height: { ideal: tH }, aspectRatio: arIdeal };
 
           const attempts = [];
 
-          // 1. Erst versuchen, BOTH (Auflösung UND hohe FPS) gleichzeitig zu erreichen
+          // 1. Ziel: Gewählte Auflösung (16:9 / 9:16) UND hohe FPS gleichzeitig
           if (wantHighRes && wantHighFps) {
-            resOrder.forEach(ro => {
-              attempts.push({ ...baseDevice, ...noResize, ...ro, frameRate: { min: minFpsStrict, ideal: reqFps } });
-            });
+            // Erst nativ (z.B. Pixel 10 Pro XL 2160x3840@60fps), dann sauberer 16:9/9:16-Zuschnitt ohne Stauchen
+            attempts.push({ ...baseDevice, ...noResize, ...resExact, frameRate: { min: minFpsStrict, ideal: reqFps } });
+            if (supported.resizeMode) {
+              attempts.push({ ...baseDevice, ...cropScale, ...resExact, frameRate: { min: minFpsStrict, ideal: reqFps } });
+            }
           }
 
-          // 2. Prioritäts-Kette: respektiert, ob zuletzt Auflösung (z.B. 4K am Pixel 10 Pro) oder FPS (z.B. 60fps am Pixel 7) gewählt wurde
-          const pushHighResAttempts = () => {
-            resOrder.forEach(ro => {
-              attempts.push({ ...baseDevice, ...noResize, ...ro, frameRate: { ideal: Math.min(reqFps, 30) } });
-            });
-            resOrder.forEach(ro => {
-              attempts.push({ ...baseDevice, ...ro, frameRate: { ideal: Math.min(reqFps, 30) } });
-            });
+          // 2. Prioritäts-Kette innerhalb von sauberem 16:9 / 9:16
+          const pushHighRes169 = () => {
+            attempts.push({ ...baseDevice, ...noResize, ...resExact, frameRate: { ideal: Math.min(reqFps, 30) } });
+            if (supported.resizeMode) {
+              attempts.push({ ...baseDevice, ...cropScale, ...resExact, frameRate: { ideal: Math.min(reqFps, 30) } });
+            }
+            attempts.push({ ...baseDevice, ...resExact, frameRate: { ideal: Math.min(reqFps, 30) } });
           };
-          const pushHighFpsAttempts = () => {
-            attempts.push({ ...baseDevice, ...noResize, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { min: minFpsStrict, ideal: reqFps } });
-            attempts.push({ ...baseDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { min: minFpsStrict, ideal: reqFps } });
-            attempts.push({ ...baseDevice, ...noResize, width: { ideal: Math.min(res.w, 1920) }, height: { ideal: Math.min(res.h, 1080) }, frameRate: { min: 50, ideal: reqFps } });
-            attempts.push({ ...baseDevice, frameRate: { min: 50, ideal: reqFps } });
+          const pushHighFps169 = () => {
+            if (supported.resizeMode) {
+              attempts.push({ ...baseDevice, ...cropScale, ...resSoft169, frameRate: { min: minFpsStrict, ideal: reqFps } });
+              attempts.push({ ...baseDevice, ...noResize, ...resSoft169, frameRate: { min: minFpsStrict, ideal: reqFps } });
+              attempts.push({ ...baseDevice, ...cropScale, ...res1080, frameRate: { min: 50, ideal: reqFps } });
+              attempts.push({ ...baseDevice, ...noResize, ...res1080, frameRate: { min: 50, ideal: reqFps } });
+            }
+            attempts.push({ ...baseDevice, ...resSoft169, frameRate: { min: minFpsStrict, ideal: reqFps } });
+            attempts.push({ ...baseDevice, ...res1080, frameRate: { min: 50, ideal: reqFps } });
+            attempts.push({ ...baseDevice, aspectRatio: arStrict, frameRate: { min: 50, ideal: reqFps } });
           };
 
           if (wantHighRes && wantHighFps) {
-            if (prio === 'res') { pushHighResAttempts(); pushHighFpsAttempts(); }
-            else { pushHighFpsAttempts(); pushHighResAttempts(); }
+            if (prio === 'res') { pushHighRes169(); pushHighFps169(); }
+            else { pushHighFps169(); pushHighRes169(); }
           } else if (wantHighRes) {
-            pushHighResAttempts();
+            pushHighRes169();
           } else if (wantHighFps) {
-            pushHighFpsAttempts();
+            pushHighFps169();
           }
 
-          // 3. Bewährter weicher Standard-Fallback (inkl. resizeMode: none und klassisch)
+          // 3. Sauberer weicher 16:9 / 9:16-Fallback (mit & ohne crop-and-scale)
           if (supported.resizeMode) {
-            attempts.push({ ...baseDevice, ...noResize, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: reqFps } });
+            attempts.push({ ...baseDevice, ...cropScale, ...resSoft169, frameRate: { ideal: reqFps } });
+            attempts.push({ ...baseDevice, ...noResize, ...resSoft169, frameRate: { ideal: reqFps } });
           }
-          attempts.push({ ...baseDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: reqFps } });
-          // 4. Notfall-Fallback ohne feste Geräte-ID
+          attempts.push({ ...baseDevice, ...resSoft169, frameRate: { ideal: reqFps } });
+
+          // 4. Klassischer Fallback (falls eine Kamera nur 4:3/3:4 anbietet)
+          attempts.push({ ...baseDevice, width: { ideal: tW }, height: { ideal: tH }, frameRate: { ideal: reqFps } });
+          // 5. Notfall-Fallback ohne feste Geräte-ID
           attempts.push({ facingMode: { ideal: state.facingMode } });
           return attempts;
         }
@@ -3238,7 +3268,11 @@
           const shortSide = Math.min(state.actualWidth || 1280, state.actualHeight || 720);
           if (!targetShort || targetShort >= shortSide) return 1;
           const raw = shortSide / targetShort;
-          // Saubere Hardware-freundliche Skalierungsfaktoren (vermeidet krumme CPU-Skalierung wie 2.25 auf Tensor/Adreno!)
+          // Skalierung bis Faktor 8, damit auch bei 4K (2160p) oder 16MP nur echte ~480p ans Tablet gesendet werden
+          if (raw >= 7.2) return 8;
+          if (raw >= 5.5) return 6;
+          if (raw >= 4.2) return 4.5;
+          if (raw >= 3.5) return 4;
           if (raw >= 2.75) return 3;
           if (raw >= 1.75) return 2;
           if (raw >= 1.35) return 1.5;
@@ -3962,7 +3996,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.46 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.47 aktiv?`);
                 }
                 return;
               }
@@ -4149,6 +4183,7 @@
           if (c2Active && state.layoutMode === 'stacked') {
             sig = 'stacked';
             if (sig !== lastStageAspectSig) {
+              wrap.classList.remove('sbs-matched');
               wrap.style.removeProperty('--stage-ar');
               wrap.style.removeProperty('--cam1-fr');
               wrap.style.removeProperty('--cam2-fr');
@@ -4160,15 +4195,19 @@
           if (c2Active && state.layoutMode === 'side-by-side') {
             const r1 = getCamLiveOrDelayAspect(1) || getCamLiveOrDelayAspect(2) || (16 / 9);
             const r2 = getCamLiveOrDelayAspect(2) || getCamLiveOrDelayAspect(1) || (16 / 9);
-            const combined = clamp(r1 + r2, 0.8, 4.2);
+            const sameOrient = (r1 < 1) === (r2 < 1);
+            const ratioDiff = Math.max(r1 / r2, r2 / r1);
+            const canMatchUniform = sameOrient && ratioDiff <= 1.55;
+            // Einheitliches Seitenverhältnis für beide gleich breiten Kacheln (1fr 1fr), ohne jedes Stauchen/Strecken
+            const slotAr = canMatchUniform ? Math.min(r1, r2) : Math.max(r1, r2);
+            const combined = clamp(slotAr * 2, 0.8, 4.2);
             const arStr = combined.toFixed(4);
-            const f1Str = `${r1.toFixed(4)}fr`;
-            const f2Str = `${r2.toFixed(4)}fr`;
-            sig = `sbs|${arStr}|${f1Str}|${f2Str}`;
+            sig = `sbs|${arStr}|${canMatchUniform ? 'cov' : 'con'}`;
             if (sig !== lastStageAspectSig) {
+              wrap.classList.toggle('sbs-matched', canMatchUniform);
               wrap.style.setProperty('--stage-ar', arStr);
-              wrap.style.setProperty('--cam1-fr', f1Str);
-              wrap.style.setProperty('--cam2-fr', f2Str);
+              wrap.style.setProperty('--cam1-fr', '1fr');
+              wrap.style.setProperty('--cam2-fr', '1fr');
               lastStageAspectSig = sig;
             }
           } else {
@@ -4177,6 +4216,7 @@
             const arStr = r.toFixed(4);
             sig = `single|${arStr}`;
             if (sig !== lastStageAspectSig) {
+              wrap.classList.remove('sbs-matched');
               wrap.style.setProperty('--stage-ar', arStr);
               wrap.style.setProperty('--cam1-fr', '1fr');
               wrap.style.setProperty('--cam2-fr', '1fr');
@@ -4322,8 +4362,11 @@
             setDiag('diag-signal', (c1.connected ? `K1: ${pPreset.label} (${viewTag})` : 'K1: Aus') + ((c2 && c2.connected) ? ` · K2: Aktiv` : ''), c1.connected ? 'ok' : 'warn');
             const delayInfo = !state.isBufferingStopped ? `Delay ${r1.duration.toFixed(0)}s · ` : '';
             setDiag('diag-buffer', `${delayInfo}🚀 Handy: K1 ${c1ClipSec.toFixed(0)}s` + ((c2 && c2.connected) ? ` | K2 ${c2ClipSec.toFixed(0)}s` : ''), (avail > 0 || r1.duration > 0) ? 'ok' : 'warn');
-            const lv1 = $('liveVideo1');
-            const rxStr = (lv1 && lv1.videoWidth > 0) ? ` (Tablet: ${lv1.videoWidth}×${lv1.videoHeight})` : '';
+            const lv1 = $('liveVideo1'), lv2 = $('liveVideo2');
+            const rxParts = [];
+            if (lv1 && lv1.videoWidth > 0) rxParts.push(`K1 ${lv1.videoWidth}×${lv1.videoHeight}`);
+            if (c2 && c2.connected && lv2 && lv2.videoWidth > 0) rxParts.push(`K2 ${lv2.videoWidth}×${lv2.videoHeight}`);
+            const rxStr = rxParts.length > 0 ? ` · Tablet-Live: ${rxParts.join(' | ')}` : '';
             setDiag('diag-video', `Handy K1: ${c1.meta.width}×${c1.meta.height}@${c1.meta.fps}` + ((c2 && c2.connected) ? ` · K2: ${c2.meta.width}×${c2.meta.height}@${c2.meta.fps}` : '') + rxStr, 'ok');
           } else {
             setDiag('diag-signal', 'Lokal (2s-Segmente)', 'ok');
@@ -7570,7 +7613,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.46'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.47'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8114,6 +8157,8 @@
 
             const w1 = getV1().videoWidth || clip.width || 1280;
             const h1 = getV1().videoHeight || clip.height || 720;
+            const w2 = (isDual && getV2() && getV2().videoWidth) ? getV2().videoWidth : 0;
+            const h2 = (isDual && getV2() && getV2().videoHeight) ? getV2().videoHeight : 0;
             const canvas = document.createElement('canvas');
             if (fmtKey === 'portrait') {
               canvas.width = preset.shortEdge;
@@ -8125,10 +8170,14 @@
               canvas.width = preset.square;
               canvas.height = preset.square;
             } else {
-              // Auto: natives Seitenverhältnis von Kamera 1 (100 % Vollbild bei 1 Kamera, volle Breite bei Beide)
-              const scale = Math.max(w1, h1) > preset.longEdge ? (preset.longEdge / Math.max(w1, h1)) : 1;
-              canvas.width = Math.max(2, Math.round((w1 * scale) / 2) * 2);
-              canvas.height = Math.max(2, Math.round((h1 * scale) / 2) * 2);
+              // Auto: bei Dual-Clips an der Kamera mit der niedrigeren Pixelzahl orientieren (kein künstliches Hochskalieren)
+              let baseW = w1, baseH = h1;
+              if (w2 > 0 && h2 > 0 && (w2 * h2) < (w1 * h1)) {
+                baseW = w2; baseH = h2;
+              }
+              const scale = Math.max(baseW, baseH) > preset.longEdge ? (preset.longEdge / Math.max(baseW, baseH)) : 1;
+              canvas.width = Math.max(2, Math.round((baseW * scale) / 2) * 2);
+              canvas.height = Math.max(2, Math.round((baseH * scale) / 2) * 2);
             }
             // Export-Canvas ebenfalls 100 % sichtbar im DOM einhängen (verhindert Offscreen-Canvas-Drosselung & zeigt Live-Ergebnis!)
             canvas.className = 'export-mon-canvas';
@@ -9321,6 +9370,9 @@
               state.actualHeight = v.videoHeight;
               updateCameraActualBadge();
               if (state.senderTabletConn && state.senderTabletConn.open) sendSenderHello(state.senderTabletConn);
+              if (state.senderProxyActive && state.senderLiveCall) {
+                throttleLiveCallVideo(state.senderLiveCall, state.senderProxyTargetShort || 480, state.senderProxyPreviewFps || 20, state.senderProxyPreviewBps || 950000);
+              }
             }
           });
         });
