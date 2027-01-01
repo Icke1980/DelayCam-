@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.64 – Aufgeräumte Handy-Kamera-Ansicht (Ton oben, weniger Buttons)</title>
+  <title>DelayCam v6.65 – Ton-Button in der Kopfzeile, Auto-Max-Bitrate &amp; ohne Kopier-Button</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.64)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.65)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -866,17 +866,18 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.64 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.65 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.64</span>
+      <span class="version-badge">v6.65</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
       <span id="connection-pill" class="pill hidden"><span class="dot"></span><span id="connection-text">Getrennt</span></span>
+      <button id="btn-sender-mute" class="btn btn-sm hidden" type="button">🎙️ Ton: AN</button>
       <button id="btn-app-fullscreen" class="btn btn-sm" type="button" title="Browser-Adressleiste oben ausblenden oder wieder einblenden">🖥️ Adressleiste aus</button>
       <button id="btn-header-clips" class="btn btn-sm" type="button">📁 Clips ( <span id="header-clips-count">0</span> )</button>
       <button id="btn-home" class="btn btn-sm hidden" type="button">← Startseite</button>
@@ -893,7 +894,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.64</span>
+        <span class="version-badge">v6.65</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -936,15 +937,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.64: Aufgeräumte Handy-Kamera-Ansicht – Ton-Button ganz oben, ohne Rückkamera-/Spiegeln-Buttons, ohne Status-Badges &amp; Neu-verbinden beim Raumcode und ohne Encoder-Hinweistext!
+          Neu in v6.65: Ton-Button direkt oben in der Kopfzeile, automatische Maximal-Bitrate passend zur Auflösung im Hintergrund und kein Raumcode-Kopieren-Button mehr!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.64</strong></span>
-      <span class="version-badge">v6.64</span>
+      <span><strong>DelayCam v6.65</strong></span>
+      <span class="version-badge">v6.65</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -953,9 +954,6 @@
        ANSICHT 2: SENDER (KAMERA 1 & KAMERA 2)
        ========================================================= -->
   <section id="view-sender" class="view hidden">
-    <div style="display: flex; align-items: center; justify-content: flex-start; gap: 8px; margin-bottom: 10px;">
-      <button id="btn-sender-mute" class="btn btn-sm" type="button">🎙️ Ton: AN</button>
-    </div>
     <div class="sender-layout">
       <div class="panel">
         <div class="video-stage">
@@ -980,7 +978,6 @@
           <div class="room-code-row">
             <input id="input-sender-code" class="code-input" type="tel" inputmode="numeric" maxlength="4" placeholder="4821" autocomplete="off" />
             <button id="btn-sender-apply-code" class="btn btn-primary" type="button" style="height: 54px; padding: 0 18px;">Übernehmen</button>
-            <button id="btn-copy-code" class="btn btn-sm" type="button" style="height: 54px;">📋</button>
           </div>
           <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <button id="btn-sender-newcode" class="btn btn-sm" type="button">🔑 Zufallscode</button>
@@ -1016,14 +1013,6 @@
               <option value="60" selected>60 fps</option>
               <option value="90">90 fps</option>
               <option value="120">120 fps</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="sender-quality-select">Bitrate</label>
-            <select id="sender-quality-select" class="select-input">
-              <option value="low">Sparsam (2 Cams)</option>
-              <option value="med" selected>Standard</option>
-              <option value="high">Hoch</option>
             </select>
           </div>
         </div>
@@ -1244,7 +1233,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.64</span>
+          <span class="version-badge">v6.65</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2020,7 +2009,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.64: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.65: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2036,7 +2025,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.64
+       HAUPTANWENDUNG: DelayCam v6.65
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2050,7 +2039,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.64';
+        const APP_VERSION = 'v6.65';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2328,7 +2317,7 @@
           cameraCaps: null,
           resolutionKey: '1080p',
           requestedFps: 60,
-          qualityPreset: 'med',
+          qualityPreset: 'high',
           actualWidth: 1920,
           actualHeight: 1080,
           actualFps: 60,
@@ -2972,8 +2961,8 @@
           else if (pixels >= 1920 * 1080 * 0.9) base = 3800000;
           else if (pixels >= 1280 * 720 * 0.9) base = 2100000;
           const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.7, isLocalProxy ? 1.35 : 1.25);
-          const qFactor = state.qualityPreset === 'low' ? 0.65 : (state.qualityPreset === 'high' ? 1.40 : 1.0);
-          const cap = isLocalProxy ? 14000000 : 10000000;
+          const qFactor = 1.40;
+          const cap = isLocalProxy ? 16000000 : 10000000;
           return Math.min(cap, Math.round(base * fpsFactor * qFactor));
         }
 
@@ -3100,6 +3089,7 @@
         function showView(viewName) {
           ['view-home', 'view-sender', 'view-player'].forEach(id => { if ($(id)) $(id).classList.add('hidden'); });
           if ($('btn-fullscreen')) $('btn-fullscreen').classList.toggle('hidden', viewName !== 'player');
+          if ($('btn-sender-mute')) $('btn-sender-mute').classList.toggle('hidden', viewName !== 'sender');
           if (viewName === 'home') {
             if ($('view-home')) $('view-home').classList.remove('hidden');
             if ($('btn-home')) $('btn-home').classList.add('hidden');
@@ -3852,7 +3842,6 @@
 
           if ($('sender-res-select')) $('sender-res-select').value = state.resolutionKey;
           if ($('sender-fps-select')) $('sender-fps-select').value = String(state.requestedFps);
-          if ($('sender-quality-select')) $('sender-quality-select').value = state.qualityPreset;
           if ($('sender-codec-select')) $('sender-codec-select').value = state.senderCodecPref;
           state.senderActiveMime = '';
           updateSenderCodecStatPill();
@@ -4279,7 +4268,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.64 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.65 aktiv?`);
                 }
                 return;
               }
@@ -8650,7 +8639,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.64'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.65'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -10239,7 +10228,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.64)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.65)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
@@ -10919,7 +10908,6 @@
         bind('modal-clips', 'click', (e) => { if (e.target === $('modal-clips')) closeClipsModal(); });
 
         // Sender
-        bind('btn-copy-code', 'click', () => { const v = ($('input-sender-code') ? $('input-sender-code').value : state.roomCode).trim(); if (v) showToast(copyTextToClipboard(v) ? `Raumcode ${v} kopiert!` : `Code: ${v}`, 'success', 2000); });
         bind('btn-sender-apply-code', 'click', () => { const c = ($('input-sender-code') ? $('input-sender-code').value : '').replace(/\D/g, '').trim(); if (c.length !== 4) { showToast('Bitte 4-stelligen Code eingeben.', 'warning'); return; } initSenderPeer(c); });
         bind('btn-sender-newcode', 'click', () => initSenderPeer(generateRoomCode()));
 
@@ -10981,7 +10969,6 @@
           state.cameraPriority = 'fps';
           handleCameraChange(true);
         });
-        bind('sender-quality-select', 'change', () => { state.qualityPreset = $('sender-quality-select').value; handleCameraChange(false); });
         bind('sender-codec-select', 'change', () => {
           state.senderCodecPref = $('sender-codec-select').value;
           saveSenderCodecPref(state.senderCodecPref);
