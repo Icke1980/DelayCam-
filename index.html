@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.51 – Tempo-Ausschnitt testen &amp; Clip-Ordner Sync/Download (Tablet ↔ Handys)</title>
+  <title>DelayCam v6.52 – Stabiler Clip-Ordner Sync (64KB/JSON-Fix) &amp; Clips markieren / mehrfach löschen</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.51)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.52)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -461,10 +461,16 @@
     .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .modal-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+    .btn.btn-soft-muted { opacity: 0.62; }
     .clip-sync-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 10px 12px; border-radius: var(--radius-md);
       background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.38);
+    }
+    .clips-bulk-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 9px 12px; border-radius: var(--radius-md);
+      background: var(--bg-card); border: 1px solid var(--border-strong);
     }
     .clips-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 10px; }
     .clip-card {
@@ -474,8 +480,19 @@
     }
     .clip-card:hover { border-color: var(--cyan); background: var(--bg-card-hover); transform: translateY(-1px); }
     .clip-card.selected { border-color: var(--emerald); background: rgba(16, 185, 129, 0.12); }
-    .clip-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .clip-title { font-weight: 800; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .clip-card.checked { border-color: var(--amber); background: rgba(245, 158, 11, 0.13); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .clip-card.selected.checked { border-color: var(--cyan-bright); background: rgba(6, 182, 212, 0.16); }
+    .clip-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .clip-check-wrap {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; margin: -4px 0 -4px -4px; border-radius: 7px;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .clip-check-wrap:hover { background: rgba(255, 255, 255, 0.08); }
+    .clip-select-cb {
+      width: 19px; height: 19px; accent-color: var(--amber); cursor: pointer; margin: 0;
+    }
+    .clip-title { font-weight: 800; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
     .clip-dual-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(168, 85, 247, 0.22); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.55); flex-shrink: 0; }
     .clip-director-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(6, 182, 212, 0.22); color: #a5f3fc; border: 1px solid rgba(6, 182, 212, 0.55); flex-shrink: 0; }
     .clip-single-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); flex-shrink: 0; }
@@ -784,13 +801,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.51 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.52 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.51</span>
+      <span class="version-badge">v6.52</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -811,7 +828,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.51</span>
+        <span class="version-badge">v6.52</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -854,15 +871,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.51: Tempo-Ausschnitt direkt testen (links neben Löschen) + Clip-Ordner Sync &amp; direkter Video-Download zwischen Tablet und verbundenen Handys!
+          Neu in v6.52: Stabiler Clip-Ordner Sync (BinaryPack/JSON-Fix + 64-KB-Chunks + Timeout-Rückmeldung) &amp; Clips einzeln markieren + gesammelt löschen!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.51</strong></span>
-      <span class="version-badge">v6.51</span>
+      <span><strong>DelayCam v6.52</strong></span>
+      <span class="version-badge">v6.52</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -904,7 +921,7 @@
           <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <button id="btn-sender-reconnect" class="btn btn-sm btn-warn" type="button">↻ Neu verbinden</button>
             <button id="btn-sender-newcode" class="btn btn-sm" type="button">🔑 Zufallscode</button>
-            <button id="btn-sender-sync-clips" class="btn btn-sm btn-primary" type="button" disabled title="Synchronisiert alle gespeicherten Clips vom verbundenen Tablet in den Clip-Ordner dieses Handys">🔄 Clips vom Tablet syncen</button>
+            <button id="btn-sender-sync-clips" class="btn btn-sm btn-primary btn-soft-muted" type="button" title="Synchronisiert alle gespeicherten Clips vom verbundenen Tablet in den Clip-Ordner dieses Handys">🔄 Clips vom Tablet syncen</button>
           </div>
         </div>
 
@@ -1172,7 +1189,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.51</span>
+          <span class="version-badge">v6.52</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1184,7 +1201,7 @@
           <span id="clip-sync-status-pill" class="pill">Im Raum verbinden</span>
         </div>
         <div class="control-group">
-          <button id="btn-clip-sync-all" class="btn btn-sm btn-primary" type="button" disabled>🔄 Clips syncen</button>
+          <button id="btn-clip-sync-all" class="btn btn-sm btn-primary btn-soft-muted" type="button">🔄 Clips syncen</button>
         </div>
       </div>
       <div id="clip-sync-progress-box" class="export-progress-box hidden">
@@ -1899,6 +1916,18 @@
         </div>
       </div>
 
+      <!-- Mehrfachauswahl & gesammelt Löschen im Clip-Ordner -->
+      <div id="clips-bulk-bar" class="clips-bulk-bar hidden">
+        <div class="control-group">
+          <button id="btn-clips-select-all" class="btn btn-sm" type="button">☑️ Alle markieren</button>
+          <span id="clips-selected-pill" class="pill">0 markiert</span>
+        </div>
+        <div class="control-group">
+          <button id="btn-clips-sync-selected" class="btn btn-sm btn-purple hidden" type="button">📲 Markierte an Handys (0)</button>
+          <button id="btn-clips-delete-selected" class="btn btn-sm btn-danger btn-soft-muted" type="button">🗑️ Ausgewählte löschen (0)</button>
+        </div>
+      </div>
+
       <!-- Liste aller gespeicherten Clips -->
       <div id="modal-clips-list" class="clips-list"></div>
     </div>
@@ -1917,7 +1946,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.51: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.52: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1933,7 +1962,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.51
+       HAUPTANWENDUNG: DelayCam v6.52
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1947,7 +1976,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.51';
+        const APP_VERSION = 'v6.52';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -1961,6 +1990,7 @@
         const LS_TABLET_QUAL_KEY = 'delaycam_tablet_preview_qual';
         const LS_SENDER_CODEC_KEY = 'delaycam_sender_codec_v1';
         const PROXY_CHUNK_BYTES = 256 * 1024;
+        const CLIP_SYNC_CHUNK_BYTES = 64 * 1024;
         const PROXY_MAX_RING_BYTES = 380 * 1024 * 1024;
         const TABLET_PREVIEW_PRESETS = {
           '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 500000,  delayBps: 550000 },
@@ -2217,7 +2247,13 @@
           clipSyncTx: null,
           clipSyncAbort: false,
           clipSyncAckResolver: null,
+          clipSyncOfferTimer: null,
           phoneClipSync: null,
+          phoneClipSyncReqTimer: null,
+          phoneClipSyncChain: Promise.resolve(),
+          selectedClipIds: new Set(),
+          bulkDeleteArmed: false,
+          bulkDeleteTimer: null,
           previewTrimBounds: true,
           activeStudioTab: null,
           exportQuality: '720p-std',
@@ -3826,7 +3862,8 @@
           } else if (cmd === 'proxy-fetch') {
             handleSenderProxyFetch(msg);
           } else if (cmd === 'clip-sync-offer') {
-            requestClipSyncFromTablet(msg.clipId || null, true);
+            const idsJson = typeof msg.clipIdsJson === 'string' ? msg.clipIdsJson : (msg.clipId ? JSON.stringify([msg.clipId]) : '');
+            requestClipSyncFromTablet(idsJson, true);
           } else if (cmd === 'proxy-cancel') {
             state.senderProxyTransferAbort = true;
           } else if (cmd === 'proxy-stop') {
@@ -4072,7 +4109,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.51 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.52 aktiv?`);
                 }
                 return;
               }
@@ -5484,28 +5521,35 @@
             req.onerror = () => reject(req.error);
           });
         }
-        function saveClipToDB(clip) {
+        async function ensureDBReady() {
+          if (!state.db) { try { await initDB(); } catch (_) {} }
+          return state.db;
+        }
+        async function saveClipToDB(clip) {
+          const db = await ensureDBReady();
           return new Promise((resolve, reject) => {
-            if (!state.db) return reject(new Error('Datenbank nicht bereit'));
-            const tx = state.db.transaction(DB_STORE, 'readwrite');
+            if (!db) return reject(new Error('Datenbank nicht bereit'));
+            const tx = db.transaction(DB_STORE, 'readwrite');
             tx.objectStore(DB_STORE).put(clip);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
         }
-        function deleteClipFromDB(id) {
+        async function deleteClipFromDB(id) {
+          const db = await ensureDBReady();
           return new Promise((resolve, reject) => {
-            if (!state.db) return reject(new Error('Datenbank nicht bereit'));
-            const tx = state.db.transaction(DB_STORE, 'readwrite');
+            if (!db) return reject(new Error('Datenbank nicht bereit'));
+            const tx = db.transaction(DB_STORE, 'readwrite');
             tx.objectStore(DB_STORE).delete(id);
             tx.oncomplete = () => resolve();
             tx.onerror = () => reject(tx.error);
           });
         }
-        function getClipByIdFromDB(id) {
+        async function getClipByIdFromDB(id) {
+          const db = await ensureDBReady();
           return new Promise((resolve, reject) => {
-            if (!state.db) return resolve(null);
-            const tx = state.db.transaction(DB_STORE, 'readonly');
+            if (!db) return resolve(null);
+            const tx = db.transaction(DB_STORE, 'readonly');
             const req = tx.objectStore(DB_STORE).get(id);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => reject(req.error);
@@ -5513,11 +5557,12 @@
         }
 
         // Lädt für die Galerie-Übersicht nur leichtgewichtige Metadaten (spart Hunderte MB RAM auf Tablets!)
-        function getAllClipsFromDB() {
+        async function getAllClipsFromDB() {
+          const db = await ensureDBReady();
           return new Promise((resolve, reject) => {
-            if (!state.db) return resolve([]);
+            if (!db) return resolve([]);
             const list = [];
-            const tx = state.db.transaction(DB_STORE, 'readonly');
+            const tx = db.transaction(DB_STORE, 'readonly');
             const req = tx.objectStore(DB_STORE).openCursor();
             req.onsuccess = (e) => {
               const cursor = e.target.result;
@@ -5547,6 +5592,45 @@
           });
         }
 
+        function resetBulkDeleteArm() {
+          state.bulkDeleteArmed = false;
+          if (state.bulkDeleteTimer) { clearTimeout(state.bulkDeleteTimer); state.bulkDeleteTimer = null; }
+        }
+
+        function updateClipsBulkBarUI() {
+          const bar = $('clips-bulk-bar');
+          const total = state.clipsList.length;
+          const validIds = new Set(state.clipsList.map(c => c.id));
+          for (const id of [...state.selectedClipIds]) {
+            if (!validIds.has(id)) state.selectedClipIds.delete(id);
+          }
+          const selCount = state.selectedClipIds.size;
+
+          if (bar) bar.classList.toggle('hidden', total === 0);
+          if ($('btn-clips-select-all')) {
+            const allSel = total > 0 && selCount === total;
+            $('btn-clips-select-all').textContent = allSel ? '☐ Auswahl aufheben' : '☑️ Alle markieren';
+          }
+          if ($('clips-selected-pill')) {
+            $('clips-selected-pill').textContent = `${selCount} markiert`;
+            $('clips-selected-pill').className = selCount > 0 ? 'pill warn' : 'pill';
+          }
+          if ($('btn-clips-delete-selected')) {
+            const delBtn = $('btn-clips-delete-selected');
+            delBtn.classList.toggle('btn-soft-muted', selCount === 0);
+            if (!state.bulkDeleteArmed) {
+              delBtn.textContent = `🗑️ Ausgewählte löschen (${selCount})`;
+            }
+          }
+          if ($('btn-clips-sync-selected')) {
+            const hasPhone = state.mode === 'tablet' && !!((state.cams.cam1 && state.cams.cam1.connected) || (state.cams.cam2 && state.cams.cam2.connected));
+            const sBtn = $('btn-clips-sync-selected');
+            sBtn.classList.toggle('hidden', !hasPhone || selCount === 0);
+            sBtn.disabled = !!(state.clipSyncTx || state.phoneClipSync);
+            sBtn.textContent = `📲 Markierte an Handys (${selCount})`;
+          }
+        }
+
         async function refreshClipsFromDB() {
           try {
             state.clipsList = await getAllClipsFromDB();
@@ -5555,6 +5639,7 @@
               if ($(id)) $(id).textContent = count;
             });
             renderClipsList();
+            updateClipsBulkBarUI();
             updateClipSyncBarUI();
           } catch (_) {}
         }
@@ -5564,25 +5649,49 @@
           if (!container) return;
           if (state.clipsList.length === 0) {
             container.innerHTML = `<div style="grid-column: 1 / -1; color: var(--text-muted); font-size: 0.92rem; padding: 14px 0;">Noch keine Clips gespeichert.</div>`;
+            updateClipsBulkBarUI();
             return;
           }
           container.innerHTML = '';
           for (const clip of state.clipsList) {
             const isDual = (typeof clip.isDual === 'boolean') ? clip.isDual : (clip.format === 'dual-segments-v6' && Array.isArray(clip.cam2Segments) && clip.cam2Segments.length > 0);
             const isDirector = clip.format === 'director-export-v6';
+            const isChecked = state.selectedClipIds.has(clip.id);
             const card = document.createElement('div');
-            card.className = 'clip-card' + (state.activeClip && state.activeClip.id === clip.id ? ' selected' : '');
+            card.className = 'clip-card'
+              + (state.activeClip && state.activeClip.id === clip.id ? ' selected' : '')
+              + (isChecked ? ' checked' : '');
             const d = new Date(clip.createdAt || Date.now());
             const dateStr = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
             const badge = isDirector ? `<span class="clip-director-badge">🎬 Regie-Schnitt</span>` : (isDual ? `<span class="clip-dual-badge">Dual 2-Kam</span>` : `<span class="clip-single-badge">1-Kam</span>`);
             card.innerHTML = `
-              <div class="clip-card-top"><div class="clip-title">${escapeHtml(clip.name || 'Clip')}</div>${badge}</div>
+              <div class="clip-card-top">
+                <label class="clip-check-wrap" title="Clip zum Löschen oder Syncen markieren">
+                  <input type="checkbox" class="clip-select-cb" ${isChecked ? 'checked' : ''} aria-label="Clip markieren" />
+                </label>
+                <div class="clip-title">${escapeHtml(clip.name || 'Clip')}</div>
+                ${badge}
+              </div>
               <div class="clip-sub"><span>⏱ ${clip.durationSec || 0}s · ${clip.width || 1280}×${clip.height || 720}${clip.fps ? ` · ${clip.fps}fps` : ''}</span></div>
               <div class="clip-sub"><span>${dateStr}</span><span>${formatBytes(clip.sizeBytes || 0)}</span></div>
             `;
+            const chkWrap = card.querySelector('.clip-check-wrap');
+            const chk = card.querySelector('.clip-select-cb');
+            if (chkWrap) chkWrap.addEventListener('click', (e) => e.stopPropagation());
+            if (chk) {
+              chk.addEventListener('click', (e) => e.stopPropagation());
+              chk.addEventListener('change', () => {
+                resetBulkDeleteArm();
+                if (chk.checked) state.selectedClipIds.add(clip.id);
+                else state.selectedClipIds.delete(clip.id);
+                card.classList.toggle('checked', chk.checked);
+                updateClipsBulkBarUI();
+              });
+            }
             card.addEventListener('click', () => loadClipIntoPlayer(clip.id));
             container.appendChild(card);
           }
+          updateClipsBulkBarUI();
         }
 
         /* =========================================================
@@ -7763,7 +7872,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.51'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.52'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -9353,8 +9462,13 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) & DIREKT-DOWNLOAD
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) & DIREKT-DOWNLOAD (v6.52)
            ========================================================= */
+        function parseJsonSafe(str, fallback) {
+          if (!str || typeof str !== 'string') return fallback;
+          try { return JSON.parse(str); } catch (_) { return fallback; }
+        }
+
         function updateClipPlayerActionButtons() {
           const clip = state.activeClip;
           const dlBtn = $('cp-btn-download');
@@ -9395,13 +9509,15 @@
             const names = [];
             if (c1) names.push('Kam 1');
             if (c2) names.push('Kam 2');
+            const ready = names.length > 0 && state.clipsList.length > 0;
             if (pill) {
               pill.className = names.length > 0 ? 'pill ok' : 'pill warn';
               pill.textContent = names.length > 0 ? `${names.join(' & ')} verbunden` : 'Keine Handys verbunden';
             }
             if (btnAll) {
               btnAll.textContent = busy ? '📤 Synchronisiere...' : `📲 Alle an Handys syncen (${state.clipsList.length})`;
-              btnAll.disabled = busy || names.length === 0 || state.clipsList.length === 0;
+              btnAll.disabled = busy;
+              btnAll.classList.toggle('btn-soft-muted', !busy && !ready);
             }
           } else if (state.mode === 'cam1' || state.mode === 'cam2') {
             const connected = !!(state.senderTabletConn && state.senderTabletConn.open);
@@ -9411,10 +9527,12 @@
             }
             if (btnAll) {
               btnAll.textContent = busy ? '📥 Lade Clips...' : '🔄 Clips vom Tablet laden';
-              btnAll.disabled = busy || !connected;
+              btnAll.disabled = busy;
+              btnAll.classList.toggle('btn-soft-muted', !busy && !connected);
             }
             if (senderBtn) {
-              senderBtn.disabled = busy || !connected;
+              senderBtn.disabled = busy;
+              senderBtn.classList.toggle('btn-soft-muted', !busy && !connected);
               senderBtn.textContent = busy ? '📥 Sync läuft...' : '🔄 Clips vom Tablet syncen';
             }
           } else {
@@ -9424,10 +9542,12 @@
             }
             if (btnAll) {
               btnAll.textContent = '🔄 Clips syncen';
-              btnAll.disabled = true;
+              btnAll.disabled = false;
+              btnAll.classList.add('btn-soft-muted');
             }
           }
           updateClipPlayerActionButtons();
+          updateClipsBulkBarUI();
         }
 
         function setClipSyncProgressUI(visible, text = '', pct = 0) {
@@ -9466,34 +9586,83 @@
           showToast(`⬇️ „${safeName}.${ext}“ wird heruntergeladen!`, 'success', 3000);
         }
 
-        // TABLET-SEITE: Sync an alle verbundenen Handys anstoßen (alle Clips oder 1 ausgewählter Clip)
-        function startTabletClipSyncToPhones(singleClipId = null) {
-          if (state.mode !== 'tablet') return;
+        // TABLET-SEITE: Sync an alle verbundenen Handys anstoßen (alle Clips oder gezielte IDs)
+        function startTabletClipSyncToPhones(clipIds = null) {
+          if (state.mode !== 'tablet') {
+            showToast('Bitte zuerst im Raum (Tablet ↔ Handys) verbinden.', 'warning', 3200);
+            return;
+          }
           if (state.clipSyncTx) {
             showToast('Eine Clip-Synchronisierung läuft bereits.', 'warning', 2400);
+            return;
+          }
+          if (state.clipsList.length === 0) {
+            showToast('Auf dem Tablet sind noch keine gespeicherten Clips vorhanden.', 'warning', 3000);
             return;
           }
           const targets = [];
           if (state.cams.cam1 && state.cams.cam1.connected && state.cams.cam1.conn && state.cams.cam1.conn.open) targets.push('cam1');
           if (state.cams.cam2 && state.cams.cam2.connected && state.cams.cam2.conn && state.cams.cam2.conn.open) targets.push('cam2');
           if (targets.length === 0) {
-            showToast('Keine Handys verbunden – bitte zuerst im Raum verbinden.', 'warning', 3000);
+            showToast('Keine Handys verbunden – bitte zuerst über den 4-stelligen Raumcode verbinden.', 'warning', 3400);
             return;
           }
+
+          // Prüfen, ob ein verbundenes Handy noch eine ältere Version im Cache hat
+          const outdated = targets.filter(r => state.cams[r].meta && state.cams[r].meta.version && state.cams[r].meta.version !== APP_VERSION);
+          if (outdated.length > 0) {
+            const labels = outdated.map(r => `${r === 'cam1' ? 'Kam 1' : 'Kam 2'} (${state.cams[r].meta.version})`).join(', ');
+            showToast(`⚠️ ${labels} nutzt noch eine ältere Version – bitte dort die Seite neu laden (${APP_VERSION})!`, 'warning', 5200);
+          }
+
+          const idList = Array.isArray(clipIds) ? clipIds.filter(Boolean) : (clipIds ? [clipIds] : []);
+          const clipIdsJson = idList.length > 0 ? JSON.stringify(idList) : '';
           state.clipSyncAbort = false;
-          setClipSyncProgressUI(true, `📲 Frage Clip-Bestand auf ${targets.map(r => r === 'cam1' ? 'Kam 1' : 'Kam 2').join(' & ')} ab...`, 2);
+          if (state.clipSyncOfferTimer) { clearTimeout(state.clipSyncOfferTimer); state.clipSyncOfferTimer = null; }
+
+          const targetNames = targets.map(r => r === 'cam1' ? 'Kam 1' : 'Kam 2').join(' & ');
+          setClipSyncProgressUI(true, `📲 Frage Clip-Bestand auf ${targetNames} ab...`, 3);
+          showToast(`📲 Starte Clip-Sync an ${targetNames}...`, 'info', 2200);
+
+          let sentAny = false;
           targets.forEach(r => {
-            try { state.cams[r].conn.send({ type: 'cmd', cmd: 'clip-sync-offer', clipId: singleClipId || null }); } catch (_) {}
+            try {
+              state.cams[r].conn.send({ type: 'cmd', cmd: 'clip-sync-offer', clipIdsJson });
+              sentAny = true;
+            } catch (err) {
+              showToast(`Sendefehler an ${r === 'cam1' ? 'Kam 1' : 'Kam 2'}: ${err.message}`, 'error', 3800);
+            }
           });
+
+          if (!sentAny) {
+            setClipSyncProgressUI(false);
+            return;
+          }
+
+          state.clipSyncOfferTimer = setTimeout(() => {
+            state.clipSyncOfferTimer = null;
+            if (!state.clipSyncTx && state.clipSyncQueue.length === 0) {
+              setClipSyncProgressUI(false);
+              updateClipSyncBarUI();
+              showToast(`⚠️ Keine Antwort von ${targetNames} – bitte prüfen, ob die Handys ebenfalls auf ${APP_VERSION} geladen und verbunden sind.`, 'warning', 5200);
+            }
+          }, 7000);
         }
 
         function handleTabletClipSyncMessage(role, msg) {
           if (msg.type === 'clip-sync-req') {
-            const haveIds = Array.isArray(msg.haveIds) ? msg.haveIds : [];
-            const singleClipId = msg.clipId || null;
-            // Doppelten Auftrag für dieselbe Kamera in der Warteschlange vermeiden
+            if (state.clipSyncOfferTimer) { clearTimeout(state.clipSyncOfferTimer); state.clipSyncOfferTimer = null; }
+            const haveIds = typeof msg.haveIdsJson === 'string'
+              ? parseJsonSafe(msg.haveIdsJson, [])
+              : (Array.isArray(msg.haveIds) ? msg.haveIds : []);
+            let targetIds = [];
+            if (typeof msg.clipIdsJson === 'string' && msg.clipIdsJson) {
+              targetIds = parseJsonSafe(msg.clipIdsJson, []);
+            } else if (msg.clipId) {
+              targetIds = [msg.clipId];
+            }
             state.clipSyncQueue = state.clipSyncQueue.filter(q => q.role !== role);
-            state.clipSyncQueue.push({ role, haveIds: new Set(haveIds), singleClipId });
+            state.clipSyncQueue.push({ role, haveIds: new Set(haveIds), targetIds: Array.isArray(targetIds) ? targetIds : [] });
             if (!state.clipSyncTx) processNextTabletClipSync();
           } else if (msg.type === 'clip-sync-ack') {
             if (state.clipSyncTx && state.clipSyncTx.syncId === msg.syncId && state.clipSyncAckResolver) {
@@ -9531,13 +9700,21 @@
 
           try {
             const allMeta = await getAllClipsFromDB();
-            const missing = job.singleClipId
-              ? allMeta.filter(c => c.id === job.singleClipId && !job.haveIds.has(c.id))
+            if (allMeta.length === 0) {
+              try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount: 0, alreadyUpToDate: 0, tabletEmpty: 1 }); } catch (_) {}
+              showToast('Auf dem Tablet sind noch keine Clips gespeichert.', 'info', 2800);
+              return;
+            }
+
+            const hasFilter = Array.isArray(job.targetIds) && job.targetIds.length > 0;
+            const filterSet = hasFilter ? new Set(job.targetIds) : null;
+            const missing = hasFilter
+              ? allMeta.filter(c => filterSet.has(c.id) && !job.haveIds.has(c.id))
               : allMeta.filter(c => !job.haveIds.has(c.id));
 
             if (missing.length === 0) {
-              try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount: 0, alreadyUpToDate: true }); } catch (_) {}
-              showToast(`✅ ${camLabel} hat ${job.singleClipId ? 'diesen Clip' : 'bereits alle Clips'}!`, 'info', 2800);
+              try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount: 0, alreadyUpToDate: 1, tabletEmpty: 0 }); } catch (_) {}
+              showToast(`✅ ${camLabel} hat ${hasFilter ? 'die gewählten Clips' : 'bereits alle Clips'}!`, 'info', 2800);
               return;
             }
 
@@ -9546,8 +9723,9 @@
 
             cam.conn.send({ type: 'clip-sync-begin', syncId, totalClips: missing.length, totalBytes: totalBytesEst });
             setClipSyncProgressUI(true, `📤 Sende ${missing.length} Clip(s) an ${camLabel}... 0 %`, 2);
-            // Kurz warten, damit Handy seinen Live-Stream für 100% WLAN-Bandbreite pausiert
-            await new Promise(r => setTimeout(r, 180));
+            showToast(`📤 Sende ${missing.length} Clip(s) (${formatBytes(totalBytesEst)}) an ${camLabel}...`, 'info', 2600);
+            // Kurz warten, damit das Handy seinen Live-Stream für volle WLAN-Bandbreite pausiert
+            await new Promise(r => setTimeout(r, 220));
 
             let syncedCount = 0;
             for (let ci = 0; ci < missing.length; ci++) {
@@ -9569,7 +9747,7 @@
                 parts.push({ kind: 'audio', segIdx: 0, buffer: fullClip.audioTrack.buffer });
               }
 
-              // Metadaten-Kopie ohne die großen Binärpuffer erstellen
+              // Metadaten sauber als JSON-String serialisieren (100% immun gegen PeerJS-BinaryPack-Fehler bei null/undefined/Objekten!)
               const clipMeta = Object.assign({}, fullClip, {
                 cam1Segments: [],
                 cam2Segments: Array.isArray(fullClip.cam2Segments) ? [] : null,
@@ -9586,7 +9764,7 @@
                 wallEndMs: p.wallEndMs || 0
               }));
 
-              const okMeta = await waitDataChannelReady(cam.conn, 512 * 1024, 15000, () => state.clipSyncAbort);
+              const okMeta = await waitDataChannelReady(cam.conn, 256 * 1024, 20000, () => state.clipSyncAbort);
               if (!okMeta) { state.clipSyncAbort = true; break; }
 
               cam.conn.send({
@@ -9594,22 +9772,26 @@
                 syncId,
                 clipIdx: ci,
                 totalClips: missing.length,
-                clipMeta,
-                partsMeta
+                clipMetaJson: JSON.stringify(clipMeta),
+                partsMetaJson: JSON.stringify(partsMeta)
               });
 
               for (let pi = 0; pi < parts.length; pi++) {
                 if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
-                const buf = parts[pi].buffer;
-                const segLen = buf.byteLength;
-                const totalChunks = Math.max(1, Math.ceil(segLen / PROXY_CHUNK_BYTES));
+                const rawBuf = parts[pi].buffer;
+                const ab = rawBuf instanceof ArrayBuffer
+                  ? rawBuf
+                  : (rawBuf.buffer ? rawBuf.buffer.slice(rawBuf.byteOffset, rawBuf.byteOffset + rawBuf.byteLength) : null);
+                if (!ab) continue;
+                const segLen = ab.byteLength;
+                const totalChunks = Math.max(1, Math.ceil(segLen / CLIP_SYNC_CHUNK_BYTES));
                 for (let ki = 0; ki < totalChunks; ki++) {
                   if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
-                  const ok = await waitDataChannelReady(cam.conn, 512 * 1024, 15000, () => state.clipSyncAbort);
+                  const ok = await waitDataChannelReady(cam.conn, 256 * 1024, 20000, () => state.clipSyncAbort);
                   if (!ok) { state.clipSyncAbort = true; break; }
-                  const off = ki * PROXY_CHUNK_BYTES;
-                  const end = Math.min(segLen, off + PROXY_CHUNK_BYTES);
-                  const chunk = buf.slice(off, end);
+                  const off = ki * CLIP_SYNC_CHUNK_BYTES;
+                  const end = Math.min(segLen, off + CLIP_SYNC_CHUNK_BYTES);
+                  const chunk = ab.slice(off, end);
                   cam.conn.send({
                     type: 'clip-sync-chunk',
                     syncId,
@@ -9622,17 +9804,18 @@
                   sentBytesTotal += chunk.byteLength;
                   const pct = totalBytesEst > 0 ? Math.min(99, (sentBytesTotal / totalBytesEst) * 100) : ((ci + 0.5) / missing.length * 100);
                   setClipSyncProgressUI(true, `📤 ${camLabel}: Clip ${ci + 1}/${missing.length} „${fullClip.name || 'Clip'}“ · ${Math.round(pct)} % (${formatBytes(sentBytesTotal)})`, pct);
+                  if (ki % 4 === 3) await new Promise(r => setTimeout(r, 0));
                 }
               }
 
               if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
-              await waitDataChannelReady(cam.conn, 256 * 1024, 15000, () => state.clipSyncAbort);
+              await waitDataChannelReady(cam.conn, 128 * 1024, 20000, () => state.clipSyncAbort);
 
               const ackPromise = new Promise((resolve) => {
                 const tm = setTimeout(() => {
                   if (state.clipSyncAckResolver === done) state.clipSyncAckResolver = null;
                   resolve(false);
-                }, 25000);
+                }, 30000);
                 const done = (ok) => { clearTimeout(tm); resolve(ok); };
                 state.clipSyncAckResolver = done;
               });
@@ -9647,11 +9830,11 @@
               if (cam.conn && cam.conn.open) { try { cam.conn.send({ type: 'clip-sync-cancel', syncId }); } catch (_) {} }
               showToast(`Sync an ${camLabel} abgebrochen.`, 'warning', 2600);
             } else {
-              if (cam.conn && cam.conn.open) { try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount }); } catch (_) {} }
-              showToast(`✅ ${syncedCount} Clip(s) erfolgreich an ${camLabel} übertragen!`, 'success', 4000);
+              if (cam.conn && cam.conn.open) { try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount, alreadyUpToDate: 0, tabletEmpty: 0 }); } catch (_) {} }
+              showToast(`✅ ${syncedCount} Clip(s) erfolgreich an ${camLabel} übertragen!`, 'success', 4200);
             }
           } catch (err) {
-            showToast(`Sync-Fehler (${camLabel}): ` + err.message, 'error', 4200);
+            showToast(`Sync-Fehler (${camLabel}): ` + (err && err.message ? err.message : String(err)), 'error', 4800);
           } finally {
             state.clipSyncTx = null;
             state.clipSyncAckResolver = null;
@@ -9665,11 +9848,14 @@
           }
         }
 
-        // HANDY-SEITE: Clips vom Tablet anfordern & empfangen
-        async function requestClipSyncFromTablet(singleClipId = null, fromOffer = false) {
-          if (state.mode !== 'cam1' && state.mode !== 'cam2') return;
+        // HANDY-SEITE: Clips vom Tablet anfordern & empfangen (sequenziell über Promise-Queue)
+        async function requestClipSyncFromTablet(clipIdsJson = '', fromOffer = false) {
+          if (state.mode !== 'cam1' && state.mode !== 'cam2') {
+            if (!fromOffer) showToast('Bitte zuerst Kamera 1 oder Kamera 2 starten und mit dem Tablet verbinden.', 'warning', 3200);
+            return;
+          }
           if (!state.senderTabletConn || !state.senderTabletConn.open) {
-            if (!fromOffer) showToast('Bitte zuerst mit dem Tablet verbinden.', 'warning', 3000);
+            if (!fromOffer) showToast('Nicht mit dem Tablet verbunden – bitte zuerst über den 4-stelligen Code verbinden.', 'warning', 3400);
             return;
           }
           if (state.phoneClipSync) {
@@ -9679,15 +9865,32 @@
           try {
             const localClips = await getAllClipsFromDB();
             const haveIds = localClips.map(c => c.id);
-            if (!fromOffer) setClipSyncProgressUI(true, '🔄 Vergleiche Clip-Ordner mit Tablet...', 2);
-            state.senderTabletConn.send({ type: 'clip-sync-req', haveIds, clipId: singleClipId || null });
+            if (state.phoneClipSyncReqTimer) { clearTimeout(state.phoneClipSyncReqTimer); state.phoneClipSyncReqTimer = null; }
+            setClipSyncProgressUI(true, '🔄 Vergleiche Clip-Ordner mit Tablet...', 3);
+            if (!fromOffer) showToast('🔄 Frage neue Clips vom Tablet an...', 'info', 2200);
+
+            state.senderTabletConn.send({
+              type: 'clip-sync-req',
+              haveIdsJson: JSON.stringify(haveIds),
+              clipIdsJson: typeof clipIdsJson === 'string' ? clipIdsJson : ''
+            });
+
+            state.phoneClipSyncReqTimer = setTimeout(() => {
+              state.phoneClipSyncReqTimer = null;
+              if (!state.phoneClipSync) {
+                setClipSyncProgressUI(false);
+                updateClipSyncBarUI();
+                showToast(`⚠️ Keine Antwort vom Tablet – bitte prüfen, ob das Tablet ebenfalls auf ${APP_VERSION} neu geladen und verbunden ist.`, 'warning', 5200);
+              }
+            }, 7000);
           } catch (err) {
             setClipSyncProgressUI(false);
-            showToast('Clip-Sync konnte nicht gestartet werden: ' + err.message, 'error');
+            showToast('Clip-Sync konnte nicht gestartet werden: ' + (err && err.message ? err.message : String(err)), 'error', 4200);
           }
         }
 
         function cancelPhoneClipSync(notifyTablet = true) {
+          if (state.phoneClipSyncReqTimer) { clearTimeout(state.phoneClipSyncReqTimer); state.phoneClipSyncReqTimer = null; }
           const rx = state.phoneClipSync;
           state.phoneClipSync = null;
           setClipSyncProgressUI(false);
@@ -9704,7 +9907,18 @@
           updateClipSyncBarUI();
         }
 
-        async function handlePhoneClipSyncMessage(msg) {
+        function handlePhoneClipSyncMessage(msg) {
+          state.phoneClipSyncChain = state.phoneClipSyncChain
+            .then(() => processPhoneClipSyncMessage(msg))
+            .catch((err) => {
+              showToast('Clip-Sync Fehler: ' + (err && err.message ? err.message : String(err)), 'error', 4200);
+              cancelPhoneClipSync(true);
+            });
+        }
+
+        async function processPhoneClipSyncMessage(msg) {
+          if (state.phoneClipSyncReqTimer) { clearTimeout(state.phoneClipSyncReqTimer); state.phoneClipSyncReqTimer = null; }
+
           if (msg.type === 'clip-sync-begin') {
             const wasProxy = !!state.senderProxyActive;
             // Live-Call & Aufnahme kurz anhalten -> 100 % WLAN-Bandbreite für Clip-Sync!
@@ -9720,18 +9934,24 @@
               cur: null
             };
             if ($('sender-mode-stat')) $('sender-mode-stat').textContent = `Modus: 📥 Empfange ${msg.totalClips} Clip(s) vom Tablet...`;
+            if ($('sender-proxy-stat')) {
+              $('sender-proxy-stat').classList.remove('hidden');
+              $('sender-proxy-stat').textContent = `📥 Sync vom Tablet: 0/${msg.totalClips} Clips (0 %)`;
+            }
             setClipSyncProgressUI(true, `📥 Empfange ${msg.totalClips} Clip(s) vom Tablet... 0 %`, 2);
+            showToast(`📥 Empfange ${msg.totalClips} Clip(s) vom Tablet...`, 'info', 2600);
             updateClipSyncBarUI();
           } else if (msg.type === 'clip-sync-meta') {
             const rx = state.phoneClipSync;
             if (!rx || rx.syncId !== msg.syncId) return;
-            const partsMeta = Array.isArray(msg.partsMeta) ? msg.partsMeta : [];
+            const clipMeta = typeof msg.clipMetaJson === 'string' ? parseJsonSafe(msg.clipMetaJson, {}) : (msg.clipMeta || {});
+            const partsMeta = typeof msg.partsMetaJson === 'string' ? parseJsonSafe(msg.partsMetaJson, []) : (Array.isArray(msg.partsMeta) ? msg.partsMeta : []);
             rx.cur = {
               clipIdx: msg.clipIdx,
-              clipMeta: msg.clipMeta || {},
+              clipMeta,
               partsMeta,
               parts: partsMeta.map(pm => ({
-                chunks: new Array(Math.max(1, Math.ceil((pm.bytes || 1) / PROXY_CHUNK_BYTES))),
+                chunks: new Array(Math.max(1, Math.ceil((pm.bytes || 1) / CLIP_SYNC_CHUNK_BYTES))),
                 totalLen: 0
               }))
             };
@@ -9740,9 +9960,14 @@
             if (!rx || rx.syncId !== msg.syncId || !rx.cur || rx.cur.clipIdx !== msg.clipIdx) return;
             const part = rx.cur.parts[msg.partIdx];
             if (!part) return;
-            const raw = msg.data instanceof ArrayBuffer
-              ? new Uint8Array(msg.data)
-              : (msg.data.buffer ? new Uint8Array(msg.data.buffer, msg.data.byteOffset, msg.data.byteLength) : null);
+            let raw = null;
+            if (msg.data instanceof ArrayBuffer) {
+              raw = new Uint8Array(msg.data);
+            } else if (ArrayBuffer.isView(msg.data)) {
+              raw = new Uint8Array(msg.data.buffer, msg.data.byteOffset, msg.data.byteLength);
+            } else if (typeof Blob !== 'undefined' && msg.data instanceof Blob) {
+              raw = new Uint8Array(await msg.data.arrayBuffer());
+            }
             if (!raw) return;
             if (!part.chunks[msg.chunkIdx]) {
               part.chunks[msg.chunkIdx] = raw;
@@ -9750,7 +9975,9 @@
               rx.receivedBytes += raw.byteLength;
             }
             const pct = rx.totalBytes > 0 ? Math.min(99, (rx.receivedBytes / rx.totalBytes) * 100) : ((rx.cur.clipIdx + 0.5) / Math.max(1, rx.totalClips) * 100);
-            setClipSyncProgressUI(true, `📥 Empfange Clip ${rx.cur.clipIdx + 1}/${rx.totalClips} „${rx.cur.clipMeta.name || 'Clip'}“ · ${Math.round(pct)} % (${formatBytes(rx.receivedBytes)})`, pct);
+            const progText = `📥 Empfange Clip ${rx.cur.clipIdx + 1}/${rx.totalClips} „${rx.cur.clipMeta.name || 'Clip'}“ · ${Math.round(pct)} % (${formatBytes(rx.receivedBytes)})`;
+            setClipSyncProgressUI(true, progText, pct);
+            if ($('sender-proxy-stat')) $('sender-proxy-stat').textContent = `📥 Sync: Clip ${rx.cur.clipIdx + 1}/${rx.totalClips} (${Math.round(pct)} %)`;
           } else if (msg.type === 'clip-sync-clip-done') {
             const rx = state.phoneClipSync;
             if (!rx || rx.syncId !== msg.syncId || !rx.cur || rx.cur.clipIdx !== msg.clipIdx) return;
@@ -9789,7 +10016,7 @@
                 state.senderTabletConn.send({ type: 'clip-sync-ack', syncId: rx.syncId, clipIdx: msg.clipIdx });
               }
             } catch (err) {
-              showToast('Clip-Speicherfehler beim Sync: ' + err.message, 'error');
+              showToast('Clip-Speicherfehler beim Sync: ' + (err && err.message ? err.message : String(err)), 'error', 4500);
               cancelPhoneClipSync(true);
             }
           } else if (msg.type === 'clip-sync-done') {
@@ -9798,11 +10025,13 @@
             state.phoneClipSync = null;
             setClipSyncProgressUI(false);
             await refreshClipsFromDB();
-            if (msg.alreadyUpToDate) {
-              showToast('✅ Clip-Ordner ist bereits aktuell (alle Clips vom Tablet sind schon vorhanden).', 'info', 3200);
+            if (msg.tabletEmpty) {
+              showToast('ℹ️ Auf dem Tablet sind noch keine Clips gespeichert.', 'info', 3400);
+            } else if (msg.alreadyUpToDate) {
+              showToast('✅ Clip-Ordner ist bereits aktuell (alle Clips vom Tablet sind schon vorhanden).', 'info', 3400);
             } else {
               const cnt = Number(msg.syncedCount || (rx ? rx.savedCount : 0));
-              showToast(`✅ ${cnt} Clip(s) vom Tablet in deinen Clip-Ordner synchronisiert!`, 'success', 4200);
+              showToast(`✅ ${cnt} Clip(s) vom Tablet in deinen Clip-Ordner synchronisiert!`, 'success', 4500);
             }
             if (wasProxy && state.senderProxyActive && state.senderTabletConn && state.senderTabletConn.open && !state.senderIsTransferring) {
               setTimeout(() => {
@@ -9818,8 +10047,51 @@
           }
         }
 
+        async function deleteSelectedClipsBulk() {
+          const ids = [...state.selectedClipIds];
+          if (ids.length === 0) {
+            showToast('Bitte markiere zuerst mindestens einen Clip über die Checkbox.', 'warning', 2600);
+            return;
+          }
+          const btn = $('btn-clips-delete-selected');
+          if (!state.bulkDeleteArmed) {
+            state.bulkDeleteArmed = true;
+            if (btn) btn.textContent = `⚠️ Wirklich ${ids.length} Clip${ids.length === 1 ? '' : 's'} löschen?`;
+            if (state.bulkDeleteTimer) clearTimeout(state.bulkDeleteTimer);
+            state.bulkDeleteTimer = setTimeout(() => {
+              state.bulkDeleteArmed = false;
+              state.bulkDeleteTimer = null;
+              updateClipsBulkBarUI();
+            }, 4000);
+            return;
+          }
+          resetBulkDeleteArm();
+          const deletingActive = !!(state.activeClip && state.selectedClipIds.has(state.activeClip.id));
+          if (deletingActive) {
+            clearSpeedZonePreview();
+            stopClipSyncRaf();
+            cleanupExternalAudioUrl();
+            if (isClipInFullscreen()) exitClipFullscreen();
+            if (state.cpPlayer1) state.cpPlayer1.cleanup();
+            if (state.cpPlayer2) state.cpPlayer2.cleanup();
+            state.activeClip = null;
+            if ($('clip-player-panel')) $('clip-player-panel').classList.add('hidden');
+          }
+          let deleted = 0;
+          for (const id of ids) {
+            try {
+              await deleteClipFromDB(id);
+              state.selectedClipIds.delete(id);
+              deleted += 1;
+            } catch (_) {}
+          }
+          await refreshClipsFromDB();
+          showToast(`🗑️ ${deleted} Clip${deleted === 1 ? '' : 's'} gelöscht.`, 'info', 2800);
+        }
+
         function openClipsModal() { refreshClipsFromDB().then(() => updateClipSyncBarUI()); updateClipSyncBarUI(); if ($('modal-clips')) $('modal-clips').classList.remove('hidden'); }
         function closeClipsModal() {
+          resetBulkDeleteArm();
           clearSpeedZonePreview();
           stopClipSyncRaf();
           cleanupExternalAudioUrl();
@@ -9884,6 +10156,8 @@
           cancelActiveProxyTransfer(false);
           state.clipSyncAbort = true;
           state.clipSyncQueue = [];
+          if (state.clipSyncOfferTimer) { clearTimeout(state.clipSyncOfferTimer); state.clipSyncOfferTimer = null; }
+          if (state.phoneClipSyncReqTimer) { clearTimeout(state.phoneClipSyncReqTimer); state.phoneClipSyncReqTimer = null; }
           if (state.phoneClipSync) cancelPhoneClipSync(false);
           if (state.proxyConfigTimer) { clearTimeout(state.proxyConfigTimer); state.proxyConfigTimer = null; }
           stopSenderSegmentRecorder();
@@ -10495,13 +10769,20 @@
         });
         bind('btn-clip-sync-all', 'click', () => {
           if (state.mode === 'tablet') startTabletClipSyncToPhones(null);
-          else if (state.mode === 'cam1' || state.mode === 'cam2') requestClipSyncFromTablet(null, false);
+          else if (state.mode === 'cam1' || state.mode === 'cam2') requestClipSyncFromTablet('', false);
+          else showToast('Bitte zuerst Tablet und Handy im selben Raum (4-stelliger Code) verbinden.', 'warning', 3400);
         });
         bind('btn-sender-sync-clips', 'click', () => {
+          if (!state.senderTabletConn || !state.senderTabletConn.open) {
+            showToast('Bitte zuerst mit dem Tablet über den 4-stelligen Code verbinden.', 'warning', 3200);
+            return;
+          }
           openClipsModal();
-          requestClipSyncFromTablet(null, false);
+          requestClipSyncFromTablet('', false);
         });
         bind('btn-cancel-clip-sync', 'click', () => {
+          if (state.clipSyncOfferTimer) { clearTimeout(state.clipSyncOfferTimer); state.clipSyncOfferTimer = null; }
+          if (state.phoneClipSyncReqTimer) { clearTimeout(state.phoneClipSyncReqTimer); state.phoneClipSyncReqTimer = null; }
           if (state.clipSyncTx) {
             state.clipSyncAbort = true;
             state.clipSyncQueue = [];
@@ -10515,7 +10796,24 @@
         });
         bind('cp-btn-download', 'click', downloadActiveClipFile);
         bind('cp-btn-sync-one', 'click', () => {
-          if (state.activeClip) startTabletClipSyncToPhones(state.activeClip.id);
+          if (state.activeClip) startTabletClipSyncToPhones([state.activeClip.id]);
+        });
+        bind('btn-clips-select-all', 'click', () => {
+          resetBulkDeleteArm();
+          const total = state.clipsList.length;
+          if (total === 0) return;
+          if (state.selectedClipIds.size === total) {
+            state.selectedClipIds.clear();
+          } else {
+            state.clipsList.forEach(c => state.selectedClipIds.add(c.id));
+          }
+          renderClipsList();
+        });
+        bind('btn-clips-delete-selected', 'click', deleteSelectedClipsBulk);
+        bind('btn-clips-sync-selected', 'click', () => {
+          const ids = [...state.selectedClipIds];
+          if (ids.length === 0) { showToast('Bitte zuerst Clips markieren.', 'warning', 2400); return; }
+          startTabletClipSyncToPhones(ids);
         });
 
         // Scroll- & Tipp-Schutz für alle Schieberegler in den Studio-Reitern:
