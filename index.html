@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.50 – 2K-Hochformat-Fix &amp; Kamera-Auflösung/FPS direkt am Tablet</title>
+  <title>DelayCam v6.51 – Tempo-Ausschnitt testen &amp; Clip-Ordner Sync/Download (Tablet ↔ Handys)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.50)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.51)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -461,6 +461,11 @@
     .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .modal-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
+    .clip-sync-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.38);
+    }
     .clips-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 10px; }
     .clip-card {
       background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-md);
@@ -779,13 +784,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.50 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.51 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.50</span>
+      <span class="version-badge">v6.51</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -806,7 +811,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.50</span>
+        <span class="version-badge">v6.51</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -849,15 +854,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.50: 2K-Hochformat-Fix ohne Querformat-Sprung (1080p unverändert flüssig) + Anzeige der eingestellten Handy-Auflösung &amp; FPS pro Kamera direkt auf dem Tablet (ohne redundante 480p-Live-Anzeige)!
+          Neu in v6.51: Tempo-Ausschnitt direkt testen (links neben Löschen) + Clip-Ordner Sync &amp; direkter Video-Download zwischen Tablet und verbundenen Handys!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.50</strong></span>
-      <span class="version-badge">v6.50</span>
+      <span><strong>DelayCam v6.51</strong></span>
+      <span class="version-badge">v6.51</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -899,6 +904,7 @@
           <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <button id="btn-sender-reconnect" class="btn btn-sm btn-warn" type="button">↻ Neu verbinden</button>
             <button id="btn-sender-newcode" class="btn btn-sm" type="button">🔑 Zufallscode</button>
+            <button id="btn-sender-sync-clips" class="btn btn-sm btn-primary" type="button" disabled title="Synchronisiert alle gespeicherten Clips vom verbundenen Tablet in den Clip-Ordner dieses Handys">🔄 Clips vom Tablet syncen</button>
           </div>
         </div>
 
@@ -1166,9 +1172,27 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.50</span>
+          <span class="version-badge">v6.51</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
+      </div>
+
+      <!-- Clip-Ordner Sync-Leiste (Tablet <-> Handys) -->
+      <div id="clip-sync-bar" class="clip-sync-bar">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 0.88rem;">📲 Clip-Ordner Sync (Tablet ↔ Handys)</strong>
+          <span id="clip-sync-status-pill" class="pill">Im Raum verbinden</span>
+        </div>
+        <div class="control-group">
+          <button id="btn-clip-sync-all" class="btn btn-sm btn-primary" type="button" disabled>🔄 Clips syncen</button>
+        </div>
+      </div>
+      <div id="clip-sync-progress-box" class="export-progress-box hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong id="clip-sync-progress-text" style="font-size: 0.86rem; color: var(--cyan-bright);">Synchronisiere Clips... 0 %</strong>
+          <button id="btn-cancel-clip-sync" class="btn btn-xs btn-danger" type="button">✕ Abbrechen</button>
+        </div>
+        <div class="progress-track" style="width: 100%;"><div id="clip-sync-progress-fill" class="progress-fill"></div></div>
       </div>
 
       <!-- Integrierter Clip-Player -->
@@ -1272,7 +1296,11 @@
             <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
             <button id="cp-btn-restart" class="btn" type="button" title="An den Anfang (bzw. Zuschnitt-Start) springen">↺ Neustart</button>
           </div>
-          <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
+          <div class="control-group">
+            <button id="cp-btn-download" class="btn btn-emerald btn-sm" type="button" title="Aktuelles Video direkt auf dieses Gerät herunterladen">⬇️ Download</button>
+            <button id="cp-btn-sync-one" class="btn btn-purple btn-sm hidden" type="button" title="Diesen Clip direkt in den Clip-Ordner der verbundenen Handys übertragen">📲 An Handys</button>
+            <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
+          </div>
         </div>
 
         <!-- =========================================================
@@ -1405,6 +1433,7 @@
 
             <div class="control-row">
               <button id="btn-spd-add" class="btn btn-sm btn-emerald" type="button">➕ Tempo-Bereich hinzufügen</button>
+              <button id="btn-spd-preview" class="btn btn-sm btn-primary" type="button" title="Spielt nur den markierten Zeitlupen-/Tempo-Ausschnitt zur Prüfung ab">▶ Ausschnitt testen</button>
               <button id="btn-spd-clear-all" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle löschen</button>
             </div>
 
@@ -1888,7 +1917,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.50: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.51: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1904,7 +1933,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.50
+       HAUPTANWENDUNG: DelayCam v6.51
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1918,7 +1947,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.50';
+        const APP_VERSION = 'v6.51';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2182,7 +2211,13 @@
           spdDraftStart: 0,
           spdDraftEnd: 3,
           spdDraftRate: 0.5,
+          spdPreviewRange: null,
           previewSpeedZones: true,
+          clipSyncQueue: [],
+          clipSyncTx: null,
+          clipSyncAbort: false,
+          clipSyncAckResolver: null,
+          phoneClipSync: null,
           previewTrimBounds: true,
           activeStudioTab: null,
           exportQuality: '720p-std',
@@ -3440,9 +3475,10 @@
           if ($('sender-proxy-stat')) $('sender-proxy-stat').classList.add('hidden');
         }
 
-        async function waitDataChannelReady(conn, maxBuffered = 512 * 1024, timeoutMs = 15000) {
+        async function waitDataChannelReady(conn, maxBuffered = 512 * 1024, timeoutMs = 15000, isAbortedFn = null) {
           const started = Date.now();
-          while (conn && conn.open && !state.senderProxyTransferAbort) {
+          const aborted = () => (typeof isAbortedFn === 'function' ? !!isAbortedFn() : !!state.senderProxyTransferAbort);
+          while (conn && conn.open && !aborted()) {
             const dc = conn.dataChannel;
             if (!dc || dc.bufferedAmount <= maxBuffered) return true;
             if (Date.now() - started > timeoutMs) return false;
@@ -3695,6 +3731,7 @@
             state.senderTabletConn = conn;
             setSenderPill('sender-monitor-pill', 'sender-monitor-text', 'Tablet verbunden', 'ok');
             setConnectionPill(`Verbunden (${state.roomCode})`, 'ok');
+            updateClipSyncBarUI();
             sendSenderHello(conn);
             const wantProxy = !!(conn.metadata && conn.metadata.startProxy);
             const wantLive = !!(conn.metadata && conn.metadata.startLive);
@@ -3719,14 +3756,17 @@
             if (!msg || typeof msg !== 'object') return;
             if (msg.type === 'ping') { try { conn.send({ type: 'pong', t0: msg.t0, camNow: Date.now() }); } catch (_) {} }
             else if (msg.type === 'cmd') handleSenderRemoteCommand(msg.cmd, msg);
+            else if (typeof msg.type === 'string' && msg.type.startsWith('clip-sync-')) handlePhoneClipSyncMessage(msg);
           });
           conn.on('close', () => {
             if (state.senderTabletConn === conn) {
               state.senderTabletConn = null;
+              cancelPhoneClipSync(false);
               stopSenderProxyMode(true);
               closeSenderLiveCall();
               setSenderPill('sender-monitor-pill', 'sender-monitor-text', 'Warte auf Tablet...', 'warn');
               setConnectionPill(`Bereit (${state.roomCode})`, 'ok');
+              updateClipSyncBarUI();
             }
           });
         }
@@ -3785,6 +3825,8 @@
             sendSenderProxyStatus();
           } else if (cmd === 'proxy-fetch') {
             handleSenderProxyFetch(msg);
+          } else if (cmd === 'clip-sync-offer') {
+            requestClipSyncFromTablet(msg.clipId || null, true);
           } else if (cmd === 'proxy-cancel') {
             state.senderProxyTransferAbort = true;
           } else if (cmd === 'proxy-stop') {
@@ -4030,7 +4072,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.50 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.51 aktiv?`);
                 }
                 return;
               }
@@ -4120,6 +4162,8 @@
               if (msg.width) cam.meta.width = msg.width;
               if (msg.height) cam.meta.height = msg.height;
               updateCameraStatusPills();
+            } else if (msg.type === 'clip-sync-req' || msg.type === 'clip-sync-ack' || msg.type === 'clip-sync-cancel') {
+              handleTabletClipSyncMessage(role, msg);
             } else if (msg.type === 'proxy-meta' || msg.type === 'proxy-chunk' || msg.type === 'proxy-done') {
               handleMonitorProxyTransferMessage(role, msg);
             } else if ((msg.type === 'segment' || msg.type === 'seg') && msg.data) {
@@ -4135,7 +4179,11 @@
           conn.on('close', () => {
             if (cam.conn === conn) {
               cam.connected = false; cam.conn = null;
-              updateCameraStatusPills(); updateLayoutUI(); updateRemoteMicUI();
+              if (state.clipSyncTx && state.clipSyncTx.role === role) {
+                state.clipSyncAbort = true;
+                if (state.clipSyncAckResolver) { const r = state.clipSyncAckResolver; state.clipSyncAckResolver = null; r(false); }
+              }
+              updateCameraStatusPills(); updateLayoutUI(); updateRemoteMicUI(); updateClipSyncBarUI();
             }
           });
         }
@@ -4204,6 +4252,7 @@
             else if (c1) setConnectionPill(`Kam 1 (${state.roomCode})`, 'ok');
             else setConnectionPill('Nicht verbunden', 'warn');
           }
+          updateClipSyncBarUI();
         }
 
         let lastStageAspectSig = '';
@@ -5506,6 +5555,7 @@
               if ($(id)) $(id).textContent = count;
             });
             renderClipsList();
+            updateClipSyncBarUI();
           } catch (_) {}
         }
 
@@ -6563,8 +6613,18 @@
             if (isActiveClipDual() && state.cpPlayer2) state.cpPlayer2.skipGapProactive();
             const cur = state.cpPlayer1.getCurrentTime();
 
-            // Video-Zuschnitt (Ende) in der Vorschau sauber einhalten
-            if (state.previewTrimBounds && state.activeClip) {
+            // Tempo-Ausschnitt-Test: stoppt exakt am Ende des geprüften Zeitlupen-/Tempo-Bereichs!
+            if (state.spdPreviewRange) {
+              if (cur >= state.spdPreviewRange.end - 0.03) {
+                clearSpeedZonePreview();
+                v1.pause();
+                if (v2) v2.pause();
+                syncExternalAudioPreview(0, false);
+                state.cpSyncRafId = null;
+                return;
+              }
+            } else if (state.previewTrimBounds && state.activeClip) {
+              // Video-Zuschnitt (Ende) in der Vorschau sauber einhalten
               const trim = getClipTrimBounds(state.activeClip);
               if (trim.isTrimmed && cur >= trim.end - 0.03) {
                 v1.pause();
@@ -6578,10 +6638,12 @@
             applyDirectorOpacityAtTime(cur);
             applyPreviewVideoFx(cur);
 
-            // Tempo-Bereiche in der Vorschau live anwenden
-            const zoneRate = (state.previewSpeedZones && state.activeClip)
-              ? getSpeedRateAtTime(cur, state.activeClip.speedZones)
-              : 1.0;
+            // Tempo-Bereiche in der Vorschau live anwenden (bei aktivem Ausschnitt-Test immer mit dessen Tempo!)
+            const zoneRate = state.spdPreviewRange
+              ? state.spdPreviewRange.rate
+              : ((state.previewSpeedZones && state.activeClip)
+                ? getSpeedRateAtTime(cur, state.activeClip.speedZones)
+                : 1.0);
             const effRate1 = Number(clamp(state.cpSpeedRate * zoneRate, 0.1, 4.0).toFixed(3));
             if (Math.abs(v1.playbackRate - effRate1) > 0.005) v1.playbackRate = effRate1;
 
@@ -6721,6 +6783,8 @@
           state.cpSpeedRate = 1.0;
           state.spdDraftStart = 0;
           state.spdDraftEnd = Math.min(3, clip.durationSec || 3);
+          clearSpeedZonePreview();
+          updateClipPlayerActionButtons();
 
           if ($('cp-btn-delete')) $('cp-btn-delete').textContent = '🗑️ Löschen';
           if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
@@ -6896,7 +6960,37 @@
           if ($('cp-fs-mode-badge')) $('cp-fs-mode-badge').textContent = `🎬 Regie · ${labelTxt}`;
         }
 
-        function seekBothClipPlayers(t1Sec) {
+        function clearSpeedZonePreview() {
+          state.spdPreviewRange = null;
+          if ($('btn-spd-preview')) {
+            $('btn-spd-preview').textContent = '▶ Ausschnitt testen';
+            $('btn-spd-preview').classList.remove('btn-warn');
+            $('btn-spd-preview').classList.add('btn-primary');
+          }
+        }
+
+        function playSpeedZonePreview(startSec, endSec, rate) {
+          if (!state.activeClip || !state.cpPlayer1) return;
+          const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 10;
+          const s = clamp(Math.min(startSec, endSec), 0, Math.max(0, dur - 0.1));
+          const e = clamp(Math.max(startSec, endSec), Math.min(dur, s + 0.15), dur);
+          if (e - s < 0.1) {
+            showToast('Bitte wähle einen Bereich von mind. 0.15 Sekunden (Start & Ende setzen).', 'warning', 2600);
+            return;
+          }
+          const r = clamp(Number(rate) || state.spdDraftRate || 0.5, 0.25, 4.0);
+          state.spdPreviewRange = { start: s, end: e, rate: r };
+          if ($('btn-spd-preview')) {
+            $('btn-spd-preview').textContent = '⏹ Test stoppen';
+            $('btn-spd-preview').classList.remove('btn-primary');
+            $('btn-spd-preview').classList.add('btn-warn');
+          }
+          seekBothClipPlayers(s, true);
+          attemptClipPlaySync();
+        }
+
+        function seekBothClipPlayers(t1Sec, keepSpdPreview = false) {
+          if (!keepSpdPreview && state.spdPreviewRange) clearSpeedZonePreview();
           const clampedT1 = Math.max(0, t1Sec);
           if (state.cpPlayer1) state.cpPlayer1.seekTo(clampedT1);
           if (state.cpPlayer2 && isActiveClipDual()) {
@@ -6915,8 +7009,10 @@
           const isDual = isActiveClipDual();
           if (!v1) return;
           const cur = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
-          const zoneRate = (state.previewSpeedZones && state.activeClip)
-            ? getSpeedRateAtTime(cur, state.activeClip.speedZones) : 1.0;
+          const zoneRate = state.spdPreviewRange
+            ? state.spdPreviewRange.rate
+            : ((state.previewSpeedZones && state.activeClip)
+              ? getSpeedRateAtTime(cur, state.activeClip.speedZones) : 1.0);
           v1.playbackRate = clamp(state.cpSpeedRate * zoneRate, 0.1, 4.0);
           applyPreviewAudioFx();
           if (v2) v2.playbackRate = clamp(state.cpSpeedRate * zoneRate * getActiveClipSyncRate(), 0.1, 4.0);
@@ -6961,6 +7057,7 @@
         function toggleClipPlaySync() {
           const v1 = $('clipVideo1'), v2 = $('clipVideo2');
           if (!v1 || !v1.src) return;
+          if (state.spdPreviewRange) clearSpeedZonePreview();
           if (v1.paused || v1.ended) {
             const trim = getClipTrimBounds(state.activeClip);
             const cur = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
@@ -7298,10 +7395,12 @@
                     <select class="select-input" data-act="rate" style="width: auto; min-height: 30px; padding: 2px 6px; font-size: 0.78rem;">
                       ${[0.25, 0.5, 0.75, 1.5, 2, 3, 4].map(r => `<option value="${r}" ${Math.abs(z.rate - r) < 0.01 ? 'selected' : ''}>${r}x</option>`).join('')}
                     </select>
-                    <button class="btn btn-xs btn-danger" data-act="del" type="button">✕</button>
+                    <button class="btn btn-xs btn-primary" data-act="play" type="button" title="Nur diesen Tempo-Ausschnitt abspielen">▶ Test</button>
+                    <button class="btn btn-xs btn-danger" data-act="del" type="button" title="Löschen">✕</button>
                   </div>
                 `;
                 row.querySelector('[data-act="jump"]').addEventListener('click', () => seekBothClipPlayers(z.start));
+                row.querySelector('[data-act="play"]').addEventListener('click', () => playSpeedZonePreview(z.start, z.end, z.rate));
                 const updateAndSave = async () => {
                   state.activeClip.speedZones = normalizeSpeedZones(zones, dur);
                   await saveClipToDB(state.activeClip);
@@ -7664,7 +7763,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.50'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.51'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -9252,8 +9351,476 @@
           }
         }
 
-        function openClipsModal() { refreshClipsFromDB(); if ($('modal-clips')) $('modal-clips').classList.remove('hidden'); }
+
+        /* =========================================================
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) & DIREKT-DOWNLOAD
+           ========================================================= */
+        function updateClipPlayerActionButtons() {
+          const clip = state.activeClip;
+          const dlBtn = $('cp-btn-download');
+          const syncOneBtn = $('cp-btn-sync-one');
+          if (dlBtn) {
+            if (!clip) {
+              dlBtn.classList.add('hidden');
+            } else {
+              dlBtn.classList.remove('hidden');
+              const segs = clip.cam1Segments || clip.segments || [];
+              const isSingleFile = (clip.format === 'director-export-v6') || (segs.length === 1 && !isActiveClipDual());
+              const ext = (clip.mimeType && String(clip.mimeType).toLowerCase().includes('mp4')) ? 'mp4' : 'webm';
+              if (isSingleFile) {
+                dlBtn.textContent = `⬇️ Download (.${ext})`;
+                dlBtn.classList.add('btn-emerald');
+              } else {
+                dlBtn.textContent = '⬇️ Download';
+                dlBtn.classList.remove('btn-emerald');
+              }
+            }
+          }
+          if (syncOneBtn) {
+            const hasConnectedPhone = state.mode === 'tablet' && !!((state.cams.cam1 && state.cams.cam1.connected) || (state.cams.cam2 && state.cams.cam2.connected));
+            syncOneBtn.classList.toggle('hidden', !clip || !hasConnectedPhone);
+            syncOneBtn.disabled = !!(state.clipSyncTx || state.phoneClipSync);
+          }
+        }
+
+        function updateClipSyncBarUI() {
+          const pill = $('clip-sync-status-pill');
+          const btnAll = $('btn-clip-sync-all');
+          const senderBtn = $('btn-sender-sync-clips');
+          const busy = !!(state.clipSyncTx || state.phoneClipSync);
+
+          if (state.mode === 'tablet') {
+            const c1 = !!(state.cams.cam1 && state.cams.cam1.connected);
+            const c2 = !!(state.cams.cam2 && state.cams.cam2.connected);
+            const names = [];
+            if (c1) names.push('Kam 1');
+            if (c2) names.push('Kam 2');
+            if (pill) {
+              pill.className = names.length > 0 ? 'pill ok' : 'pill warn';
+              pill.textContent = names.length > 0 ? `${names.join(' & ')} verbunden` : 'Keine Handys verbunden';
+            }
+            if (btnAll) {
+              btnAll.textContent = busy ? '📤 Synchronisiere...' : `📲 Alle an Handys syncen (${state.clipsList.length})`;
+              btnAll.disabled = busy || names.length === 0 || state.clipsList.length === 0;
+            }
+          } else if (state.mode === 'cam1' || state.mode === 'cam2') {
+            const connected = !!(state.senderTabletConn && state.senderTabletConn.open);
+            if (pill) {
+              pill.className = connected ? 'pill ok' : 'pill warn';
+              pill.textContent = connected ? 'Mit Tablet verbunden' : 'Nicht mit Tablet verbunden';
+            }
+            if (btnAll) {
+              btnAll.textContent = busy ? '📥 Lade Clips...' : '🔄 Clips vom Tablet laden';
+              btnAll.disabled = busy || !connected;
+            }
+            if (senderBtn) {
+              senderBtn.disabled = busy || !connected;
+              senderBtn.textContent = busy ? '📥 Sync läuft...' : '🔄 Clips vom Tablet syncen';
+            }
+          } else {
+            if (pill) {
+              pill.className = 'pill';
+              pill.textContent = 'Im Raum verbinden (Tablet ↔ Handys)';
+            }
+            if (btnAll) {
+              btnAll.textContent = '🔄 Clips syncen';
+              btnAll.disabled = true;
+            }
+          }
+          updateClipPlayerActionButtons();
+        }
+
+        function setClipSyncProgressUI(visible, text = '', pct = 0) {
+          if ($('clip-sync-progress-box')) $('clip-sync-progress-box').classList.toggle('hidden', !visible);
+          if (text && $('clip-sync-progress-text')) $('clip-sync-progress-text').textContent = text;
+          if ($('clip-sync-progress-fill')) $('clip-sync-progress-fill').style.width = `${clamp(Math.round(pct), 0, 100)}%`;
+        }
+
+        function downloadActiveClipFile() {
+          const clip = state.activeClip;
+          if (!clip) return;
+          const segs = clip.cam1Segments || clip.segments || [];
+          if (segs.length === 0) {
+            showToast('Keine Videodaten in diesem Clip gefunden.', 'warning');
+            return;
+          }
+          const isSingleFile = (clip.format === 'director-export-v6') || (segs.length === 1 && !isActiveClipDual());
+          if (!isSingleFile) {
+            showToast(`ℹ️ Dieser Clip besteht aus ${segs.length} Segmenten${isActiveClipDual() ? ' (Dual-Kamera)' : ''}. Tippe unten auf „🎬 Als 1 Video erstellen“, damit er sich als fertige Video-Datei herunterladen lässt.`, 'info', 5200);
+            if ($('btn-export-director')) {
+              try { $('btn-export-director').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+            }
+            return;
+          }
+          const mime = clip.mimeType || 'video/webm';
+          const ext = String(mime).toLowerCase().includes('mp4') ? 'mp4' : 'webm';
+          const safeName = String(clip.name || 'DelayCam_Clip').replace(/[^a-zA-Z0-9_\-äöüÄÖÜß ]/g, '_').trim() || 'DelayCam_Clip';
+          const url = URL.createObjectURL(new Blob([segs[0].buffer], { type: mime }));
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${safeName}.${ext}`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+          showToast(`⬇️ „${safeName}.${ext}“ wird heruntergeladen!`, 'success', 3000);
+        }
+
+        // TABLET-SEITE: Sync an alle verbundenen Handys anstoßen (alle Clips oder 1 ausgewählter Clip)
+        function startTabletClipSyncToPhones(singleClipId = null) {
+          if (state.mode !== 'tablet') return;
+          if (state.clipSyncTx) {
+            showToast('Eine Clip-Synchronisierung läuft bereits.', 'warning', 2400);
+            return;
+          }
+          const targets = [];
+          if (state.cams.cam1 && state.cams.cam1.connected && state.cams.cam1.conn && state.cams.cam1.conn.open) targets.push('cam1');
+          if (state.cams.cam2 && state.cams.cam2.connected && state.cams.cam2.conn && state.cams.cam2.conn.open) targets.push('cam2');
+          if (targets.length === 0) {
+            showToast('Keine Handys verbunden – bitte zuerst im Raum verbinden.', 'warning', 3000);
+            return;
+          }
+          state.clipSyncAbort = false;
+          setClipSyncProgressUI(true, `📲 Frage Clip-Bestand auf ${targets.map(r => r === 'cam1' ? 'Kam 1' : 'Kam 2').join(' & ')} ab...`, 2);
+          targets.forEach(r => {
+            try { state.cams[r].conn.send({ type: 'cmd', cmd: 'clip-sync-offer', clipId: singleClipId || null }); } catch (_) {}
+          });
+        }
+
+        function handleTabletClipSyncMessage(role, msg) {
+          if (msg.type === 'clip-sync-req') {
+            const haveIds = Array.isArray(msg.haveIds) ? msg.haveIds : [];
+            const singleClipId = msg.clipId || null;
+            // Doppelten Auftrag für dieselbe Kamera in der Warteschlange vermeiden
+            state.clipSyncQueue = state.clipSyncQueue.filter(q => q.role !== role);
+            state.clipSyncQueue.push({ role, haveIds: new Set(haveIds), singleClipId });
+            if (!state.clipSyncTx) processNextTabletClipSync();
+          } else if (msg.type === 'clip-sync-ack') {
+            if (state.clipSyncTx && state.clipSyncTx.syncId === msg.syncId && state.clipSyncAckResolver) {
+              const res = state.clipSyncAckResolver;
+              state.clipSyncAckResolver = null;
+              res(true);
+            }
+          } else if (msg.type === 'clip-sync-cancel') {
+            if (state.clipSyncTx && state.clipSyncTx.role === role) {
+              state.clipSyncAbort = true;
+              if (state.clipSyncAckResolver) {
+                const res = state.clipSyncAckResolver;
+                state.clipSyncAckResolver = null;
+                res(false);
+              }
+            }
+          }
+        }
+
+        async function processNextTabletClipSync() {
+          if (state.clipSyncTx || state.clipSyncQueue.length === 0) return;
+          const job = state.clipSyncQueue.shift();
+          const cam = state.cams[job.role];
+          const camLabel = job.role === 'cam2' ? 'Kam 2' : 'Kam 1';
+          if (!cam || !cam.connected || !cam.conn || !cam.conn.open) {
+            if (state.clipSyncQueue.length > 0) processNextTabletClipSync();
+            else { setClipSyncProgressUI(false); updateClipSyncBarUI(); }
+            return;
+          }
+
+          const syncId = 'cs-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+          state.clipSyncAbort = false;
+          state.clipSyncTx = { syncId, role: job.role };
+          updateClipSyncBarUI();
+
+          try {
+            const allMeta = await getAllClipsFromDB();
+            const missing = job.singleClipId
+              ? allMeta.filter(c => c.id === job.singleClipId && !job.haveIds.has(c.id))
+              : allMeta.filter(c => !job.haveIds.has(c.id));
+
+            if (missing.length === 0) {
+              try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount: 0, alreadyUpToDate: true }); } catch (_) {}
+              showToast(`✅ ${camLabel} hat ${job.singleClipId ? 'diesen Clip' : 'bereits alle Clips'}!`, 'info', 2800);
+              return;
+            }
+
+            const totalBytesEst = missing.reduce((a, c) => a + (c.sizeBytes || 0), 0);
+            let sentBytesTotal = 0;
+
+            cam.conn.send({ type: 'clip-sync-begin', syncId, totalClips: missing.length, totalBytes: totalBytesEst });
+            setClipSyncProgressUI(true, `📤 Sende ${missing.length} Clip(s) an ${camLabel}... 0 %`, 2);
+            // Kurz warten, damit Handy seinen Live-Stream für 100% WLAN-Bandbreite pausiert
+            await new Promise(r => setTimeout(r, 180));
+
+            let syncedCount = 0;
+            for (let ci = 0; ci < missing.length; ci++) {
+              if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
+              const fullClip = await getClipByIdFromDB(missing[ci].id);
+              if (!fullClip) continue;
+
+              const parts = [];
+              const c1Segs = fullClip.cam1Segments || fullClip.segments || [];
+              c1Segs.forEach((s, idx) => {
+                if (s && s.buffer) parts.push({ kind: 'cam1', segIdx: idx, buffer: s.buffer, duration: s.duration || 2, wallStartMs: s.wallStartMs || 0, wallEndMs: s.wallEndMs || 0 });
+              });
+              if (Array.isArray(fullClip.cam2Segments)) {
+                fullClip.cam2Segments.forEach((s, idx) => {
+                  if (s && s.buffer) parts.push({ kind: 'cam2', segIdx: idx, buffer: s.buffer, duration: s.duration || 2, wallStartMs: s.wallStartMs || 0, wallEndMs: s.wallEndMs || 0 });
+                });
+              }
+              if (fullClip.audioTrack && fullClip.audioTrack.buffer) {
+                parts.push({ kind: 'audio', segIdx: 0, buffer: fullClip.audioTrack.buffer });
+              }
+
+              // Metadaten-Kopie ohne die großen Binärpuffer erstellen
+              const clipMeta = Object.assign({}, fullClip, {
+                cam1Segments: [],
+                cam2Segments: Array.isArray(fullClip.cam2Segments) ? [] : null,
+                audioTrack: fullClip.audioTrack ? Object.assign({}, fullClip.audioTrack, { buffer: null }) : null
+              });
+              delete clipMeta.segments;
+
+              const partsMeta = parts.map(p => ({
+                kind: p.kind,
+                segIdx: p.segIdx,
+                bytes: p.buffer.byteLength,
+                duration: p.duration || 0,
+                wallStartMs: p.wallStartMs || 0,
+                wallEndMs: p.wallEndMs || 0
+              }));
+
+              const okMeta = await waitDataChannelReady(cam.conn, 512 * 1024, 15000, () => state.clipSyncAbort);
+              if (!okMeta) { state.clipSyncAbort = true; break; }
+
+              cam.conn.send({
+                type: 'clip-sync-meta',
+                syncId,
+                clipIdx: ci,
+                totalClips: missing.length,
+                clipMeta,
+                partsMeta
+              });
+
+              for (let pi = 0; pi < parts.length; pi++) {
+                if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
+                const buf = parts[pi].buffer;
+                const segLen = buf.byteLength;
+                const totalChunks = Math.max(1, Math.ceil(segLen / PROXY_CHUNK_BYTES));
+                for (let ki = 0; ki < totalChunks; ki++) {
+                  if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
+                  const ok = await waitDataChannelReady(cam.conn, 512 * 1024, 15000, () => state.clipSyncAbort);
+                  if (!ok) { state.clipSyncAbort = true; break; }
+                  const off = ki * PROXY_CHUNK_BYTES;
+                  const end = Math.min(segLen, off + PROXY_CHUNK_BYTES);
+                  const chunk = buf.slice(off, end);
+                  cam.conn.send({
+                    type: 'clip-sync-chunk',
+                    syncId,
+                    clipIdx: ci,
+                    partIdx: pi,
+                    chunkIdx: ki,
+                    totalChunks,
+                    data: chunk
+                  });
+                  sentBytesTotal += chunk.byteLength;
+                  const pct = totalBytesEst > 0 ? Math.min(99, (sentBytesTotal / totalBytesEst) * 100) : ((ci + 0.5) / missing.length * 100);
+                  setClipSyncProgressUI(true, `📤 ${camLabel}: Clip ${ci + 1}/${missing.length} „${fullClip.name || 'Clip'}“ · ${Math.round(pct)} % (${formatBytes(sentBytesTotal)})`, pct);
+                }
+              }
+
+              if (state.clipSyncAbort || !cam.conn || !cam.conn.open) break;
+              await waitDataChannelReady(cam.conn, 256 * 1024, 15000, () => state.clipSyncAbort);
+
+              const ackPromise = new Promise((resolve) => {
+                const tm = setTimeout(() => {
+                  if (state.clipSyncAckResolver === done) state.clipSyncAckResolver = null;
+                  resolve(false);
+                }, 25000);
+                const done = (ok) => { clearTimeout(tm); resolve(ok); };
+                state.clipSyncAckResolver = done;
+              });
+
+              cam.conn.send({ type: 'clip-sync-clip-done', syncId, clipIdx: ci });
+              const acked = await ackPromise;
+              if (!acked && state.clipSyncAbort) break;
+              syncedCount += 1;
+            }
+
+            if (state.clipSyncAbort) {
+              if (cam.conn && cam.conn.open) { try { cam.conn.send({ type: 'clip-sync-cancel', syncId }); } catch (_) {} }
+              showToast(`Sync an ${camLabel} abgebrochen.`, 'warning', 2600);
+            } else {
+              if (cam.conn && cam.conn.open) { try { cam.conn.send({ type: 'clip-sync-done', syncId, syncedCount }); } catch (_) {} }
+              showToast(`✅ ${syncedCount} Clip(s) erfolgreich an ${camLabel} übertragen!`, 'success', 4000);
+            }
+          } catch (err) {
+            showToast(`Sync-Fehler (${camLabel}): ` + err.message, 'error', 4200);
+          } finally {
+            state.clipSyncTx = null;
+            state.clipSyncAckResolver = null;
+            if (!state.clipSyncAbort && state.clipSyncQueue.length > 0) {
+              processNextTabletClipSync();
+            } else {
+              state.clipSyncQueue = [];
+              setClipSyncProgressUI(false);
+              updateClipSyncBarUI();
+            }
+          }
+        }
+
+        // HANDY-SEITE: Clips vom Tablet anfordern & empfangen
+        async function requestClipSyncFromTablet(singleClipId = null, fromOffer = false) {
+          if (state.mode !== 'cam1' && state.mode !== 'cam2') return;
+          if (!state.senderTabletConn || !state.senderTabletConn.open) {
+            if (!fromOffer) showToast('Bitte zuerst mit dem Tablet verbinden.', 'warning', 3000);
+            return;
+          }
+          if (state.phoneClipSync) {
+            if (!fromOffer) showToast('Clip-Sync läuft bereits.', 'warning', 2200);
+            return;
+          }
+          try {
+            const localClips = await getAllClipsFromDB();
+            const haveIds = localClips.map(c => c.id);
+            if (!fromOffer) setClipSyncProgressUI(true, '🔄 Vergleiche Clip-Ordner mit Tablet...', 2);
+            state.senderTabletConn.send({ type: 'clip-sync-req', haveIds, clipId: singleClipId || null });
+          } catch (err) {
+            setClipSyncProgressUI(false);
+            showToast('Clip-Sync konnte nicht gestartet werden: ' + err.message, 'error');
+          }
+        }
+
+        function cancelPhoneClipSync(notifyTablet = true) {
+          const rx = state.phoneClipSync;
+          state.phoneClipSync = null;
+          setClipSyncProgressUI(false);
+          if (rx && notifyTablet && state.senderTabletConn && state.senderTabletConn.open) {
+            try { state.senderTabletConn.send({ type: 'clip-sync-cancel', syncId: rx.syncId }); } catch (_) {}
+          }
+          if (rx && rx.wasProxy && state.senderTabletConn && state.senderTabletConn.open && !state.senderIsTransferring) {
+            setTimeout(() => {
+              if (state.senderProxyActive && !state.phoneClipSync && !state.senderIsTransferring && state.senderTabletConn && state.senderTabletConn.open) {
+                startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps, state.senderProxyTargetShort, state.senderProxyPreviewBps, true);
+              }
+            }, 300);
+          }
+          updateClipSyncBarUI();
+        }
+
+        async function handlePhoneClipSyncMessage(msg) {
+          if (msg.type === 'clip-sync-begin') {
+            const wasProxy = !!state.senderProxyActive;
+            // Live-Call & Aufnahme kurz anhalten -> 100 % WLAN-Bandbreite für Clip-Sync!
+            stopSenderSegmentRecorder();
+            closeSenderLiveCall();
+            state.phoneClipSync = {
+              syncId: msg.syncId,
+              totalClips: Number(msg.totalClips || 0),
+              totalBytes: Number(msg.totalBytes || 0),
+              receivedBytes: 0,
+              savedCount: 0,
+              wasProxy,
+              cur: null
+            };
+            if ($('sender-mode-stat')) $('sender-mode-stat').textContent = `Modus: 📥 Empfange ${msg.totalClips} Clip(s) vom Tablet...`;
+            setClipSyncProgressUI(true, `📥 Empfange ${msg.totalClips} Clip(s) vom Tablet... 0 %`, 2);
+            updateClipSyncBarUI();
+          } else if (msg.type === 'clip-sync-meta') {
+            const rx = state.phoneClipSync;
+            if (!rx || rx.syncId !== msg.syncId) return;
+            const partsMeta = Array.isArray(msg.partsMeta) ? msg.partsMeta : [];
+            rx.cur = {
+              clipIdx: msg.clipIdx,
+              clipMeta: msg.clipMeta || {},
+              partsMeta,
+              parts: partsMeta.map(pm => ({
+                chunks: new Array(Math.max(1, Math.ceil((pm.bytes || 1) / PROXY_CHUNK_BYTES))),
+                totalLen: 0
+              }))
+            };
+          } else if (msg.type === 'clip-sync-chunk' && msg.data) {
+            const rx = state.phoneClipSync;
+            if (!rx || rx.syncId !== msg.syncId || !rx.cur || rx.cur.clipIdx !== msg.clipIdx) return;
+            const part = rx.cur.parts[msg.partIdx];
+            if (!part) return;
+            const raw = msg.data instanceof ArrayBuffer
+              ? new Uint8Array(msg.data)
+              : (msg.data.buffer ? new Uint8Array(msg.data.buffer, msg.data.byteOffset, msg.data.byteLength) : null);
+            if (!raw) return;
+            if (!part.chunks[msg.chunkIdx]) {
+              part.chunks[msg.chunkIdx] = raw;
+              part.totalLen += raw.byteLength;
+              rx.receivedBytes += raw.byteLength;
+            }
+            const pct = rx.totalBytes > 0 ? Math.min(99, (rx.receivedBytes / rx.totalBytes) * 100) : ((rx.cur.clipIdx + 0.5) / Math.max(1, rx.totalClips) * 100);
+            setClipSyncProgressUI(true, `📥 Empfange Clip ${rx.cur.clipIdx + 1}/${rx.totalClips} „${rx.cur.clipMeta.name || 'Clip'}“ · ${Math.round(pct)} % (${formatBytes(rx.receivedBytes)})`, pct);
+          } else if (msg.type === 'clip-sync-clip-done') {
+            const rx = state.phoneClipSync;
+            if (!rx || rx.syncId !== msg.syncId || !rx.cur || rx.cur.clipIdx !== msg.clipIdx) return;
+            try {
+              const record = rx.cur.clipMeta;
+              const cam1Segs = [];
+              const cam2Segs = [];
+              for (let pi = 0; pi < rx.cur.partsMeta.length; pi++) {
+                const pm = rx.cur.partsMeta[pi];
+                const p = rx.cur.parts[pi];
+                let fullBuf;
+                const validChunks = p.chunks.filter(Boolean);
+                if (validChunks.length === 1 && validChunks[0].byteOffset === 0 && validChunks[0].byteLength === validChunks[0].buffer.byteLength) {
+                  fullBuf = validChunks[0].buffer;
+                } else {
+                  const merged = new Uint8Array(p.totalLen);
+                  let pos = 0;
+                  for (const ch of validChunks) { merged.set(ch, pos); pos += ch.byteLength; }
+                  fullBuf = merged.buffer;
+                }
+                if (pm.kind === 'cam1') {
+                  cam1Segs.push({ buffer: fullBuf, duration: pm.duration || 2, wallStartMs: pm.wallStartMs || 0, wallEndMs: pm.wallEndMs || 0 });
+                } else if (pm.kind === 'cam2') {
+                  cam2Segs.push({ buffer: fullBuf, duration: pm.duration || 2, wallStartMs: pm.wallStartMs || 0, wallEndMs: pm.wallEndMs || 0 });
+                } else if (pm.kind === 'audio' && record.audioTrack) {
+                  record.audioTrack.buffer = fullBuf;
+                }
+              }
+              record.cam1Segments = cam1Segs;
+              record.cam2Segments = cam2Segs.length > 0 ? cam2Segs : null;
+              rx.cur = null;
+              await saveClipToDB(record);
+              rx.savedCount += 1;
+              await refreshClipsFromDB();
+              if (state.senderTabletConn && state.senderTabletConn.open) {
+                state.senderTabletConn.send({ type: 'clip-sync-ack', syncId: rx.syncId, clipIdx: msg.clipIdx });
+              }
+            } catch (err) {
+              showToast('Clip-Speicherfehler beim Sync: ' + err.message, 'error');
+              cancelPhoneClipSync(true);
+            }
+          } else if (msg.type === 'clip-sync-done') {
+            const rx = state.phoneClipSync;
+            const wasProxy = rx ? rx.wasProxy : false;
+            state.phoneClipSync = null;
+            setClipSyncProgressUI(false);
+            await refreshClipsFromDB();
+            if (msg.alreadyUpToDate) {
+              showToast('✅ Clip-Ordner ist bereits aktuell (alle Clips vom Tablet sind schon vorhanden).', 'info', 3200);
+            } else {
+              const cnt = Number(msg.syncedCount || (rx ? rx.savedCount : 0));
+              showToast(`✅ ${cnt} Clip(s) vom Tablet in deinen Clip-Ordner synchronisiert!`, 'success', 4200);
+            }
+            if (wasProxy && state.senderProxyActive && state.senderTabletConn && state.senderTabletConn.open && !state.senderIsTransferring) {
+              setTimeout(() => {
+                if (state.senderProxyActive && !state.phoneClipSync && !state.senderIsTransferring && state.senderTabletConn && state.senderTabletConn.open) {
+                  startSenderProxyMode(state.senderProxyClipSec, state.senderProxyPreviewFps, state.senderProxyTargetShort, state.senderProxyPreviewBps, true);
+                }
+              }, 300);
+            }
+            updateClipSyncBarUI();
+          } else if (msg.type === 'clip-sync-cancel') {
+            cancelPhoneClipSync(false);
+            showToast('Clip-Synchronisierung abgebrochen.', 'warning', 2400);
+          }
+        }
+
+        function openClipsModal() { refreshClipsFromDB().then(() => updateClipSyncBarUI()); updateClipSyncBarUI(); if ($('modal-clips')) $('modal-clips').classList.remove('hidden'); }
         function closeClipsModal() {
+          clearSpeedZonePreview();
           stopClipSyncRaf();
           cleanupExternalAudioUrl();
           if (isClipInFullscreen()) exitClipFullscreen();
@@ -9315,6 +9882,9 @@
           stopSenderPreviewFpsMonitor();
           stopSenderProxyMode(true);
           cancelActiveProxyTransfer(false);
+          state.clipSyncAbort = true;
+          state.clipSyncQueue = [];
+          if (state.phoneClipSync) cancelPhoneClipSync(false);
           if (state.proxyConfigTimer) { clearTimeout(state.proxyConfigTimer); state.proxyConfigTimer = null; }
           stopSenderSegmentRecorder();
           if (state.senderRateTimer) { clearInterval(state.senderRateTimer); state.senderRateTimer = null; }
@@ -9580,6 +10150,7 @@
           startClipSyncRaf();
         });
         bind('clipVideo1', 'pause', () => {
+          if (state.spdPreviewRange) clearSpeedZonePreview();
           stopClipSyncRaf();
           syncExternalAudioPreview(0, false);
           if ($('cp-btn-play')) $('cp-btn-play').textContent = '▶ Play';
@@ -9615,6 +10186,7 @@
         });
 
         function stepClipFrame(deltaFrames) {
+          if (state.spdPreviewRange) clearSpeedZonePreview();
           stopClipSyncRaf();
           if ($('clipVideo1')) $('clipVideo1').pause();
           if ($('clipVideo2')) $('clipVideo2').pause();
@@ -9891,13 +10463,59 @@
           renderAudioTrackUI();
           showToast(`✅ Tempo-Bereich ${formatTime(s)} – ${formatTime(e)} (${state.spdDraftRate}x) gespeichert!`, 'success', 2600);
         });
+        bind('btn-spd-preview', 'click', () => {
+          if (!state.activeClip || !state.cpPlayer1) return;
+          if (state.spdPreviewRange) {
+            clearSpeedZonePreview();
+            if ($('clipVideo1')) $('clipVideo1').pause();
+            if ($('clipVideo2')) $('clipVideo2').pause();
+            return;
+          }
+          const s = Math.min(state.spdDraftStart, state.spdDraftEnd);
+          const e = Math.max(state.spdDraftStart, state.spdDraftEnd);
+          const zones = state.activeClip.speedZones || [];
+          // Wenn der aktuelle Start–Ende-Bereich einer gespeicherten Tempo-Zone entspricht, nutze deren Tempo
+          const match = zones.find(z => Math.abs(z.start - s) < 0.15 && Math.abs(z.end - e) < 0.15);
+          if (e - s >= 0.15) {
+            playSpeedZonePreview(s, e, match ? match.rate : state.spdDraftRate);
+          } else if (zones.length > 0) {
+            playSpeedZonePreview(zones[0].start, zones[0].end, zones[0].rate);
+          } else {
+            showToast('Bitte zuerst Start & Ende für den Tempo-Ausschnitt setzen.', 'warning', 2600);
+          }
+        });
         bind('btn-spd-clear-all', 'click', async () => {
           if (!state.activeClip) return;
+          clearSpeedZonePreview();
           state.activeClip.speedZones = [];
           await saveClipToDB(state.activeClip);
           renderSpeedZonesUI();
           renderAudioTrackUI();
           showToast('Alle Tempo-Bereiche gelöscht.', 'info', 2000);
+        });
+        bind('btn-clip-sync-all', 'click', () => {
+          if (state.mode === 'tablet') startTabletClipSyncToPhones(null);
+          else if (state.mode === 'cam1' || state.mode === 'cam2') requestClipSyncFromTablet(null, false);
+        });
+        bind('btn-sender-sync-clips', 'click', () => {
+          openClipsModal();
+          requestClipSyncFromTablet(null, false);
+        });
+        bind('btn-cancel-clip-sync', 'click', () => {
+          if (state.clipSyncTx) {
+            state.clipSyncAbort = true;
+            state.clipSyncQueue = [];
+            if (state.clipSyncAckResolver) { const r = state.clipSyncAckResolver; state.clipSyncAckResolver = null; r(false); }
+          } else if (state.phoneClipSync) {
+            cancelPhoneClipSync(true);
+            showToast('Clip-Synchronisierung abgebrochen.', 'warning', 2400);
+          } else {
+            setClipSyncProgressUI(false);
+          }
+        });
+        bind('cp-btn-download', 'click', downloadActiveClipFile);
+        bind('cp-btn-sync-one', 'click', () => {
+          if (state.activeClip) startTabletClipSyncToPhones(state.activeClip.id);
         });
 
         // Scroll- & Tipp-Schutz für alle Schieberegler in den Studio-Reitern:
