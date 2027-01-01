@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.61 – 9 Zoom-Kurven (Exponentiell, Ease-In/Out, Optisch, Puls) &amp; 1 Test-Button je Phase</title>
+  <title>DelayCam v6.62 – Klickbare Zoom-Zeilen (inkl. Lupe/Wert) &amp; saubere grüne Aktiv-Markierung</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.61)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.62)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -798,6 +798,14 @@
     .zphase-pt-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
       padding: 4px 7px; border-radius: 6px; background: var(--bg-surface); border: 1px solid transparent;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .zphase-pt-row.zphase-pt-clickable { cursor: pointer; }
+    @media (hover: hover) {
+      .zphase-pt-row.zphase-pt-clickable:hover:not(.zkf-active) {
+        border-color: rgba(34, 211, 238, 0.55);
+        background: var(--bg-card-hover);
+      }
     }
     .zphase-pt-row.zkf-active {
       border-color: var(--emerald);
@@ -858,13 +866,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.61 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.62 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.61</span>
+      <span class="version-badge">v6.62</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -885,7 +893,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.61</span>
+        <span class="version-badge">v6.62</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -928,15 +936,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.61: Nur noch 1 ▶ Test-Button direkt je Zoom-Phase + 9 Zoom-Kurven (Exponentiell ansteigend/abbremsend, Erst langsam→schnell, Erst schnell→langsam, Optischer Objektiv-Zoom, Kino S-Kurve &amp; Puls rein/raus) – global &amp; einzeln je Phase wählbar!
+          Neu in v6.62: Komplette Start-/Ende-Zeile einer Zoom-Phase anklickbar (inkl. Lupe &amp; Zoom-Text) und ohne überflüssigen „● Aktiv“-Text – die grüne Umrandung zeigt den aktiven Punkt klar an!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.61</strong></span>
-      <span class="version-badge">v6.61</span>
+      <span><strong>DelayCam v6.62</strong></span>
+      <span class="version-badge">v6.62</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1246,7 +1254,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.61</span>
+          <span class="version-badge">v6.62</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2022,7 +2030,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.61: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.62: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2038,7 +2046,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.61
+       HAUPTANWENDUNG: DelayCam v6.62
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2052,7 +2060,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.61';
+        const APP_VERSION = 'v6.62';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -4289,7 +4297,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.61 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.62 aktiv?`);
                 }
                 return;
               }
@@ -8178,8 +8186,8 @@
             const endTagLabel = phEasing === 'punch' ? '🎯 Peak/Ende' : '🏁 Ende';
 
             const endRowHtml = ph.end
-              ? `<div class="zphase-pt-row${isEndAct ? ' zkf-active' : ''}">
-                   <span class="cut-item-time" data-act="jump-end">${endTagLabel} · ${formatTime(ph.end.time)}${isEndAct ? ' <small style="color:#6ee7b7;font-weight:800;">● Aktiv</small>' : ''}</span>
+              ? `<div class="zphase-pt-row zphase-pt-clickable${isEndAct ? ' zkf-active' : ''}" data-act="jump-end" title="Antippen, um zu diesem Zoom-Punkt zu springen &amp; ihn zu bearbeiten">
+                   <span class="cut-item-time">${endTagLabel} · ${formatTime(ph.end.time)}</span>
                    <span style="font-weight: 800; color: #fde68a;">${formatZoomPointBrief(ph.end)}</span>
                    <div class="control-group">
                      <button class="btn btn-xs" data-act="e-m1" type="button">-0.1s</button>
@@ -8203,8 +8211,8 @@
                   <button class="btn btn-xs btn-danger" data-act="del" type="button" title="Zoom-Phase löschen">✕</button>
                 </div>
               </div>
-              <div class="zphase-pt-row${isStartAct ? ' zkf-active' : ''}">
-                <span class="cut-item-time" data-act="jump-start">📍 Start · ${formatTime(ph.start.time)}${isStartAct ? ' <small style="color:#6ee7b7;font-weight:800;">● Aktiv</small>' : ''}</span>
+              <div class="zphase-pt-row zphase-pt-clickable${isStartAct ? ' zkf-active' : ''}" data-act="jump-start" title="Antippen, um zu diesem Zoom-Punkt zu springen &amp; ihn zu bearbeiten">
+                <span class="cut-item-time">📍 Start · ${formatTime(ph.start.time)}</span>
                 <span style="font-weight: 800; color: var(--cyan-bright);">${formatZoomPointBrief(ph.start)}</span>
                 <div class="control-group">
                   <button class="btn btn-xs" data-act="s-m1" type="button">-0.1s</button>
@@ -8233,9 +8241,17 @@
               renderVideoFxUI();
               syncGeoSlidersDisplayFromGeo(pt);
             };
-            card.querySelector('[data-act="jump-start"]').addEventListener('click', () => jumpToPoint('start'));
+            card.querySelector('[data-act="jump-start"]').addEventListener('click', (e) => {
+              if (e.target && e.target.closest('button')) return;
+              jumpToPoint('start');
+            });
             const je = card.querySelector('[data-act="jump-end"]');
-            if (je) je.addEventListener('click', () => jumpToPoint('end'));
+            if (je) {
+              je.addEventListener('click', (e) => {
+                if (e.target && e.target.closest('button')) return;
+                jumpToPoint('end');
+              });
+            }
 
             const tgtBtn = card.querySelector('[data-act="tgt"]');
             if (tgtBtn) {
@@ -8294,12 +8310,12 @@
               state.geoLiveScratch = false;
               saveVideoFxChanges(true);
             };
-            card.querySelector('[data-act="s-m1"]').addEventListener('click', () => shiftPt('start', -0.1));
-            card.querySelector('[data-act="s-p1"]').addEventListener('click', () => shiftPt('start', 0.1));
+            card.querySelector('[data-act="s-m1"]').addEventListener('click', (e) => { e.stopPropagation(); shiftPt('start', -0.1); });
+            card.querySelector('[data-act="s-p1"]').addEventListener('click', (e) => { e.stopPropagation(); shiftPt('start', 0.1); });
             const em1 = card.querySelector('[data-act="e-m1"]');
-            if (em1) em1.addEventListener('click', () => shiftPt('end', -0.1));
+            if (em1) em1.addEventListener('click', (e) => { e.stopPropagation(); shiftPt('end', -0.1); });
             const ep1 = card.querySelector('[data-act="e-p1"]');
-            if (ep1) ep1.addEventListener('click', () => shiftPt('end', 0.1));
+            if (ep1) ep1.addEventListener('click', (e) => { e.stopPropagation(); shiftPt('end', 0.1); });
 
             card.querySelector('[data-act="del"]').addEventListener('click', (e) => {
               e.stopPropagation();
@@ -8656,7 +8672,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.61'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.62'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -10245,7 +10261,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.61)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.62)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
