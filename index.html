@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.53 – Aufgeräumtes Clip-Studio (ohne doppelte Download-/Test-Buttons), Clip-Sync &amp; Mehrfachlöschen</title>
+  <title>DelayCam v6.54 – Perspektiv-Sprungbuttons &amp; Dynamischer Keyframe-Zoom (interpolierend)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.53)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.54)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -633,6 +633,22 @@
       background: linear-gradient(90deg, #ec4899, #a855f7);
       border-radius: 4px;
     }
+    .zoom-timeline-bar {
+      position: relative; width: 100%; height: 12px; border-radius: 6px;
+      overflow: hidden; background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border);
+    }
+    .zoom-timeline-span {
+      position: absolute; top: 2px; bottom: 2px;
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.45), rgba(34, 211, 238, 0.88));
+      border-radius: 4px;
+    }
+    .zoom-kf-dot {
+      position: absolute; top: 50%; width: 9px; height: 9px;
+      background: #fde68a; border: 1.5px solid #042f2e;
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 6px rgba(34, 211, 238, 0.8);
+      pointer-events: none;
+    }
 
     .studio-subcard {
       background: var(--bg-surface); border: 1px solid var(--border);
@@ -801,13 +817,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.53 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.54 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.53</span>
+      <span class="version-badge">v6.54</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -828,7 +844,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.53</span>
+        <span class="version-badge">v6.54</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -871,15 +887,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.53: Überflüssigen Download-Button neben Löschen und doppelten „Ausschnitt testen“-Button entfernt (▶ Test direkt je Tempo-Bereich bleibt aktiv) + Clip-Sync &amp; Mehrfachlöschen!
+          Neu in v6.54: Vor-/Zurück-Buttons für Perspektiv-Übergänge neben Neustart (ohne „An Handys“-Button) + Dynamischer Keyframe-Zoom (fließende Interpolation von Zoom, Ausschnitt &amp; Horizont in Vorschau &amp; Export)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.53</strong></span>
-      <span class="version-badge">v6.53</span>
+      <span><strong>DelayCam v6.54</strong></span>
+      <span class="version-badge">v6.54</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1189,7 +1205,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.53</span>
+          <span class="version-badge">v6.54</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1304,6 +1320,7 @@
           <div id="cp-cut-bar" class="cut-bar hidden" title="Kamera-Schnitt (Cyan = Cam 1, Lila = Cam 2, Grün = Beide nebeneinander)"></div>
           <div id="cp-speed-bar" class="speed-bar hidden" title="Tempo-Bereiche (Gelb = Zeitlupe, Grün = Zeitraffer)"></div>
           <div id="cp-audio-bar" class="audio-timeline-bar hidden" title="Audio-Spur Position im Video"></div>
+          <div id="cp-zoom-bar" class="zoom-timeline-bar hidden" title="Dynamischer Zoom (Keyframes: Cyan-Verlauf &amp; gelbe Rauten)"></div>
         </div>
         </div>
 
@@ -1312,11 +1329,10 @@
           <div class="control-group">
             <button id="cp-btn-play" class="btn btn-primary" type="button" style="min-width: 112px;">▶ Play</button>
             <button id="cp-btn-restart" class="btn" type="button" title="An den Anfang (bzw. Zuschnitt-Start) springen">↺ Neustart</button>
+            <button id="cp-btn-cut-prev" class="btn btn-sm btn-purple hidden" type="button" title="Zum vorherigen Perspektiv-Übergang springen">⏮ Übergang</button>
+            <button id="cp-btn-cut-next" class="btn btn-sm btn-purple hidden" type="button" title="Zum nächsten Perspektiv-Übergang springen">Übergang ⏭</button>
           </div>
-          <div class="control-group">
-            <button id="cp-btn-sync-one" class="btn btn-purple btn-sm hidden" type="button" title="Diesen Clip direkt in den Clip-Ordner der verbundenen Handys übertragen">📲 An Handys</button>
-            <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
-          </div>
+          <button id="cp-btn-delete" class="btn btn-danger btn-sm" type="button">🗑️ Löschen</button>
         </div>
 
         <!-- =========================================================
@@ -1545,7 +1561,7 @@
 
             <div class="inline-range-row">
               <span style="font-weight: 700; color: var(--cyan-bright);">🔍 Zoom: <strong id="txt-fx-zoom">1.00x</strong></span>
-              <input id="rng-fx-zoom" type="range" min="1" max="2.5" step="0.05" value="1" />
+              <input id="rng-fx-zoom" type="range" min="1" max="3" step="0.05" value="1" />
               <button id="btn-fx-zoom-r" class="btn btn-xs" type="button">1x</button>
             </div>
             <div class="inline-range-row">
@@ -1562,6 +1578,28 @@
               <span style="font-weight: 700; color: #fde68a;">📐 Horizont: <strong id="txt-fx-rot">0.0°</strong></span>
               <input id="rng-fx-rot" type="range" min="-10" max="10" step="0.5" value="0" />
               <button id="btn-fx-rot-r" class="btn btn-xs" type="button">0°</button>
+            </div>
+
+            <!-- Dynamischer Zoom (Keyframes mit fließender Interpolation) -->
+            <div class="fx-divider">
+              <div class="studio-subcard-title">
+                <span>🎥 Dynamischer Zoom (Keyframes)</span>
+                <div class="control-group">
+                  <span id="geo-kf-pill" class="pill">Statisch</span>
+                  <select id="sel-fx-zoomeasing" class="select-input" style="width: auto; min-height: 30px; padding: 2px 8px; font-size: 0.78rem;" title="Art der Zoom-Interpolation zwischen zwei Punkten">
+                    <option value="smooth" selected>🌊 Weich (Ease)</option>
+                    <option value="linear">📏 Linear</option>
+                  </select>
+                </div>
+              </div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">
+                Stelle oben Zoom &amp; Position ein, tippe <strong>Zoom-Punkt hier setzen</strong>, spule zu einem späteren Zeitpunkt, passe den Zoom neu an und setze den nächsten Punkt – dazwischen wird fließend interpoliert.
+              </div>
+              <div class="control-row">
+                <button id="btn-zkf-add" class="btn btn-sm btn-emerald" type="button">📍 Zoom-Punkt hier setzen</button>
+                <button id="btn-zkf-clear" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle Punkte</button>
+              </div>
+              <div id="geo-keyframe-list" class="cut-list"></div>
             </div>
           </div>
 
@@ -1944,7 +1982,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.53: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.54: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -1960,7 +1998,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.53
+       HAUPTANWENDUNG: DelayCam v6.54
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -1974,7 +2012,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.53';
+        const APP_VERSION = 'v6.54';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2024,13 +2062,14 @@
         };
 
         function createDefaultCamFx() {
-          return { brightness: 100, contrast: 100, saturate: 100, warmth: 0, zoom: 1.0, panX: 0, panY: 0, rotate: 0, flipH: false };
+          return { brightness: 100, contrast: 100, saturate: 100, warmth: 0, zoom: 1.0, panX: 0, panY: 0, rotate: 0, flipH: false, keyframes: [] };
         }
         function createDefaultVideoFx() {
           return {
             look: 'none',
             vignette: 0,
             cinemaBars: false,
+            zoomEasing: 'smooth',
             cam1: createDefaultCamFx(),
             cam2: createDefaultCamFx(),
             fadeInSec: 0,
@@ -2054,6 +2093,9 @@
             clip.videoFx = Object.assign(defV, clip.videoFx);
             clip.videoFx.cam1 = Object.assign(createDefaultCamFx(), clip.videoFx.cam1 || {});
             clip.videoFx.cam2 = Object.assign(createDefaultCamFx(), clip.videoFx.cam2 || {});
+            if (!Array.isArray(clip.videoFx.cam1.keyframes)) clip.videoFx.cam1.keyframes = [];
+            if (!Array.isArray(clip.videoFx.cam2.keyframes)) clip.videoFx.cam2.keyframes = [];
+            if (clip.videoFx.zoomEasing !== 'linear' && clip.videoFx.zoomEasing !== 'smooth') clip.videoFx.zoomEasing = 'smooth';
           }
           if (!clip.audioFx || typeof clip.audioFx !== 'object') {
             clip.audioFx = createDefaultAudioFx();
@@ -2259,6 +2301,7 @@
           exportCodec: 'auto',
           fxEditTarget: 'both',
           fxCompareOriginal: false,
+          geoLiveScratch: false,
           previewAudioGraph: null,
           previewAudioGraphs: new WeakMap(),
           extAudioUrl: null,
@@ -4107,7 +4150,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.53 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.54 aktiv?`);
                 }
                 return;
               }
@@ -6201,14 +6244,80 @@
           return parts.length > 0 ? parts.join(' ') : 'none';
         }
 
+        function normalizeZoomKeyframes(kfs, maxDur = 3600) {
+          if (!Array.isArray(kfs)) return [];
+          const cleaned = kfs
+            .filter(k => k && typeof k.time === 'number' && Number.isFinite(k.time))
+            .map(k => ({
+              time: Number(clamp(k.time, 0, Math.max(0.2, maxDur)).toFixed(2)),
+              zoom: Number(clamp(Number(k.zoom) || 1, 1.0, 3.0).toFixed(2)),
+              panX: Math.round(clamp(Number(k.panX) || 0, -45, 45)),
+              panY: Math.round(clamp(Number(k.panY) || 0, -45, 45)),
+              rotate: Number(clamp(Number(k.rotate) || 0, -10, 10).toFixed(1))
+            }))
+            .sort((a, b) => a.time - b.time);
+          // Doppelte Zeitpunkte innerhalb 0.04s zusammenführen
+          const dedup = [];
+          for (const k of cleaned) {
+            if (dedup.length > 0 && Math.abs(dedup[dedup.length - 1].time - k.time) < 0.04) {
+              dedup[dedup.length - 1] = k;
+            } else {
+              dedup.push(k);
+            }
+          }
+          return dedup;
+        }
+
+        function getEffectiveCamGeoAtTime(camAdj, srcTimeSec = 0, easingMode = 'smooth', useStaticScratch = false) {
+          const c = camAdj || createDefaultCamFx();
+          const kfs = Array.isArray(c.keyframes) ? c.keyframes : [];
+          if (useStaticScratch || kfs.length === 0) {
+            return {
+              zoom: clamp(Number(c.zoom) || 1, 1.0, 3.0),
+              panX: Number(c.panX) || 0,
+              panY: Number(c.panY) || 0,
+              rotate: Number(c.rotate) || 0,
+              flipH: !!c.flipH
+            };
+          }
+          if (kfs.length === 1 || srcTimeSec <= kfs[0].time) {
+            const k = kfs[0];
+            return { zoom: k.zoom, panX: k.panX, panY: k.panY, rotate: k.rotate, flipH: !!c.flipH };
+          }
+          const last = kfs[kfs.length - 1];
+          if (srcTimeSec >= last.time) {
+            return { zoom: last.zoom, panX: last.panX, panY: last.panY, rotate: last.rotate, flipH: !!c.flipH };
+          }
+          let k0 = kfs[0], k1 = last;
+          for (let i = 0; i < kfs.length - 1; i++) {
+            if (srcTimeSec >= kfs[i].time && srcTimeSec <= kfs[i + 1].time) {
+              k0 = kfs[i];
+              k1 = kfs[i + 1];
+              break;
+            }
+          }
+          const span = Math.max(0.001, k1.time - k0.time);
+          const u = clamp((srcTimeSec - k0.time) / span, 0, 1);
+          const e = (easingMode === 'linear') ? u : (u * u * (3 - 2 * u));
+          return {
+            zoom: k0.zoom + (k1.zoom - k0.zoom) * e,
+            panX: k0.panX + (k1.panX - k0.panX) * e,
+            panY: k0.panY + (k1.panY - k0.panY) * e,
+            rotate: k0.rotate + (k1.rotate - k0.rotate) * e,
+            flipH: !!c.flipH
+          };
+        }
+
         function buildCssTransformForCam(camAdj) {
           const c = camAdj || createDefaultCamFx();
           const parts = [];
-          if (c.panX || c.panY) parts.push(`translate(${c.panX || 0}%, ${c.panY || 0}%)`);
+          if (Math.abs(c.panX || 0) > 0.02 || Math.abs(c.panY || 0) > 0.02) {
+            parts.push(`translate(${(c.panX || 0).toFixed(2)}%, ${(c.panY || 0).toFixed(2)}%)`);
+          }
           const z = c.zoom || 1;
           const sx = c.flipH ? -z : z;
-          if (Math.abs(z - 1) > 0.005 || c.flipH) parts.push(`scale(${sx.toFixed(3)}, ${z.toFixed(3)})`);
-          if (c.rotate) parts.push(`rotate(${c.rotate}deg)`);
+          if (Math.abs(z - 1) > 0.002 || c.flipH) parts.push(`scale(${sx.toFixed(4)}, ${z.toFixed(4)})`);
+          if (Math.abs(c.rotate || 0) > 0.02) parts.push(`rotate(${(c.rotate || 0).toFixed(2)}deg)`);
           return parts.length > 0 ? parts.join(' ') : 'none';
         }
 
@@ -6220,6 +6329,22 @@
           return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
         }
 
+        function syncGeoSlidersDisplayFromGeo(geo) {
+          if (!geo) return;
+          const z = clamp(geo.zoom || 1, 1.0, 3.0);
+          const px = Math.round(geo.panX || 0);
+          const py = Math.round(geo.panY || 0);
+          const rot = Number((geo.rotate || 0).toFixed(1));
+          if ($('rng-fx-zoom') && document.activeElement !== $('rng-fx-zoom')) $('rng-fx-zoom').value = z.toFixed(2);
+          if ($('txt-fx-zoom')) $('txt-fx-zoom').textContent = `${z.toFixed(2)}x`;
+          if ($('rng-fx-panx') && document.activeElement !== $('rng-fx-panx')) $('rng-fx-panx').value = px;
+          if ($('txt-fx-panx')) $('txt-fx-panx').textContent = `${px > 0 ? '+' : ''}${px} %`;
+          if ($('rng-fx-pany') && document.activeElement !== $('rng-fx-pany')) $('rng-fx-pany').value = py;
+          if ($('txt-fx-pany')) $('txt-fx-pany').textContent = `${py > 0 ? '+' : ''}${py} %`;
+          if ($('rng-fx-rot') && document.activeElement !== $('rng-fx-rot')) $('rng-fx-rot').value = rot;
+          if ($('txt-fx-rot')) $('txt-fx-rot').textContent = `${rot > 0 ? '+' : ''}${rot.toFixed(1)}°`;
+        }
+
         function applyPreviewVideoFx(curSrcSec = null) {
           const clip = state.activeClip;
           const v1 = $('clipVideo1'), v2 = $('clipVideo2');
@@ -6228,16 +6353,30 @@
           const vfx = clip.videoFx;
           const look = VIDEO_LOOKS[vfx.look || 'none'] || VIDEO_LOOKS.none;
           const isCmp = !!state.fxCompareOriginal;
+          const srcT = curSrcSec !== null ? curSrcSec : (state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0);
+          const easing = vfx.zoomEasing || 'smooth';
+          const isDual = isActiveClipDual();
+          const scratch1 = state.geoLiveScratch && (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1');
+          const scratch2 = state.geoLiveScratch && isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2');
+          const geo1 = getEffectiveCamGeoAtTime(vfx.cam1, srcT, easing, scratch1);
+          const geo2 = getEffectiveCamGeoAtTime(vfx.cam2, srcT, easing, scratch2);
 
           if ($('cp-compare-badge')) $('cp-compare-badge').classList.toggle('hidden', !isCmp);
 
           if (v1) {
             v1.style.filter = isCmp ? 'none' : buildCssFilterForCam(vfx, vfx.cam1);
-            v1.style.transform = isCmp ? 'none' : buildCssTransformForCam(vfx.cam1);
+            v1.style.transform = isCmp ? 'none' : buildCssTransformForCam(geo1);
           }
           if (v2) {
             v2.style.filter = isCmp ? 'none' : buildCssFilterForCam(vfx, vfx.cam2);
-            v2.style.transform = isCmp ? 'none' : buildCssTransformForCam(vfx.cam2);
+            v2.style.transform = isCmp ? 'none' : buildCssTransformForCam(geo2);
+          }
+
+          // Bei aktiven Zoom-Keyframes die Regler im Zoom-Reiter live mitbewegen (sofern gerade nicht manuell gegriffen wird)
+          const targetCamObj = (state.fxEditTarget === 'cam2' && isDual) ? vfx.cam2 : vfx.cam1;
+          const targetScratch = (state.fxEditTarget === 'cam2' && isDual) ? scratch2 : scratch1;
+          if (!targetScratch && state.activeStudioTab === 'geo' && targetCamObj.keyframes && targetCamObj.keyframes.length > 0) {
+            syncGeoSlidersDisplayFromGeo((state.fxEditTarget === 'cam2' && isDual) ? geo2 : geo1);
           }
 
           // Look-Tint-Overlay in Vorschau
@@ -6285,7 +6424,6 @@
           });
 
           // Zeitabhängige Vorschau-Overlays (Fade-In/Out, Titel, Stoppuhr)
-          const srcT = curSrcSec !== null ? curSrcSec : (state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0);
           const trim = getClipTrimBounds(clip);
           const zones = state.previewSpeedZones ? (clip.speedZones || []) : [];
           const outNow = Math.max(0, sourceTimeToOutputTime(srcT, zones, trim.start));
@@ -6878,6 +7016,7 @@
           ensureClipFx(clip);
           state.fxEditTarget = 'both';
           state.fxCompareOriginal = false;
+          state.geoLiveScratch = false;
           if (typeof clip.syncOffsetMs !== 'number') clip.syncOffsetMs = clip.autoSyncOffsetMs || 0;
           if (typeof clip.autoSyncRate !== 'number') clip.autoSyncRate = 1.0;
 
@@ -6891,7 +7030,6 @@
           state.spdDraftStart = 0;
           state.spdDraftEnd = Math.min(3, clip.durationSec || 3);
           clearSpeedZonePreview();
-          updateClipPlayerActionButtons();
 
           if ($('cp-btn-delete')) $('cp-btn-delete').textContent = '🗑️ Löschen';
           if ($('cp-unmute-float')) $('cp-unmute-float').classList.add('hidden');
@@ -6909,6 +7047,8 @@
           if ($('cp-meta-badge')) $('cp-meta-badge').textContent = `${clip.durationSec || 0}s · ${clip.width || 1280}×${clip.height || 720} · ${formatBytes(clip.sizeBytes || 0)}`;
           if ($('cp-layout-group')) $('cp-layout-group').classList.toggle('hidden', !isDual);
           if ($('cp-fs-layout-cycle')) $('cp-fs-layout-cycle').classList.toggle('hidden', !isDual);
+          if ($('cp-btn-cut-prev')) $('cp-btn-cut-prev').classList.toggle('hidden', !isDual);
+          if ($('cp-btn-cut-next')) $('cp-btn-cut-next').classList.toggle('hidden', !isDual);
           if ($('director-studio-section')) $('director-studio-section').classList.remove('hidden');
           if ($('tab-btn-cuts')) $('tab-btn-cuts').classList.toggle('hidden', !isDual);
           if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
@@ -7088,6 +7228,7 @@
 
         function seekBothClipPlayers(t1Sec, keepSpdPreview = false) {
           if (!keepSpdPreview && state.spdPreviewRange) clearSpeedZonePreview();
+          state.geoLiveScratch = false;
           const clampedT1 = Math.max(0, t1Sec);
           if (state.cpPlayer1) state.cpPlayer1.seekTo(clampedT1);
           if (state.cpPlayer2 && isActiveClipDual()) {
@@ -7101,6 +7242,7 @@
         }
 
         function attemptClipPlaySync() {
+          state.geoLiveScratch = false;
           stopSoloAudioPreview();
           const v1 = $('clipVideo1'), v2 = $('clipVideo2');
           const isDual = isActiveClipDual();
@@ -7524,7 +7666,126 @@
         function isCamGeoModified(c) {
           if (!c) return false;
           return Math.abs((c.zoom || 1) - 1) > 0.01 || (c.panX || 0) !== 0 || (c.panY || 0) !== 0 ||
-                 Math.abs(c.rotate || 0) > 0.05 || !!c.flipH;
+                 Math.abs(c.rotate || 0) > 0.05 || !!c.flipH || (Array.isArray(c.keyframes) && c.keyframes.length > 0);
+        }
+
+        function renderZoomKeyframesUI() {
+          const clip = state.activeClip;
+          if (!clip) return;
+          ensureClipFx(clip);
+          const vfx = clip.videoFx;
+          const isDual = isActiveClipDual();
+          const targetCam = (state.fxEditTarget === 'cam2' && isDual) ? vfx.cam2 : vfx.cam1;
+          const dur = (state.cpPlayer1 && state.cpPlayer1.getDuration()) || clip.durationSec || 10;
+          vfx.cam1.keyframes = normalizeZoomKeyframes(vfx.cam1.keyframes, dur);
+          vfx.cam2.keyframes = normalizeZoomKeyframes(vfx.cam2.keyframes, dur);
+          const kfs = targetCam.keyframes;
+
+          if ($('sel-fx-zoomeasing')) $('sel-fx-zoomeasing').value = vfx.zoomEasing || 'smooth';
+          if ($('btn-zkf-clear')) $('btn-zkf-clear').classList.toggle('hidden', kfs.length === 0);
+
+          if ($('geo-kf-pill')) {
+            if (kfs.length >= 2) {
+              $('geo-kf-pill').textContent = `${kfs.length} Punkte · ${kfs[0].zoom.toFixed(2)}x → ${kfs[kfs.length - 1].zoom.toFixed(2)}x`;
+              $('geo-kf-pill').className = 'pill ok';
+            } else if (kfs.length === 1) {
+              $('geo-kf-pill').textContent = `1 Punkt (${kfs[0].zoom.toFixed(2)}x) · 2. Punkt setzen`;
+              $('geo-kf-pill').className = 'pill warn';
+            } else {
+              $('geo-kf-pill').textContent = 'Statisch';
+              $('geo-kf-pill').className = 'pill';
+            }
+          }
+
+          // Timeline-Leiste unter dem Scrub-Balken
+          const bar = $('cp-zoom-bar');
+          if (bar) {
+            const allKfs = isDual ? [...vfx.cam1.keyframes, ...vfx.cam2.keyframes] : vfx.cam1.keyframes;
+            bar.classList.toggle('hidden', allKfs.length === 0);
+            bar.innerHTML = '';
+            if (kfs.length >= 2) {
+              const firstPct = clamp((kfs[0].time / Math.max(0.1, dur)) * 100, 0, 100);
+              const lastPct = clamp((kfs[kfs.length - 1].time / Math.max(0.1, dur)) * 100, firstPct, 100);
+              const spanEl = document.createElement('div');
+              spanEl.className = 'zoom-timeline-span';
+              spanEl.style.left = `${firstPct}%`;
+              spanEl.style.width = `${Math.max(1, lastPct - firstPct)}%`;
+              bar.appendChild(spanEl);
+            }
+            const showKfs = kfs.length > 0 ? kfs : allKfs;
+            for (const k of showKfs) {
+              const dot = document.createElement('div');
+              dot.className = 'zoom-kf-dot';
+              dot.style.left = `${clamp((k.time / Math.max(0.1, dur)) * 100, 1, 99)}%`;
+              bar.appendChild(dot);
+            }
+          }
+
+          // Keyframe-Liste rendern
+          const list = $('geo-keyframe-list');
+          if (!list) return;
+          if (kfs.length === 0) {
+            list.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-muted); padding: 2px;">Noch keine Zoom-Punkte (Zoom gilt gleichbleibend für das ganze Video).</div>`;
+            return;
+          }
+          list.innerHTML = '';
+          kfs.forEach((kf, idx) => {
+            const row = document.createElement('div');
+            row.className = 'cut-item';
+            const extraParts = [];
+            if (kf.panX !== 0 || kf.panY !== 0) extraParts.push(`Pos ${kf.panX >= 0 ? '+' : ''}${kf.panX}%/${kf.panY >= 0 ? '+' : ''}${kf.panY}%`);
+            if (Math.abs(kf.rotate) > 0.05) extraParts.push(`${kf.rotate > 0 ? '+' : ''}${kf.rotate.toFixed(1)}°`);
+            const extraStr = extraParts.length > 0 ? ` <small style="color: var(--text-muted); font-weight: 600;">(${extraParts.join(' · ')})</small>` : '';
+            row.innerHTML = `
+              <span class="cut-item-time" data-act="jump">${formatTime(kf.time)}</span>
+              <span style="font-weight: 800; color: var(--cyan-bright);">🔍 ${kf.zoom.toFixed(2)}x${extraStr}</span>
+              <div class="control-group">
+                <button class="btn btn-xs" data-act="m1" type="button">-0.1s</button>
+                <button class="btn btn-xs" data-act="p1" type="button">+0.1s</button>
+                <button class="btn btn-xs btn-danger" data-act="del" type="button" title="Zoom-Punkt löschen">✕</button>
+              </div>
+            `;
+            const applyMutation = async (mutFn) => {
+              const applyCam = (camObj) => {
+                if (!Array.isArray(camObj.keyframes)) camObj.keyframes = [];
+                mutFn(camObj);
+                camObj.keyframes = normalizeZoomKeyframes(camObj.keyframes, dur);
+              };
+              if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') applyCam(vfx.cam1);
+              if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) applyCam(vfx.cam2);
+              state.geoLiveScratch = false;
+              saveVideoFxChanges(true);
+            };
+            row.querySelector('[data-act="jump"]').addEventListener('click', () => {
+              seekBothClipPlayers(kf.time);
+              if ($('cp-slider') && dur > 0) $('cp-slider').value = Math.min(dur, kf.time).toFixed(2);
+              if ($('cp-hud-time')) $('cp-hud-time').textContent = `${formatTime(kf.time)} / ${formatTime(dur)}`;
+              syncGeoSlidersDisplayFromGeo(kf);
+            });
+            row.querySelector('[data-act="m1"]').addEventListener('click', () => {
+              const oldT = kf.time;
+              const newT = Number(Math.max(0, oldT - 0.1).toFixed(2));
+              applyMutation((camObj) => {
+                const hit = camObj.keyframes.find(x => Math.abs(x.time - oldT) < 0.05);
+                if (hit) hit.time = newT;
+              });
+            });
+            row.querySelector('[data-act="p1"]').addEventListener('click', () => {
+              const oldT = kf.time;
+              const newT = Number(Math.min(dur, oldT + 0.1).toFixed(2));
+              applyMutation((camObj) => {
+                const hit = camObj.keyframes.find(x => Math.abs(x.time - oldT) < 0.05);
+                if (hit) hit.time = newT;
+              });
+            });
+            row.querySelector('[data-act="del"]').addEventListener('click', () => {
+              const oldT = kf.time;
+              applyMutation((camObj) => {
+                camObj.keyframes = camObj.keyframes.filter(x => Math.abs(x.time - oldT) >= 0.05);
+              });
+            });
+            list.appendChild(row);
+          });
         }
 
         function renderVideoFxUI() {
@@ -7560,14 +7821,9 @@
           if ($('rng-fx-vig')) $('rng-fx-vig').value = vfx.vignette || 0;
           if ($('txt-fx-vig')) $('txt-fx-vig').textContent = `${vfx.vignette || 0} %`;
 
-          if ($('rng-fx-zoom')) $('rng-fx-zoom').value = targetCam.zoom || 1;
-          if ($('txt-fx-zoom')) $('txt-fx-zoom').textContent = `${(targetCam.zoom || 1).toFixed(2)}x`;
-          if ($('rng-fx-panx')) $('rng-fx-panx').value = targetCam.panX || 0;
-          if ($('txt-fx-panx')) $('txt-fx-panx').textContent = `${targetCam.panX > 0 ? '+' : ''}${targetCam.panX || 0} %`;
-          if ($('rng-fx-pany')) $('rng-fx-pany').value = targetCam.panY || 0;
-          if ($('txt-fx-pany')) $('txt-fx-pany').textContent = `${targetCam.panY > 0 ? '+' : ''}${targetCam.panY || 0} %`;
-          if ($('rng-fx-rot')) $('rng-fx-rot').value = targetCam.rotate || 0;
-          if ($('txt-fx-rot')) $('txt-fx-rot').textContent = `${targetCam.rotate > 0 ? '+' : ''}${(targetCam.rotate || 0).toFixed(1)}°`;
+          const curTGeo = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
+          const displayGeo = getEffectiveCamGeoAtTime(targetCam, curTGeo, vfx.zoomEasing || 'smooth', state.geoLiveScratch);
+          syncGeoSlidersDisplayFromGeo(displayGeo);
           if ($('btn-fx-fliph')) {
             $('btn-fx-fliph').textContent = targetCam.flipH ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
             $('btn-fx-fliph').classList.toggle('btn-active', !!targetCam.flipH);
@@ -7595,12 +7851,15 @@
           }
           if ($('tab-btn-look')) $('tab-btn-look').classList.toggle('has-data', hasLook);
 
+          const totalKfs = (vfx.cam1.keyframes ? vfx.cam1.keyframes.length : 0) + (isDual && vfx.cam2.keyframes ? vfx.cam2.keyframes.length : 0);
           if ($('btn-fx-reset-geo')) $('btn-fx-reset-geo').classList.toggle('hidden', !hasGeo);
           if ($('tab-badge-geo')) {
             $('tab-badge-geo').classList.toggle('hidden', !hasGeo);
-            $('tab-badge-geo').textContent = (targetCam.zoom > 1.01) ? `${targetCam.zoom.toFixed(1)}x` : 'Aktiv';
+            const tKfLen = targetCam.keyframes ? targetCam.keyframes.length : 0;
+            $('tab-badge-geo').textContent = tKfLen >= 2 ? `🎥 ${tKfLen}P` : (totalKfs > 0 ? `🎥 ${totalKfs}P` : ((targetCam.zoom > 1.01) ? `${targetCam.zoom.toFixed(1)}x` : 'Aktiv'));
           }
           if ($('tab-btn-geo')) $('tab-btn-geo').classList.toggle('has-data', hasGeo);
+          renderZoomKeyframesUI();
 
           const effCount = (vfx.fadeInSec > 0 ? 1 : 0) + (vfx.fadeOutSec > 0 ? 1 : 0) + (isDual && vfx.crossfadeSec > 0 ? 1 : 0) + (vfx.timerMode && vfx.timerMode !== 'off' ? 1 : 0) + ((vfx.titleText || '').trim() ? 1 : 0);
           if ($('btn-eff-reset')) $('btn-eff-reset').classList.toggle('hidden', effCount === 0);
@@ -7860,7 +8119,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.53'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.54'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -8506,9 +8765,10 @@
               }
             }
 
-            const drawSourceOnCtx = (targetCtx, camIdx, srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center') => {
+            const drawSourceOnCtx = (targetCtx, camIdx, srcEl, srcW, srcH, bx, by, bw, bh, alignX = 'center', srcTimeSec = 0) => {
               if (!srcEl || !srcW || !srcH) return;
               const camAdj = camIdx === 2 ? vfx.cam2 : vfx.cam1;
+              const geo = getEffectiveCamGeoAtTime(camAdj, srcTimeSec, vfx.zoomEasing || 'smooth', false);
               const ratio = Math.min(bw / srcW, bh / srcH);
               const dw = srcW * ratio, dh = srcH * ratio;
               let dx = bx + (bw - dw) / 2;
@@ -8522,15 +8782,15 @@
               targetCtx.clip();
 
               targetCtx.translate(dx + dw / 2, dy + dh / 2);
-              if (camAdj.panX || camAdj.panY) {
-                targetCtx.translate((camAdj.panX || 0) / 100 * dw, (camAdj.panY || 0) / 100 * dh);
+              if (Math.abs(geo.panX || 0) > 0.02 || Math.abs(geo.panY || 0) > 0.02) {
+                targetCtx.translate((geo.panX || 0) / 100 * dw, (geo.panY || 0) / 100 * dh);
               }
-              const z = camAdj.zoom || 1;
-              if (Math.abs(z - 1) > 0.005 || camAdj.flipH) {
-                targetCtx.scale(camAdj.flipH ? -z : z, z);
+              const z = geo.zoom || 1;
+              if (Math.abs(z - 1) > 0.002 || geo.flipH) {
+                targetCtx.scale(geo.flipH ? -z : z, z);
               }
-              if (camAdj.rotate) {
-                targetCtx.rotate((camAdj.rotate * Math.PI) / 180);
+              if (Math.abs(geo.rotate || 0) > 0.02) {
+                targetCtx.rotate((geo.rotate * Math.PI) / 180);
               }
 
               const fStr = camIdx === 2 ? filterStr2 : filterStr1;
@@ -8550,13 +8810,13 @@
               targetCtx.restore();
             };
 
-            const drawCamOnCtx = (targetCtx, camIdx, bx, by, bw, bh, alignX = 'center') => {
+            const drawCamOnCtx = (targetCtx, camIdx, bx, by, bw, bh, alignX = 'center', srcTimeSec = 0) => {
               const vid = camIdx === 2 ? getV2() : getV1();
               const bufCanvas = camIdx === 2 ? lastFrame2 : lastFrame1;
               const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
               const hasBuf = (camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0;
               if (vid && !vid.seeking && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
-                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
+                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX, srcTimeSec);
                 const nowCap = Date.now();
                 if (camIdx === 2 ? (!hasLastFrame2 || nowCap - lastCap2At > 350) : (!hasLastFrame1 || nowCap - lastCap1At > 350)) {
                   if (captureLastFrame(vid, bufCanvas, bufCtx)) {
@@ -8565,20 +8825,20 @@
                   }
                 }
               } else if (hasBuf) {
-                drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX);
+                drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX, srcTimeSec);
               } else if (vid && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
-                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX);
+                drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX, srcTimeSec);
               }
             };
 
-            const drawSceneModeOnCtx = (targetCtx, camMode, zoneRate, speedSuffix) => {
+            const drawSceneModeOnCtx = (targetCtx, camMode, zoneRate, speedSuffix, srcTimeSec = 0) => {
               targetCtx.fillStyle = '#000';
               targetCtx.fillRect(0, 0, canvas.width, canvas.height);
               if (isDual && camMode === 'both') {
                 const gap = 4;
                 const halfW = Math.floor((canvas.width - gap) / 2);
-                drawCamOnCtx(targetCtx, 1, 0, 0, halfW, canvas.height, 'right');
-                drawCamOnCtx(targetCtx, 2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left');
+                drawCamOnCtx(targetCtx, 1, 0, 0, halfW, canvas.height, 'right', srcTimeSec);
+                drawCamOnCtx(targetCtx, 2, halfW + gap, 0, canvas.width - halfW - gap, canvas.height, 'left', srcTimeSec);
                 if (showLabel) {
                   targetCtx.font = 'bold 16px sans-serif';
                   const tLeft = 'Kamera 1' + speedSuffix;
@@ -8597,7 +8857,7 @@
                 }
               } else {
                 const targetCam = (isDual && camMode === 2) ? 2 : 1;
-                drawCamOnCtx(targetCtx, targetCam, 0, 0, canvas.width, canvas.height, 'center');
+                drawCamOnCtx(targetCtx, targetCam, 0, 0, canvas.width, canvas.height, 'center', srcTimeSec);
                 if (showLabel) {
                   const txt = (isDual ? `Kamera ${targetCam}` : 'DelayCam') + speedSuffix;
                   targetCtx.font = 'bold 16px sans-serif';
@@ -8633,14 +8893,14 @@
               if (isDual && crossfadeSec > 0 && transCtx && cutIdx > 0 && (t1Now - cutsArr[cutIdx].time) < crossfadeSec) {
                 const prevCam = cutsArr[cutIdx - 1].cam;
                 const cfAlpha = clamp((t1Now - cutsArr[cutIdx].time) / crossfadeSec, 0, 1);
-                drawSceneModeOnCtx(ctx, prevCam, zoneRateVal, speedSuffix);
-                drawSceneModeOnCtx(transCtx, activeCam, zoneRateVal, speedSuffix);
+                drawSceneModeOnCtx(ctx, prevCam, zoneRateVal, speedSuffix, t1Now);
+                drawSceneModeOnCtx(transCtx, activeCam, zoneRateVal, speedSuffix, t1Now);
                 ctx.save();
                 ctx.globalAlpha = cfAlpha;
                 ctx.drawImage(transCanvas, 0, 0);
                 ctx.restore();
               } else {
-                drawSceneModeOnCtx(ctx, activeCam, zoneRateVal, speedSuffix);
+                drawSceneModeOnCtx(ctx, activeCam, zoneRateVal, speedSuffix, t1Now);
               }
 
               if (tintStyle) {
@@ -9450,21 +9710,11 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.53)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.54)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
           try { return JSON.parse(str); } catch (_) { return fallback; }
-        }
-
-        function updateClipPlayerActionButtons() {
-          const clip = state.activeClip;
-          const syncOneBtn = $('cp-btn-sync-one');
-          if (syncOneBtn) {
-            const hasConnectedPhone = state.mode === 'tablet' && !!((state.cams.cam1 && state.cams.cam1.connected) || (state.cams.cam2 && state.cams.cam2.connected));
-            syncOneBtn.classList.toggle('hidden', !clip || !hasConnectedPhone);
-            syncOneBtn.disabled = !!(state.clipSyncTx || state.phoneClipSync);
-          }
         }
 
         function updateClipSyncBarUI() {
@@ -9516,7 +9766,6 @@
               btnAll.classList.add('btn-soft-muted');
             }
           }
-          updateClipPlayerActionButtons();
           updateClipsBulkBarUI();
         }
 
@@ -10324,6 +10573,41 @@
           if (wasPlaying) attemptClipPlaySync();
           if (e.currentTarget) e.currentTarget.blur();
         });
+        function jumpToRelativeCut(direction) {
+          const v1 = $('clipVideo1');
+          if (!state.activeClip || !state.cpPlayer1 || !v1 || !v1.src) return;
+          const cuts = (Array.isArray(state.activeClip.cuts) && state.activeClip.cuts.length > 0)
+            ? [...state.activeClip.cuts].sort((a, b) => a.time - b.time)
+            : [{ time: 0, cam: 1 }];
+          const cur = state.cpPlayer1.getCurrentTime();
+          let target = null;
+          if (direction < 0) {
+            for (let i = cuts.length - 1; i >= 0; i--) {
+              if (cuts[i].time < cur - 0.15) { target = cuts[i]; break; }
+            }
+            if (!target) {
+              if (cur > cuts[0].time + 0.05) target = cuts[0];
+              else { showToast('Bereits beim ersten Perspektiv-Übergang.', 'info', 1800); return; }
+            }
+          } else {
+            for (let i = 0; i < cuts.length; i++) {
+              if (cuts[i].time > cur + 0.08) { target = cuts[i]; break; }
+            }
+            if (!target) { showToast('Bereits beim letzten Perspektiv-Übergang.', 'info', 1800); return; }
+          }
+          const wasPlaying = !v1.paused && !v1.ended;
+          seekBothClipPlayers(target.time);
+          const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 0;
+          if ($('cp-hud-time')) $('cp-hud-time').textContent = `${formatTime(target.time)} / ${formatTime(dur)}`;
+          if ($('cp-fs-time')) $('cp-fs-time').textContent = formatTime(target.time);
+          if (dur > 0) {
+            if ($('cp-slider')) $('cp-slider').value = Math.min(dur, target.time).toFixed(2);
+            if ($('cp-fs-slider')) $('cp-fs-slider').value = Math.min(dur, target.time).toFixed(2);
+          }
+          if (wasPlaying) attemptClipPlaySync();
+        }
+        bind('cp-btn-cut-prev', 'click', (e) => { jumpToRelativeCut(-1); if (e.currentTarget) e.currentTarget.blur(); });
+        bind('cp-btn-cut-next', 'click', (e) => { jumpToRelativeCut(1); if (e.currentTarget) e.currentTarget.blur(); });
         bind('cp-play-overlay', 'click', (e) => { e.stopPropagation(); toggleClipPlaySync(); });
         bind('cp-btn-fullscreen', 'click', () => { if (isClipInFullscreen()) exitClipFullscreen(); else enterClipFullscreen(); });
         bind('cp-fs-exit', 'click', (e) => { e.stopPropagation(); exitClipFullscreen(); });
@@ -10713,9 +10997,6 @@
             setClipSyncProgressUI(false);
           }
         });
-        bind('cp-btn-sync-one', 'click', () => {
-          if (state.activeClip) startTabletClipSyncToPhones([state.activeClip.id]);
-        });
         bind('btn-clips-select-all', 'click', () => {
           resetBulkDeleteArm();
           const total = state.clipsList.length;
@@ -10819,8 +11100,37 @@
           ensureClipFx(state.activeClip);
           const vfx = state.activeClip.videoFx;
           const isDual = isActiveClipDual();
-          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') vfx.cam1[prop] = val;
-          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) vfx.cam2[prop] = val;
+          const isGeoProp = (prop === 'zoom' || prop === 'panX' || prop === 'panY' || prop === 'rotate');
+          const curT = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
+
+          const applyToCam = (camObj) => {
+            if (isGeoProp && Array.isArray(camObj.keyframes) && camObj.keyframes.length > 0) {
+              // Steht der Playhead auf einem vorhandenen Zoom-Punkt (±0.12s), diesen direkt live anpassen
+              const existingKf = camObj.keyframes.find(k => Math.abs(k.time - curT) <= 0.12);
+              if (existingKf) {
+                existingKf[prop] = val;
+                camObj[prop] = val;
+                state.geoLiveScratch = false;
+                return;
+              }
+              // Sonst Live-Vorschau für das Einstellen des nächsten Zoom-Punkts aktivieren:
+              // Basiswerte beim ersten Ziehen aus der aktuell interpolierten Position übernehmen!
+              if (!state.geoLiveScratch) {
+                const eff = getEffectiveCamGeoAtTime(camObj, curT, vfx.zoomEasing || 'smooth', false);
+                camObj.zoom = Number(eff.zoom.toFixed(2));
+                camObj.panX = Math.round(eff.panX);
+                camObj.panY = Math.round(eff.panY);
+                camObj.rotate = Number(eff.rotate.toFixed(1));
+                state.geoLiveScratch = true;
+              }
+              camObj[prop] = val;
+              return;
+            }
+            camObj[prop] = val;
+          };
+
+          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') applyToCam(vfx.cam1);
+          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) applyToCam(vfx.cam2);
           saveVideoFxChanges(immediate);
         }
 
@@ -10840,9 +11150,9 @@
         bind('btn-fx-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
         bind('btn-fx-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
         bind('btn-fx-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
-        bind('btn-geo-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
-        bind('btn-geo-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
-        bind('btn-geo-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
+        bind('btn-geo-target-both', 'click', () => { state.geoLiveScratch = false; state.fxEditTarget = 'both'; renderVideoFxUI(); });
+        bind('btn-geo-target-cam1', 'click', () => { state.geoLiveScratch = false; state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
+        bind('btn-geo-target-cam2', 'click', () => { state.geoLiveScratch = false; state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
         bind('btn-fx-copy-c1c2', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
@@ -10856,8 +11166,10 @@
           ensureClipFx(state.activeClip);
           const c1 = state.activeClip.videoFx.cam1, c2 = state.activeClip.videoFx.cam2;
           c2.zoom = c1.zoom; c2.panX = c1.panX; c2.panY = c1.panY; c2.rotate = c1.rotate; c2.flipH = c1.flipH;
+          c2.keyframes = Array.isArray(c1.keyframes) ? c1.keyframes.map(k => Object.assign({}, k)) : [];
+          state.geoLiveScratch = false;
           saveVideoFxChanges(true);
-          showToast('📋 Ausschnitt &amp; Horizont von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
+          showToast('📋 Ausschnitt, Horizont & Zoom-Punkte von Kamera 1 auf Kamera 2 kopiert!', 'success', 2400);
         });
         bind('chk-fx-cinemabars', 'change', () => {
           if (!state.activeClip) return;
@@ -10907,11 +11219,68 @@
           ensureClipFx(state.activeClip);
           const vfx = state.activeClip.videoFx;
           const isDual = isActiveClipDual();
-          const resetGeo = (c) => { c.zoom = 1.0; c.panX = 0; c.panY = 0; c.rotate = 0; c.flipH = false; };
+          const resetGeo = (c) => { c.zoom = 1.0; c.panX = 0; c.panY = 0; c.rotate = 0; c.flipH = false; c.keyframes = []; };
           if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') resetGeo(vfx.cam1);
           if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) resetGeo(vfx.cam2);
+          state.geoLiveScratch = false;
           saveVideoFxChanges(true);
-          showToast('Zoom & Horizont zurückgesetzt.', 'info', 1800);
+          showToast('Zoom, Keyframes & Horizont zurückgesetzt.', 'info', 2000);
+        });
+        bind('sel-fx-zoomeasing', 'change', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          state.activeClip.videoFx.zoomEasing = $('sel-fx-zoomeasing').value === 'linear' ? 'linear' : 'smooth';
+          saveVideoFxChanges(true);
+        });
+        bind('btn-zkf-add', 'click', () => {
+          if (!state.activeClip || !state.cpPlayer1) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const isDual = isActiveClipDual();
+          const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 10;
+          const curT = Number(clamp(state.cpPlayer1.getCurrentTime(), 0, dur).toFixed(2));
+          const curZoom = parseFloat($('rng-fx-zoom') ? $('rng-fx-zoom').value : 1) || 1;
+          const curPanX = parseInt($('rng-fx-panx') ? $('rng-fx-panx').value : 0, 10) || 0;
+          const curPanY = parseInt($('rng-fx-pany') ? $('rng-fx-pany').value : 0, 10) || 0;
+          const curRot = parseFloat($('rng-fx-rot') ? $('rng-fx-rot').value : 0) || 0;
+
+          const upsertKf = (camObj) => {
+            if (!Array.isArray(camObj.keyframes)) camObj.keyframes = [];
+            const kf = {
+              time: curT,
+              zoom: Number(clamp(curZoom, 1.0, 3.0).toFixed(2)),
+              panX: Math.round(clamp(curPanX, -45, 45)),
+              panY: Math.round(clamp(curPanY, -45, 45)),
+              rotate: Number(clamp(curRot, -10, 10).toFixed(1))
+            };
+            const idx = camObj.keyframes.findIndex(k => Math.abs(k.time - curT) <= 0.12);
+            if (idx >= 0) camObj.keyframes[idx] = kf;
+            else camObj.keyframes.push(kf);
+            camObj.keyframes = normalizeZoomKeyframes(camObj.keyframes, dur);
+          };
+
+          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') upsertKf(vfx.cam1);
+          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) upsertKf(vfx.cam2);
+          state.geoLiveScratch = false;
+          saveVideoFxChanges(true);
+
+          const activeKfs = (state.fxEditTarget === 'cam2' && isDual) ? vfx.cam2.keyframes : vfx.cam1.keyframes;
+          if (activeKfs.length === 1) {
+            showToast(`📍 1. Zoom-Punkt bei ${formatTime(curT)} (${curZoom.toFixed(2)}x) gesetzt! Spule nun weiter, stelle den neuen Zoom ein und setze den 2. Punkt.`, 'success', 4200);
+          } else {
+            showToast(`🎥 Zoom-Punkt bei ${formatTime(curT)} (${curZoom.toFixed(2)}x) gespeichert · ${activeKfs.length} Punkte interpolieren nun dynamisch!`, 'success', 3200);
+          }
+        });
+        bind('btn-zkf-clear', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const isDual = isActiveClipDual();
+          if (!isDual || state.fxEditTarget === 'both' || state.fxEditTarget === 'cam1') vfx.cam1.keyframes = [];
+          if (isDual && (state.fxEditTarget === 'both' || state.fxEditTarget === 'cam2')) vfx.cam2.keyframes = [];
+          state.geoLiveScratch = false;
+          saveVideoFxChanges(true);
+          showToast('Alle Zoom-Punkte gelöscht (zurück auf statischen Zoom).', 'info', 2200);
         });
         // Vorher/Nachher-Vergleichsbutton (gedrückt halten zeigt das ungefilterte Original)
         const setCompareHold = (active) => {
