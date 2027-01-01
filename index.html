@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.58 – Aufgeräumter Zoom-Reiter, Mehrphasen-Zoom &amp; Einzel-/Beide-Kamera-Zoom</title>
+  <title>DelayCam v6.59 – Fix: Einzelne Zoom-Phasen per ✕ löschen &amp; In-Place-VideoFX</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.58)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.59)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -865,13 +865,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.58 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.59 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.58</span>
+      <span class="version-badge">v6.59</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -892,7 +892,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.58</span>
+        <span class="version-badge">v6.59</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -935,15 +935,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.58: Aufgeräumter Zoom-Reiter (ohne Hinweistexte), Mehrphasen-Zoom mit ▶ Test-Button &amp; Einzel-/Beide-Kamera-Zoom in der Nebeneinander-Ansicht!
+          Neu in v6.59: Fix für das Löschen einzelner Zoom-Phasen über das rote Kreuz (✕) + speicherschonendes In-Place-VideoFX ohne Stale-Referenzen!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.58</strong></span>
-      <span class="version-badge">v6.58</span>
+      <span><strong>DelayCam v6.59</strong></span>
+      <span class="version-badge">v6.59</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1253,7 +1253,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.58</span>
+          <span class="version-badge">v6.59</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2033,7 +2033,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.58: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.59: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2049,7 +2049,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.58
+       HAUPTANWENDUNG: DelayCam v6.59
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2063,7 +2063,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.58';
+        const APP_VERSION = 'v6.59';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2136,15 +2136,22 @@
         function createDefaultAudioFx() {
           return { windFilter: false, voiceBoost: false };
         }
+        function fillMissingDefaults(target, defaults) {
+          for (const k in defaults) {
+            if (target[k] === undefined) target[k] = defaults[k];
+          }
+          return target;
+        }
         function ensureClipFx(clip) {
           if (!clip) return;
-          const defV = createDefaultVideoFx();
           if (!clip.videoFx || typeof clip.videoFx !== 'object') {
-            clip.videoFx = defV;
+            clip.videoFx = createDefaultVideoFx();
           } else {
-            clip.videoFx = Object.assign(defV, clip.videoFx);
-            clip.videoFx.cam1 = Object.assign(createDefaultCamFx(), clip.videoFx.cam1 || {});
-            clip.videoFx.cam2 = Object.assign(createDefaultCamFx(), clip.videoFx.cam2 || {});
+            fillMissingDefaults(clip.videoFx, createDefaultVideoFx());
+            if (!clip.videoFx.cam1 || typeof clip.videoFx.cam1 !== 'object') clip.videoFx.cam1 = createDefaultCamFx();
+            else fillMissingDefaults(clip.videoFx.cam1, createDefaultCamFx());
+            if (!clip.videoFx.cam2 || typeof clip.videoFx.cam2 !== 'object') clip.videoFx.cam2 = createDefaultCamFx();
+            else fillMissingDefaults(clip.videoFx.cam2, createDefaultCamFx());
             if (!Array.isArray(clip.videoFx.cam1.keyframes)) clip.videoFx.cam1.keyframes = [];
             if (!Array.isArray(clip.videoFx.cam2.keyframes)) clip.videoFx.cam2.keyframes = [];
             if (!Array.isArray(clip.videoFx.zoomPhases)) clip.videoFx.zoomPhases = [];
@@ -2182,7 +2189,7 @@
           if (!clip.audioFx || typeof clip.audioFx !== 'object') {
             clip.audioFx = createDefaultAudioFx();
           } else {
-            clip.audioFx = Object.assign(createDefaultAudioFx(), clip.audioFx);
+            fillMissingDefaults(clip.audioFx, createDefaultAudioFx());
           }
         }
 
@@ -4240,7 +4247,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.58 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.59 aktiv?`);
                 }
                 return;
               }
@@ -6349,7 +6356,9 @@
         function normalizeZoomPhases(phases, maxDur = 3600, isDual = true) {
           if (!Array.isArray(phases)) return [];
           const out = [];
-          for (const raw of phases) {
+          const seenIds = new Set();
+          for (let i = 0; i < phases.length; i++) {
+            const raw = phases[i];
             if (!raw || !raw.start) continue;
             let s = sanitizeZoomPoint(raw.start, maxDur);
             if (!s) continue;
@@ -6358,8 +6367,11 @@
             const tgt = isDual && (raw.target === 'cam1' || raw.target === 'cam2' || raw.target === 'both')
               ? raw.target
               : (isDual ? 'both' : 'cam1');
+            let pid = (raw.id && typeof raw.id === 'string') ? raw.id : ('zp-' + Date.now() + '-' + i + '-' + Math.floor(Math.random() * 10000));
+            while (seenIds.has(pid)) pid += '-' + Math.floor(Math.random() * 1000);
+            seenIds.add(pid);
             out.push({
-              id: raw.id || ('zp-' + Date.now() + '-' + Math.floor(Math.random() * 10000)),
+              id: pid,
               target: tgt,
               afterMode: raw.afterMode === 'reset' ? 'reset' : 'hold',
               start: s,
@@ -8160,11 +8172,19 @@
               ${endRowHtml}
             `;
 
+            const phaseId = ph.id;
+            const getLivePhase = () => {
+              if (!state.activeClip) return null;
+              ensureClipFx(state.activeClip);
+              return (state.activeClip.videoFx.zoomPhases || []).find(p => p.id === phaseId) || null;
+            };
+
             const jumpToPoint = (which) => {
-              const pt = which === 'end' ? ph.end : ph.start;
+              const livePh = getLivePhase();
+              const pt = livePh && (which === 'end' ? livePh.end : livePh.start);
               if (!pt) return;
-              if (isDual) state.geoEditTarget = ph.target;
-              state.activeZoomEditPoint = { phaseId: ph.id, which };
+              if (isDual) state.geoEditTarget = livePh.target;
+              state.activeZoomEditPoint = { phaseId, which };
               seekBothClipPlayers(pt.time);
               if ($('cp-slider') && dur > 0) $('cp-slider').value = Math.min(dur, pt.time).toFixed(2);
               if ($('cp-hud-time')) $('cp-hud-time').textContent = `${formatTime(pt.time)} / ${formatTime(dur)}`;
@@ -8178,9 +8198,11 @@
             const tgtBtn = card.querySelector('[data-act="tgt"]');
             if (tgtBtn) {
               tgtBtn.addEventListener('click', () => {
+                const livePh = getLivePhase();
+                if (!livePh) return;
                 const order = ['both', 'cam1', 'cam2'];
-                ph.target = order[(order.indexOf(ph.target) + 1) % order.length];
-                state.geoEditTarget = ph.target;
+                livePh.target = order[(order.indexOf(livePh.target) + 1) % order.length];
+                state.geoEditTarget = livePh.target;
                 state.geoLiveScratch = false;
                 saveVideoFxChanges(true);
               });
@@ -8188,27 +8210,36 @@
             const afterBtn = card.querySelector('[data-act="after"]');
             if (afterBtn) {
               afterBtn.addEventListener('click', () => {
-                ph.afterMode = ph.afterMode === 'reset' ? 'hold' : 'reset';
+                const livePh = getLivePhase();
+                if (!livePh) return;
+                livePh.afterMode = livePh.afterMode === 'reset' ? 'hold' : 'reset';
                 saveVideoFxChanges(true);
               });
             }
             const testBtn = card.querySelector('[data-act="test"]');
-            if (testBtn) testBtn.addEventListener('click', () => playZoomPhasePreview(ph));
+            if (testBtn) testBtn.addEventListener('click', () => {
+              const livePh = getLivePhase();
+              if (livePh) playZoomPhasePreview(livePh);
+            });
             const setEndBtn = card.querySelector('[data-act="set-end"]');
             if (setEndBtn) {
               setEndBtn.addEventListener('click', () => {
+                const livePh = getLivePhase();
+                if (!livePh) return;
                 const tNow = Number(clamp(state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0, 0, dur).toFixed(2));
-                if (finishOpenZoomPhaseAtTime(ph, tNow, dur)) {
+                if (finishOpenZoomPhaseAtTime(livePh, tNow, dur)) {
                   showToast(`🏁 Zoom-Ende (Phase ${idx + 1}) bei ${formatTime(tNow)} gesetzt!`, 'success', 2800);
                 }
               });
             }
 
             const shiftPt = (which, delta) => {
-              const pt = which === 'end' ? ph.end : ph.start;
-              if (!pt) return;
+              const livePh = getLivePhase();
+              const pt = livePh && (which === 'end' ? livePh.end : livePh.start);
+              if (!pt || !state.activeClip) return;
+              const liveVfx = state.activeClip.videoFx;
               pt.time = Number(clamp(pt.time + delta, 0, dur).toFixed(2));
-              vfx.zoomPhases = normalizeZoomPhases(vfx.zoomPhases, dur, isDual);
+              liveVfx.zoomPhases = normalizeZoomPhases(liveVfx.zoomPhases, dur, isDual);
               state.geoLiveScratch = false;
               saveVideoFxChanges(true);
             };
@@ -8219,12 +8250,17 @@
             const ep1 = card.querySelector('[data-act="e-p1"]');
             if (ep1) ep1.addEventListener('click', () => shiftPt('end', 0.1));
 
-            card.querySelector('[data-act="del"]').addEventListener('click', () => {
-              vfx.zoomPhases = vfx.zoomPhases.filter(x => x.id !== ph.id);
-              if (state.activeZoomEditPoint && state.activeZoomEditPoint.phaseId === ph.id) state.activeZoomEditPoint = null;
+            card.querySelector('[data-act="del"]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!state.activeClip) return;
+              ensureClipFx(state.activeClip);
+              const liveVfx = state.activeClip.videoFx;
+              liveVfx.zoomPhases = (liveVfx.zoomPhases || []).filter(x => x.id !== phaseId);
+              if (state.activeZoomEditPoint && state.activeZoomEditPoint.phaseId === phaseId) state.activeZoomEditPoint = null;
+              if (state.zoomPreviewRange) clearZoomPhasePreview();
               [1, 2].forEach(ci => {
-                if (getZoomPhasesForCam(vfx, ci).length === 0) {
-                  const camObj = ci === 2 ? vfx.cam2 : vfx.cam1;
+                if (getZoomPhasesForCam(liveVfx, ci).length === 0) {
+                  const camObj = ci === 2 ? liveVfx.cam2 : liveVfx.cam1;
                   if (camObj.preZoom) {
                     camObj.zoom = camObj.preZoom.zoom; camObj.panX = camObj.preZoom.panX;
                     camObj.panY = camObj.preZoom.panY; camObj.rotate = camObj.preZoom.rotate;
@@ -8234,6 +8270,7 @@
               });
               state.geoLiveScratch = false;
               saveVideoFxChanges(true);
+              showToast(`Zoom-Phase ${idx + 1} gelöscht.`, 'info', 1800);
             });
             list.appendChild(card);
           });
@@ -8575,7 +8612,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.58'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.59'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -10164,7 +10201,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.58)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.59)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
