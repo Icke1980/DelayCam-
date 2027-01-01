@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.66 – Automatischer OLED-Schwarzbild-Energiesparmodus für verbundene Handys</title>
+  <title>DelayCam v6.67 – OLED Auto-Schwarzbild Fix (5s / 10s / 20s / Aus · kein Fokus-Hänger)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.66)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.67)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -897,13 +897,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.66 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.67 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.66</span>
+      <span class="version-badge">v6.67</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -926,7 +926,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.66</span>
+        <span class="version-badge">v6.67</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -969,15 +969,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.66: Automatischer OLED-Schwarzbild-Energiesparmodus auf verbundenen Handys – dunkelt nach Inaktivität auf pures Schwarz ab, pausiert die lokale Vorschau (Aufnahme &amp; Stream laufen unterbrechungsfrei weiter) und wacht beim Antippen sofort wieder auf!
+          Neu in v6.67: Zuverlässiges OLED Auto-Schwarzbild auf allen Handys (inkl. Pixel 10 Pro XL – Fokus auf Dropdowns/Codefeld blockiert nicht mehr!) mit neuen Zeitstufen: 5 Sek., 10 Sek., 20 Sek. oder Aus!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.66</strong></span>
-      <span class="version-badge">v6.66</span>
+      <span><strong>DelayCam v6.67</strong></span>
+      <span class="version-badge">v6.67</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1062,9 +1062,9 @@
         <div class="field-group">
           <label class="field-label" for="sender-oled-select">🌙 OLED-Energiesparmodus (bei Verbindung)</label>
           <select id="sender-oled-select" class="select-input">
-            <option value="20" selected>Auto-Schwarzbild nach 20 Sek.</option>
-            <option value="45">Auto-Schwarzbild nach 45 Sek.</option>
-            <option value="120">Auto-Schwarzbild nach 2 Min.</option>
+            <option value="5">Auto-Schwarzbild nach 5 Sek.</option>
+            <option value="10" selected>Auto-Schwarzbild nach 10 Sek.</option>
+            <option value="20">Auto-Schwarzbild nach 20 Sek.</option>
             <option value="0">Aus (Display bleibt hell)</option>
           </select>
         </div>
@@ -1275,7 +1275,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.66</span>
+          <span class="version-badge">v6.67</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2059,7 +2059,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.66: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.67: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2075,7 +2075,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.66
+       HAUPTANWENDUNG: DelayCam v6.67
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2089,7 +2089,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.66';
+        const APP_VERSION = 'v6.67';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2358,10 +2358,12 @@
         function getSavedSenderOledTimeout() {
           try {
             const raw = localStorage.getItem(LS_SENDER_OLED_KEY);
-            if (raw === null) return 20;
+            if (raw === null) return 10;
             const n = parseInt(raw, 10);
-            return [0, 20, 45, 120].includes(n) ? n : 20;
-          } catch (_) { return 20; }
+            if ([0, 5, 10, 20].includes(n)) return n;
+            if (n > 20) return 20;
+            return 10;
+          } catch (_) { return 10; }
         }
         function saveSenderOledTimeout(sec) {
           try { localStorage.setItem(LS_SENDER_OLED_KEY, String(sec)); } catch (_) {}
@@ -3251,21 +3253,18 @@
           if (state.senderOledDriftTimer) { clearInterval(state.senderOledDriftTimer); state.senderOledDriftTimer = null; }
         }
 
-        function scheduleSenderOledTimer() {
+        function scheduleSenderOledTimer(resetStamp = true) {
           if (state.senderOledIdleTimer) { clearTimeout(state.senderOledIdleTimer); state.senderOledIdleTimer = null; }
           if (!isSenderConnectedToTablet() || state.senderOledActive || state.senderOledTimeoutSec <= 0) return;
           const modalOpen = $('modal-clips') && !$('modal-clips').classList.contains('hidden');
           if (modalOpen) return;
+          if (resetStamp || !state.senderOledLastActivityAt) {
+            state.senderOledLastActivityAt = Date.now();
+          }
           state.senderOledIdleTimer = setTimeout(() => {
             state.senderOledIdleTimer = null;
             if (!isSenderConnectedToTablet() || state.senderOledActive || state.senderOledTimeoutSec <= 0) return;
             if ($('modal-clips') && !$('modal-clips').classList.contains('hidden')) return;
-            // Nicht abdunkeln, während gerade ein Eingabefeld oder Dropdown fokussiert ist
-            const ae = document.activeElement;
-            if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT' || ae.tagName === 'TEXTAREA')) {
-              scheduleSenderOledTimer();
-              return;
-            }
             enterSenderOledSaver(false);
           }, state.senderOledTimeoutSec * 1000);
         }
@@ -3279,7 +3278,7 @@
           clearSenderOledTimers();
           if (state.senderOledWakeHideTimer) { clearTimeout(state.senderOledWakeHideTimer); state.senderOledWakeHideTimer = null; }
 
-          if (manual && document.activeElement && typeof document.activeElement.blur === 'function') {
+          if (document.activeElement && typeof document.activeElement.blur === 'function') {
             try { document.activeElement.blur(); } catch (_) {}
           }
 
@@ -3357,7 +3356,7 @@
           }
 
           if (reschedule && isSenderConnectedToTablet()) {
-            scheduleSenderOledTimer();
+            scheduleSenderOledTimer(true);
           }
         }
 
@@ -4097,6 +4096,13 @@
               const kbps = Math.round((state.senderRateBytes / 1024) / 2);
               state.senderRateBytes = 0;
               if ($('sender-stream-stat')) $('sender-stream-stat').textContent = `Segmente: ${state.senderSegSeq} · ${kbps} KB/s`;
+              // Zuverlässiger Zeitstempel-Watchdog für OLED Auto-Schwarzbild (greift auch bei Browser-Timer-Drosselung)
+              if (isSenderConnectedToTablet() && !state.senderOledActive && state.senderOledTimeoutSec > 0) {
+                const modalOpen = $('modal-clips') && !$('modal-clips').classList.contains('hidden');
+                if (!modalOpen && state.senderOledLastActivityAt > 0 && (Date.now() - state.senderOledLastActivityAt) >= state.senderOledTimeoutSec * 1000) {
+                  enterSenderOledSaver(false);
+                }
+              }
             }, 2000);
 
             if (role === 'cam1') {
@@ -4507,7 +4513,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.66 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.67 aktiv?`);
                 }
                 return;
               }
@@ -8878,7 +8884,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.66'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.67'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -10467,7 +10473,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.66)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.67)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
@@ -11155,7 +11161,7 @@
         bind('modal-clips', 'click', (e) => { if (e.target === $('modal-clips')) closeClipsModal(); });
 
         // Sender
-        bind('btn-sender-apply-code', 'click', () => { const c = ($('input-sender-code') ? $('input-sender-code').value : '').replace(/\D/g, '').trim(); if (c.length !== 4) { showToast('Bitte 4-stelligen Code eingeben.', 'warning'); return; } initSenderPeer(c); });
+        bind('btn-sender-apply-code', 'click', () => { const inp = $('input-sender-code'); const c = (inp ? inp.value : '').replace(/\D/g, '').trim(); if (c.length !== 4) { showToast('Bitte 4-stelligen Code eingeben.', 'warning'); return; } if (inp) { try { inp.blur(); } catch (_) {} } initSenderPeer(c); });
         bind('btn-sender-newcode', 'click', () => initSenderPeer(generateRoomCode()));
 
         let cameraSwitchInFlight = false;
@@ -11254,14 +11260,16 @@
         });
         bind('btn-sender-oled-now', 'click', () => enterSenderOledSaver(true));
         bind('sender-oled-select', 'change', () => {
-          const sec = parseInt($('sender-oled-select').value, 10);
-          state.senderOledTimeoutSec = [0, 20, 45, 120].includes(sec) ? sec : 20;
+          const sel = $('sender-oled-select');
+          const sec = parseInt(sel.value, 10);
+          state.senderOledTimeoutSec = [0, 5, 10, 20].includes(sec) ? sec : 10;
           saveSenderOledTimeout(state.senderOledTimeoutSec);
+          try { sel.blur(); } catch (_) {}
           if (state.senderOledTimeoutSec === 0) {
             exitSenderOledSaver(false);
             showToast('OLED-Auto-Schwarzbild deaktiviert (Display bleibt hell).', 'info', 2500);
           } else {
-            scheduleSenderOledTimer();
+            scheduleSenderOledTimer(true);
             showToast(`🌙 Auto-Schwarzbild aktiv (${state.senderOledTimeoutSec} Sek. nach Verbindung).`, 'success', 2600);
           }
         });
@@ -11278,7 +11286,7 @@
           state.senderOledLastActivityAt = now;
           scheduleSenderOledTimer();
         };
-        ['pointerdown', 'keydown', 'input', 'change'].forEach(ev => {
+        ['pointerdown', 'touchstart', 'keydown', 'input', 'change'].forEach(ev => {
           document.addEventListener(ev, (e) => {
             if (state.senderOledActive) {
               if (ev === 'keydown') { e.preventDefault(); exitSenderOledSaver(true); }
