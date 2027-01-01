@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.71 – Nahtloser 4K-Schnitt ohne 4s-Schwarzbild (WebM-Auto, Ping-Pong &amp; Schwarzframe-Schutz)</title>
+  <title>DelayCam v6.72 – Stabiler v6.72-Stand + Schärfe-Button (Live/Delay &amp; Regie-Schnitt)</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.71)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.72)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -897,13 +897,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.71 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.72 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.71</span>
+      <span class="version-badge">v6.72</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -926,7 +926,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.71</span>
+        <span class="version-badge">v6.72</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -969,15 +969,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.71: Behebt 4-Sekunden-Schwarzbild-Aussetzer am Pixel 10 Pro XL – Auto-Encoder nutzt nahtloses WebM statt MP4-Playlist, plus Ping-Pong-Standby-Decoder &amp; Schwarzframe-Schutz im Regie-Export (rettet auch bereits aufgenommene Clips)!
+          Neu in v6.72: Zurück auf den bewährten, stabilen Stand von v6.72 – ergänzt um den Echtzeit-Schärfe-Button &amp; Regler (💎 Schärfe) für Live/Delay und direkt im Regie-Schnitt (inkl. Export)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.71</strong></span>
-      <span class="version-badge">v6.71</span>
+      <span><strong>DelayCam v6.72</strong></span>
+      <span class="version-badge">v6.72</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1010,7 +1010,6 @@
           </div>
           <div style="margin-top: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;">
             <button id="btn-sender-newcode" class="btn btn-sm" type="button">🔑 Zufallscode</button>
-            <button id="btn-sender-refocus" class="btn btn-sm" type="button" title="Kamera sofort neu scharfstellen (Autofokus auslösen)">🎯 Fokus</button>
             <button id="btn-sender-sync-clips" class="btn btn-sm btn-primary btn-soft-muted" type="button" title="Synchronisiert alle gespeicherten Clips vom verbundenen Tablet in den Clip-Ordner dieses Handys">🔄 Clips vom Tablet syncen</button>
           </div>
         </div>
@@ -1049,8 +1048,8 @@
 
         <div class="field-group" style="margin-bottom: 12px;">
           <select id="sender-codec-select" class="select-input" aria-label="Video-Encoder">
-            <option value="auto" selected>⚡ Auto (Nahtlos WebM: H.264 / VP9 zuerst)</option>
-            <option value="h264">🚀 H.264 Hardware (WebM bevorzugt · MP4 Fallback)</option>
+            <option value="auto" selected>⚡ Auto (Hardware: H.264 / VP9 zuerst)</option>
+            <option value="h264">🚀 H.264 Hardware (MP4/WebM · Empfohlen Pixel 10)</option>
             <option value="vp9">🎬 VP9 Hardware (WebM · Modern)</option>
             <option value="vp8">📼 VP8 Klassisch (WebM · Ältere Handys)</option>
             <option value="off">🧪 Test: Lokal-Puffer AUS (Nur Live-Stream)</option>
@@ -1292,7 +1291,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.71</span>
+          <span class="version-badge">v6.72</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1334,6 +1333,10 @@
               <button id="cp-view-director" class="btn btn-sm btn-purple" type="button">🎬 Regie-Vorschau (1 Bild)</button>
             </div>
             <button id="cp-btn-mute" class="btn btn-sm" type="button">🔊 Ton</button>
+            <div class="volume-wrap" style="min-height: 38px; padding: 3px 10px;">
+              <button id="cp-btn-sharp-toggle" type="button" title="Nachschärfen für Clip &amp; Export umschalten (Aus / 20 %)" style="font-size: 0.8rem; font-weight: 700; color: var(--cyan-bright); padding: 2px 4px; white-space: nowrap;">💎 Schärfe: <strong id="txt-cp-sharp" style="color: var(--text-main);">Aus</strong></button>
+              <input id="cp-sharp-slider" type="range" min="0" max="100" step="5" value="0" aria-label="Clip-Schärfe" style="width: 82px; height: 6px;" />
+            </div>
           </div>
           <button id="cp-btn-fullscreen" class="btn btn-primary btn-sm" type="button" title="Video-Vollbild ein/aus" aria-label="Vollbild" style="min-width: 38px; padding: 6px 10px; font-size: 1rem;">⛶</button>
         </div>
@@ -1995,18 +1998,17 @@
           <!-- Dauerhafte Export-Fußzeile (immer direkt erreichbar) -->
           <div class="studio-export-footer">
             <div class="control-group" style="gap: 8px;">
-              <select id="sel-export-quality" class="select-input" style="width: auto; min-height: 38px; padding: 4px 10px; font-size: 0.82rem;" title="Export-Qualität wählen (Auto passt sich automatisch an Auflösung &amp; FPS des Clips an)">
-                <option id="opt-export-qual-auto" value="auto" selected>✨ Auto (Clip-Original)</option>
-                <option value="360p-low">📱 360p Kompakt (1.0 Mbit/s)</option>
-                <option value="480p-low">📱 480p Klein (1.6 Mbit/s)</option>
-                <option value="720p-low">📉 720p Sparsam (2.4 Mbit/s)</option>
-                <option value="720p-std">⚡ 720p Standard (3.5 Mbit/s)</option>
-                <option value="1080p-high">✨ 1080p Full HD (8 Mbit/s)</option>
-                <option value="1080p-60">🚀 1080p60 Full HD (12 Mbit/s)</option>
-                <option value="1440p-high">💎 1440p 2K (14 Mbit/s)</option>
-                <option value="1440p-60">💎 1440p60 2K (18 Mbit/s)</option>
-                <option value="2160p-high">👑 4K 2160p (24 Mbit/s)</option>
-                <option value="2160p-60">👑 4K60 2160p Ultra (32 Mbit/s)</option>
+              <select id="sel-export-quality" class="select-input" style="width: auto; min-height: 38px; padding: 4px 10px; font-size: 0.82rem;" title="Export-Qualität wählen (alle Auflösungen von 360p bis 4K)">
+                <option value="360p-low">📱 360p Kompakt (0.8 Mbit/s)</option>
+                <option value="480p-low">📱 480p Klein (1.2 Mbit/s)</option>
+                <option value="720p-low">📉 720p Sparsam (1.8 Mbit/s)</option>
+                <option value="720p-std" selected>⚡ 720p Standard (2.6 Mbit/s)</option>
+                <option value="1080p-high">✨ 1080p Full HD (4.8 Mbit/s)</option>
+                <option value="1080p-60">🚀 1080p60 Full HD (6.5 Mbit/s)</option>
+                <option value="1440p-high">💎 1440p 2K (9 Mbit/s)</option>
+                <option value="1440p-60">💎 1440p60 2K (12 Mbit/s)</option>
+                <option value="2160p-high">👑 4K 2160p (15 Mbit/s)</option>
+                <option value="2160p-60">👑 4K60 2160p Ultra (20 Mbit/s)</option>
               </select>
               <select id="sel-export-format" class="select-input" style="width: auto; min-height: 38px; padding: 4px 10px; font-size: 0.82rem;" title="Export-Seitenverhältnis wählen">
                 <option value="auto" selected>📐 Format: Auto (Original)</option>
@@ -2097,7 +2099,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.71: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.72: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2113,7 +2115,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.71
+       HAUPTANWENDUNG: DelayCam v6.72
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2127,7 +2129,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.71';
+        const APP_VERSION = 'v6.72';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2135,7 +2137,7 @@
         const DB_NAME = 'DelayCamDB_v6';
         const DB_STORE = 'clips';
         const LS_SPLIT_KEY = 'delaycam_split_orient';
-        const LS_EXPORT_QUAL_KEY = 'delaycam_export_quality_v2';
+        const LS_EXPORT_QUAL_KEY = 'delaycam_export_quality';
         const LS_EXPORT_FMT_KEY = 'delaycam_export_format';
         const LS_EXPORT_CODEC_KEY = 'delaycam_export_codec_v3';
         const LS_TABLET_QUAL_KEY = 'delaycam_tablet_preview_qual';
@@ -2145,25 +2147,25 @@
         const LS_LIVE_SHARP_KEY = 'delaycam_live_sharp_v1';
         const PROXY_CHUNK_BYTES = 256 * 1024;
         const CLIP_SYNC_CHUNK_BYTES = 64 * 1024;
-        const PROXY_MAX_RING_BYTES = 500 * 1024 * 1024;
+        const PROXY_MAX_RING_BYTES = 380 * 1024 * 1024;
         const TABLET_PREVIEW_PRESETS = {
-          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 900000,   delayBps: 1100000 },
-          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 1800000,  delayBps: 2000000 },
-          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 3800000,  delayBps: 3800000 },
-          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 6500000,  delayBps: 6000000 },
-          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 12000000, delayBps: 10000000 }
+          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 500000,  delayBps: 550000 },
+          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 950000,  delayBps: 900000 },
+          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 1800000, delayBps: 1600000 },
+          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 3200000, delayBps: 2600000 },
+          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 5500000, delayBps: 4000000 }
         };
         const EXPORT_PRESETS = {
-          '360p-low':   { label: '360p Kompakt',    longEdge: 640,  shortEdge: 360,  square: 360,  bps: 1000000,  fps: 24 },
-          '480p-low':   { label: '480p Klein',      longEdge: 854,  shortEdge: 480,  square: 480,  bps: 1600000,  fps: 24 },
-          '720p-low':   { label: '720p Sparsam',    longEdge: 1280, shortEdge: 720,  square: 720,  bps: 2400000,  fps: 24 },
-          '720p-std':   { label: '720p Standard',   longEdge: 1280, shortEdge: 720,  square: 720,  bps: 3500000,  fps: 30 },
-          '1080p-high': { label: '1080p Full HD',   longEdge: 1920, shortEdge: 1080, square: 1080, bps: 8000000,  fps: 30 },
-          '1080p-60':   { label: '1080p60 Full HD', longEdge: 1920, shortEdge: 1080, square: 1080, bps: 12000000, fps: 60 },
-          '1440p-high': { label: '1440p 2K',        longEdge: 2560, shortEdge: 1440, square: 1440, bps: 14000000, fps: 30 },
-          '1440p-60':   { label: '1440p60 2K',      longEdge: 2560, shortEdge: 1440, square: 1440, bps: 18000000, fps: 60 },
-          '2160p-high': { label: '4K 2160p',        longEdge: 3840, shortEdge: 2160, square: 2160, bps: 24000000, fps: 30 },
-          '2160p-60':   { label: '4K60 2160p Ultra',longEdge: 3840, shortEdge: 2160, square: 2160, bps: 32000000, fps: 60 }
+          '360p-low':   { label: '360p Kompakt',   longEdge: 640,  shortEdge: 360,  square: 360,  bps: 800000,   fps: 24 },
+          '480p-low':   { label: '480p Klein',     longEdge: 854,  shortEdge: 480,  square: 480,  bps: 1200000,  fps: 24 },
+          '720p-low':   { label: '720p Sparsam',   longEdge: 1280, shortEdge: 720,  square: 720,  bps: 1800000,  fps: 24 },
+          '720p-std':   { label: '720p Standard',  longEdge: 1280, shortEdge: 720,  square: 720,  bps: 2600000,  fps: 30 },
+          '1080p-high': { label: '1080p Full HD',  longEdge: 1920, shortEdge: 1080, square: 1080, bps: 4800000,  fps: 30 },
+          '1080p-60':   { label: '1080p60 Full HD',longEdge: 1920, shortEdge: 1080, square: 1080, bps: 6500000,  fps: 60 },
+          '1440p-high': { label: '1440p 2K',       longEdge: 2560, shortEdge: 1440, square: 1440, bps: 9000000,  fps: 30 },
+          '1440p-60':   { label: '1440p60 2K',     longEdge: 2560, shortEdge: 1440, square: 1440, bps: 12000000, fps: 60 },
+          '2160p-high': { label: '4K 2160p',       longEdge: 3840, shortEdge: 2160, square: 2160, bps: 15000000, fps: 30 },
+          '2160p-60':   { label: '4K60 2160p Ultra',longEdge: 3840, shortEdge: 2160, square: 2160, bps: 20000000, fps: 60 }
         };
 
         const VIDEO_LOOKS = {
@@ -2336,29 +2338,23 @@
 
         const MIME_AUDIO = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
         const MIME_VIDEO = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
-        const MIME_WEBM_H264_AUDIO = [
-          'video/webm;codecs=h264,opus',
-          'video/webm;codecs=avc1,opus'
-        ];
-        const MIME_WEBM_H264_VIDEO = [
-          'video/webm;codecs=h264',
-          'video/webm;codecs=avc1'
-        ];
-        const MIME_MP4_H264_AUDIO = [
+        const MIME_HW_H264_AUDIO = [
           'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
           'video/mp4;codecs=avc1.4d002a,mp4a.40.2',
           'video/mp4;codecs=avc1,mp4a.40.2',
           'video/mp4;codecs=avc1.42E01E,opus',
           'video/mp4;codecs=avc1.4d002a,opus',
-          'video/mp4;codecs=avc1,opus'
+          'video/mp4;codecs=avc1,opus',
+          'video/webm;codecs=h264,opus',
+          'video/webm;codecs=avc1,opus'
         ];
-        const MIME_MP4_H264_VIDEO = [
+        const MIME_HW_H264_VIDEO = [
           'video/mp4;codecs=avc1.42E01E',
           'video/mp4;codecs=avc1.4d002a',
-          'video/mp4;codecs=avc1'
+          'video/mp4;codecs=avc1',
+          'video/webm;codecs=h264',
+          'video/webm;codecs=avc1'
         ];
-        const MIME_HW_H264_AUDIO = [...MIME_WEBM_H264_AUDIO, ...MIME_MP4_H264_AUDIO];
-        const MIME_HW_H264_VIDEO = [...MIME_WEBM_H264_VIDEO, ...MIME_MP4_H264_VIDEO];
         const MIME_VP9_AUDIO = ['video/webm;codecs=vp9,opus'];
         const MIME_VP9_VIDEO = ['video/webm;codecs=vp9'];
         const MIME_VP8_AUDIO = ['video/webm;codecs=vp8,opus'];
@@ -2463,35 +2459,6 @@
           if ($('live-sharp-slider') && document.activeElement !== $('live-sharp-slider')) $('live-sharp-slider').value = String(val);
           if ($('txt-live-sharp')) $('txt-live-sharp').textContent = val > 0 ? `${val} %` : 'Aus';
         }
-        function resolveAutoExportPreset(clip, explicitW = 0, explicitH = 0) {
-          const w = explicitW || (clip && clip.width) || 1280;
-          const h = explicitH || (clip && clip.height) || 720;
-          const longEdge = Math.max(w, h);
-          const fps = (clip && clip.fps) || 30;
-          let key = '720p-std';
-          if (longEdge >= 3200) key = fps >= 45 ? '2160p-60' : '2160p-high';
-          else if (longEdge >= 2200) key = fps >= 45 ? '1440p-60' : '1440p-high';
-          else if (longEdge >= 1600) key = fps >= 45 ? '1080p-60' : '1080p-high';
-          else if (longEdge >= 1000) key = '720p-std';
-          else if (longEdge >= 720) key = '480p-low';
-          else key = '360p-low';
-          return { key, preset: EXPORT_PRESETS[key] || EXPORT_PRESETS['1080p-high'] };
-        }
-        function updateAutoExportOptionLabel(clip = state.activeClip) {
-          const opt = $('opt-export-qual-auto');
-          if (!opt) return;
-          if (!clip) {
-            opt.textContent = '✨ Auto (Clip-Original)';
-            return;
-          }
-          const v1 = $('clipVideo1');
-          const w = (v1 && v1.videoWidth) || clip.width || 1280;
-          const h = (v1 && v1.videoHeight) || clip.height || 720;
-          const res = resolveAutoExportPreset(clip, w, h);
-          const shortLbl = res.preset.label.replace(' Full HD', '').replace(' Ultra', '').replace(' 2160p', '').replace(' 2K', ' 2K');
-          const mbit = (res.preset.bps / 1000000).toFixed(res.preset.bps % 1000000 === 0 ? 0 : 1);
-          opt.textContent = `✨ Auto (${shortLbl} · ${mbit} Mbit/s)`;
-        }
 
         /* =========================================================
            ZENTRALER ZUSTAND
@@ -2539,7 +2506,7 @@
           senderProxyDelaySec: 30,
           senderProxyTargetShort: 480,
           senderProxyPreviewFps: 20,
-          senderProxyPreviewBps: 1800000,
+          senderProxyPreviewBps: 950000,
           senderLocalRing: [],
           senderIsTransferring: false,
           senderProxyTransferAbort: false,
@@ -2612,7 +2579,7 @@
           bulkDeleteTimer: null,
           previewTrimBounds: true,
           activeStudioTab: null,
-          exportQuality: 'auto',
+          exportQuality: '720p-std',
           exportFormat: 'auto',
           exportCodec: 'auto',
           fxEditTarget: 'both',
@@ -3153,22 +3120,15 @@
         function computeSenderBitrate(isLocalProxy = false) {
           const res = RESOLUTIONS[state.resolutionKey] || RESOLUTIONS['720p'];
           const pixels = Math.max(res.w * res.h, (state.actualWidth || 0) * (state.actualHeight || 0));
-          if (isLocalProxy) {
-            let base = 3200000;
-            if (pixels >= 3840 * 2160 * 0.85) base = 26000000;
-            else if (pixels >= 2560 * 1440 * 0.85) base = 18000000;
-            else if (pixels >= 1920 * 1080 * 0.85) base = 13500000;
-            else if (pixels >= 1280 * 720 * 0.85) base = 7500000;
-            const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.75, 1.65);
-            return Math.min(45000000, Math.round(base * fpsFactor));
-          }
-          let base = 2400000;
-          if (pixels >= 3840 * 2160 * 0.85) base = 18000000;
-          else if (pixels >= 2560 * 1440 * 0.85) base = 12000000;
-          else if (pixels >= 1920 * 1080 * 0.85) base = 9000000;
-          else if (pixels >= 1280 * 720 * 0.85) base = 5000000;
-          const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.75, 1.50);
-          return Math.min(28000000, Math.round(base * fpsFactor));
+          let base = 1200000;
+          if (pixels >= 3840 * 2160 * 0.9) base = 9000000;
+          else if (pixels >= 2560 * 1440 * 0.9) base = 6000000;
+          else if (pixels >= 1920 * 1080 * 0.9) base = 3800000;
+          else if (pixels >= 1280 * 720 * 0.9) base = 2100000;
+          const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.7, isLocalProxy ? 1.35 : 1.25);
+          const qFactor = 1.40;
+          const cap = isLocalProxy ? 16000000 : 10000000;
+          return Math.min(cap, Math.round(base * fpsFactor * qFactor));
         }
 
         function pickBestMime(withAudio) {
@@ -3211,23 +3171,23 @@
           const pref = state.senderCodecPref || 'auto';
           const supportsBoth = (m) => MediaRecorder.isTypeSupported(m) && (typeof MediaSource === 'undefined' || MediaSource.isTypeSupported(m));
 
-          // WICHTIG: Bei Auto IMMER zuerst MSE-nahtlos-fähiges WebM (H.264-WebM -> VP9 -> VP8) vor MP4 wählen!
-          // Chrome-MediaRecorder-MP4s lassen sich oft nicht per MSE verketten und lösen sonst alle 4s einen Playlist-Reload aus.
+          // WICHTIG: Bei withAudio=true IMMER zuerst ALLE Audio+Video-Codecs prüfen,
+          // niemals vorher auf Video-Only (z. B. avc1 ohne Audio auf Android Chrome) abfallen!
           const avByPref = pref === 'h264'
-            ? [...MIME_WEBM_H264_AUDIO, ...MIME_MP4_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO]
+            ? [...MIME_HW_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO]
             : (pref === 'vp9'
-              ? [...MIME_VP9_AUDIO, ...MIME_WEBM_H264_AUDIO, ...MIME_VP8_AUDIO, ...MIME_MP4_H264_AUDIO]
+              ? [...MIME_VP9_AUDIO, ...MIME_HW_H264_AUDIO, ...MIME_VP8_AUDIO]
               : (pref === 'vp8'
-                ? [...MIME_VP8_AUDIO, ...MIME_VP9_AUDIO, ...MIME_WEBM_H264_AUDIO, ...MIME_MP4_H264_AUDIO]
-                : [...MIME_WEBM_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO, ...MIME_MP4_H264_AUDIO]));
+                ? [...MIME_VP8_AUDIO, ...MIME_VP9_AUDIO, ...MIME_HW_H264_AUDIO]
+                : [...MIME_HW_H264_AUDIO, ...MIME_VP9_AUDIO, ...MIME_VP8_AUDIO]));
 
           const voByPref = pref === 'h264'
-            ? [...MIME_WEBM_H264_VIDEO, ...MIME_MP4_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO]
+            ? [...MIME_HW_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO]
             : (pref === 'vp9'
-              ? [...MIME_VP9_VIDEO, ...MIME_WEBM_H264_VIDEO, ...MIME_VP8_VIDEO, ...MIME_MP4_H264_VIDEO]
+              ? [...MIME_VP9_VIDEO, ...MIME_HW_H264_VIDEO, ...MIME_VP8_VIDEO]
               : (pref === 'vp8'
-                ? [...MIME_VP8_VIDEO, ...MIME_VP9_VIDEO, ...MIME_WEBM_H264_VIDEO, ...MIME_MP4_H264_VIDEO]
-                : [...MIME_WEBM_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO, ...MIME_MP4_H264_VIDEO]));
+                ? [...MIME_VP8_VIDEO, ...MIME_VP9_VIDEO, ...MIME_HW_H264_VIDEO]
+                : [...MIME_HW_H264_VIDEO, ...MIME_VP9_VIDEO, ...MIME_VP8_VIDEO]));
 
           if (withAudio) {
             if (pref === 'auto') {
@@ -3571,17 +3531,12 @@
           const attempts = [];
           const push = (video, requireHighRes = false) => attempts.push({ video, requireHighRes });
 
-          // A) Schärfe-optimierter Pfad für <= 1080p: zuerst resizeMode:'none' (echtes Sensor-Material ohne Chrome-Upscaling), danach sicherer Fallback
+          // A) Bewährter Standard-Pfad für <= 1080p (360p, 480p, 720p, 1080p):
+          // Unverändert stabil: liefert auf Pixel 7 & Pixel 10 Pro XL zuverlässig 1080x1920 @ 60fps im Hochformat.
           if (!wantHighRes) {
             if (wantHighFps) {
-              if (supported.resizeMode) {
-                push({ ...strictDevice, ...noResize, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { min: minFpsStrict, ideal: reqFps } });
-              }
               push({ ...strictDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { min: minFpsStrict, ideal: reqFps } });
               push({ ...strictDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { min: 50, ideal: reqFps } });
-            }
-            if (supported.resizeMode) {
-              push({ ...strictDevice, ...noResize, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: reqFps } });
             }
             push({ ...strictDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: reqFps } });
             push({ ...softDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: { ideal: reqFps } });
@@ -3602,15 +3557,14 @@
             : { width: { min: minLong, ideal: res.w, max: maxLong }, height: { min: minShort, ideal: res.h, max: maxShort } };
 
           const pushHighResGroup = (fpsConstraint) => {
-            // 1. Nativ ohne Chrome-Rescaling (schärfstes Sensor-Signal)
+            // 1. Wie 1080p (Auto-Rotation durch Android Chrome -> dreht 2560x1440 automatisch auf 1440x2560 Hochformat)
+            push({ ...strictDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: fpsConstraint }, true);
+            // 2. Direkte Hochformat-Maße mit sauberer Chrome-Skalierung (ohne resizeMode:'none')
+            push({ ...strictDevice, ...primaryRes, frameRate: fpsConstraint }, true);
+            // 3. Direkte Hochformat-Maße nativ (mit resizeMode:'none')
             if (supported.resizeMode) {
-              push({ ...strictDevice, ...noResize, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: fpsConstraint }, true);
               push({ ...strictDevice, ...noResize, ...primaryRes, frameRate: fpsConstraint }, true);
             }
-            // 2. Auto-Rotation durch Android Chrome (Fallback ohne resizeMode:'none')
-            push({ ...strictDevice, width: { ideal: res.w }, height: { ideal: res.h }, frameRate: fpsConstraint }, true);
-            // 3. Direkte Hochformat-Maße (Fallback)
-            push({ ...strictDevice, ...primaryRes, frameRate: fpsConstraint }, true);
           };
 
           const pushSafe1080Fallback = () => {
@@ -3678,7 +3632,7 @@
           const caps = (vTrack && typeof vTrack.getCapabilities === 'function') ? vTrack.getCapabilities() : null;
           state.cameraCaps = caps;
 
-          // Nachjustieren via applyConstraints: FPS, kontinuierlicher Autofokus & dezente Sensor-Schärfe
+          // Nachjustieren via applyConstraints, falls Browser-Fähigkeiten mehr zulassen als zunächst geliefert
           if (vTrack && typeof vTrack.applyConstraints === 'function' && caps) {
             const s0 = typeof vTrack.getSettings === 'function' ? vTrack.getSettings() : {};
             const curFps0 = Math.round(s0.frameRate || 0);
@@ -3687,21 +3641,6 @@
               const targetFps = Math.min(state.requestedFps, Math.floor(capMaxFps));
               try {
                 await vTrack.applyConstraints({ frameRate: { min: Math.max(45, targetFps - 5), ideal: targetFps } });
-              } catch (_) {}
-            }
-            // Kontinuierlicher Autofokus aktivieren (sofern vom Kamera-Treiber unterstützt)
-            if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
-              try {
-                await vTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-              } catch (_) {}
-            }
-            // Sensor-Schärfe dezent anheben (sofern vom Kamera-Treiber freigegeben)
-            if (caps.sharpness && typeof caps.sharpness.min === 'number' && typeof caps.sharpness.max === 'number' && caps.sharpness.max > caps.sharpness.min) {
-              const step = caps.sharpness.step || 1;
-              const rawVal = caps.sharpness.min + (caps.sharpness.max - caps.sharpness.min) * 0.65;
-              const targetSharp = clamp(Math.round(rawVal / step) * step, caps.sharpness.min, caps.sharpness.max);
-              try {
-                await vTrack.applyConstraints({ advanced: [{ sharpness: targetSharp }] });
               } catch (_) {}
             }
           }
@@ -3763,49 +3702,6 @@
           if ($('sender-preview')) $('sender-preview').classList.toggle('mirrored', state.mirrored);
         }
         function updateFacingButtonLabel() {}
-
-        async function triggerSenderRefocus() {
-          const vTrack = state.localStream && state.localStream.getVideoTracks ? state.localStream.getVideoTracks()[0] : null;
-          if (!vTrack || typeof vTrack.applyConstraints !== 'function') {
-            showToast('Kamera ist noch nicht aktiv.', 'warning', 2200);
-            return;
-          }
-          const caps = typeof vTrack.getCapabilities === 'function' ? vTrack.getCapabilities() : null;
-          const modes = (caps && Array.isArray(caps.focusMode)) ? caps.focusMode : [];
-          try {
-            if (modes.includes('single-shot')) {
-              await vTrack.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
-              showToast('🎯 Autofokus neu ausgelöst', 'success', 1800);
-              if (modes.includes('continuous')) {
-                setTimeout(() => {
-                  try {
-                    if (vTrack.readyState === 'live') {
-                      vTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
-                    }
-                  } catch (_) {}
-                }, 700);
-              }
-              return;
-            }
-            if (modes.includes('manual') && caps && caps.focusDistance && typeof caps.focusDistance.max === 'number') {
-              await vTrack.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: caps.focusDistance.max }] });
-              await new Promise(r => setTimeout(r, 120));
-              if (modes.includes('continuous')) {
-                await vTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-              }
-              showToast('🎯 Fokus neu ausgerichtet', 'success', 1800);
-              return;
-            }
-            if (modes.includes('continuous')) {
-              await vTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-              showToast('🎯 Kontinuierlicher Autofokus aktiv', 'info', 1800);
-              return;
-            }
-            showToast('ℹ️ Dieser Browser gibt keine manuelle Fokus-Steuerung frei (Auto-Fokus aktiv).', 'info', 2600);
-          } catch (_) {
-            showToast('🎯 Autofokus-Impuls gesendet', 'info', 1800);
-          }
-        }
 
         function stopSenderSegmentRecorder() {
           if (state.senderSegTimer) { clearTimeout(state.senderSegTimer); state.senderSegTimer = null; }
@@ -3984,7 +3880,7 @@
           } catch (_) {}
         }
 
-        function throttleLiveCallVideo(call, targetShort = 480, maxFps = 20, maxBitrate = 1800000) {
+        function throttleLiveCallVideo(call, targetShort = 480, maxFps = 20, maxBitrate = 950000) {
           if (!call) return;
           const scaleDown = computeSenderPreviewScaleDown(targetShort);
           let tries = 0;
@@ -3998,7 +3894,6 @@
                 try {
                   const params = vSender.getParameters() || {};
                   if (!Array.isArray(params.encodings) || params.encodings.length === 0) params.encodings = [{}];
-                  params.degradationPreference = 'maintain-resolution';
                   params.encodings[0].maxFramerate = maxFps;
                   params.encodings[0].scaleResolutionDownBy = scaleDown;
                   params.encodings[0].maxBitrate = maxBitrate;
@@ -4009,20 +3904,10 @@
                     const params2 = vSender.getParameters() || {};
                     if (!Array.isArray(params2.encodings) || params2.encodings.length === 0) params2.encodings = [{}];
                     params2.encodings[0].maxFramerate = maxFps;
-                    params2.encodings[0].scaleResolutionDownBy = scaleDown;
                     params2.encodings[0].maxBitrate = maxBitrate;
                     await vSender.setParameters(params2);
                     return;
-                  } catch (_) {
-                    try {
-                      const params3 = vSender.getParameters() || {};
-                      if (!Array.isArray(params3.encodings) || params3.encodings.length === 0) params3.encodings = [{}];
-                      params3.encodings[0].maxFramerate = maxFps;
-                      params3.encodings[0].maxBitrate = maxBitrate;
-                      await vSender.setParameters(params3);
-                      return;
-                    } catch (_) {}
-                  }
+                  } catch (_) {}
                 }
               }
             }
@@ -4037,7 +3922,7 @@
           if (typeof clipSec === 'number' && Number.isFinite(clipSec)) state.senderProxyClipSec = clamp(Math.round(clipSec), 3, 120);
           if (typeof previewFps === 'number' && Number.isFinite(previewFps)) state.senderProxyPreviewFps = clamp(Math.round(previewFps), 10, 60);
           if (typeof targetShort === 'number' && Number.isFinite(targetShort)) state.senderProxyTargetShort = clamp(Math.round(targetShort), 240, 2160);
-          if (typeof previewBps === 'number' && Number.isFinite(previewBps)) state.senderProxyPreviewBps = clamp(Math.round(previewBps), 250000, 16000000);
+          if (typeof previewBps === 'number' && Number.isFinite(previewBps)) state.senderProxyPreviewBps = clamp(Math.round(previewBps), 250000, 8000000);
 
           // Doppelstart-Schutz: Verhindert, dass Cam 1/2 beim Verbinden 2× innerhalb von 2.5s Live-Call & MediaRecorder abreißt!
           const alreadyFresh = !forceRestart && state.senderProxyActive && state.senderLiveCall && !state.senderIsTransferring && (Date.now() - state.senderProxyStartedAt < 2500);
@@ -4437,7 +4322,7 @@
           } else if (cmd === 'proxy-preview-config') {
             if (typeof msg.previewFps === 'number') state.senderProxyPreviewFps = clamp(Math.round(msg.previewFps), 10, 60);
             if (typeof msg.targetShort === 'number') state.senderProxyTargetShort = clamp(Math.round(msg.targetShort), 240, 2160);
-            if (typeof msg.previewBps === 'number') state.senderProxyPreviewBps = clamp(Math.round(msg.previewBps), 250000, 16000000);
+            if (typeof msg.previewBps === 'number') state.senderProxyPreviewBps = clamp(Math.round(msg.previewBps), 250000, 8000000);
             updateSenderProxyModeLabel();
             if (state.senderLiveCall) {
               throttleLiveCallVideo(state.senderLiveCall, state.senderProxyTargetShort, state.senderProxyPreviewFps, state.senderProxyPreviewBps);
@@ -4511,7 +4396,7 @@
             state.localStream.getVideoTracks().forEach(vt => {
               try {
                 const cloned = vt.clone();
-                if ('contentHint' in cloned) cloned.contentHint = 'detail';
+                if ('contentHint' in cloned) cloned.contentHint = 'motion';
                 state.senderLiveClonedTracks.push(cloned);
                 liveTracks.push(cloned);
               } catch (_) {
@@ -4694,7 +4579,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.71 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.72 aktiv?`);
                 }
                 return;
               }
@@ -6361,11 +6246,9 @@
         }
 
         class SegmentPlaybackEngine {
-          constructor(videoEl, standbyVideoEl = null, opts = {}) {
+          constructor(videoEl, standbyVideoEl = null) {
             this.primaryVideoEl = videoEl;
             this.standbyVideoEl = standbyVideoEl;
-            this.standbyFactory = typeof opts.standbyFactory === 'function' ? opts.standbyFactory : null;
-            this.onBeforeSwitch = typeof opts.onBeforeSwitch === 'function' ? opts.onBeforeSwitch : null;
             this.videoEl = videoEl;
             this.engine = 'mse';
             this.activeMime = '';
@@ -6380,7 +6263,6 @@
             this.autoAdvancePlaylist = false;
             this.playlistFinished = false;
             this.isSwitching = false;
-            this.lastSwitchWallMs = 0;
             this._onEndedBound = null;
             this._loadGen = 0;
           }
@@ -6422,18 +6304,10 @@
             sbv.preload = 'auto';
             sbv.src = this.playlistUrls[nextIdx];
             sbv.load();
-            sbv.addEventListener('loadedmetadata', () => {
-              if (this.standbyVideoEl === sbv && this.preloadedIdx === nextIdx && sbv.readyState < 2) {
-                try { sbv.currentTime = 0.001; } catch (_) {}
-              }
-            }, { once: true });
           }
 
           advancePlaylistNow() {
             if (this.engine !== 'playlist' || this.playlistFinished) return false;
-            if (this.onBeforeSwitch && this.videoEl) {
-              try { this.onBeforeSwitch(this.videoEl); } catch (_) {}
-            }
             // Echte Mediendauer des soeben beendeten Segments übernehmen -> offsets bleiben 100 % monoton (kein Rückwärtssprung!)
             const curDur = this.videoEl ? this.videoEl.duration : 0;
             if (Number.isFinite(curDur) && curDur > 0.1) {
@@ -6574,9 +6448,6 @@
             this.autoAdvancePlaylist = autoAdvance;
             this.playlistFinished = false;
             this.isSwitching = false;
-            if (!this.standbyVideoEl && this.standbyFactory && segments.length > 1) {
-              try { this.standbyVideoEl = this.standbyFactory(); } catch (_) {}
-            }
             let acc = 0;
             for (const seg of segments) {
               const segDur = seg.duration || 2;
@@ -6613,7 +6484,6 @@
               this.idx = index;
               this.preloadedIdx = -1;
               this.isSwitching = false;
-              this.lastSwitchWallMs = Date.now();
 
               if (Number.isFinite(nextVid.duration) && nextVid.duration > 0.1) {
                 this.segDurations[index] = nextVid.duration;
@@ -6631,12 +6501,8 @@
             }
 
             // Standard-Ladevorgang (erstes Segment oder direkter Sprung)
-            if (this.onBeforeSwitch && this.videoEl && this.videoEl.readyState >= 2) {
-              try { this.onBeforeSwitch(this.videoEl); } catch (_) {}
-            }
             this.idx = index;
             this.isSwitching = true;
-            this.lastSwitchWallMs = Date.now();
             this.videoEl.src = this.playlistUrls[index];
             this.videoEl.load();
             this.videoEl.playbackRate = rate;
@@ -6704,10 +6570,6 @@
             for (let i = 0; i < b.length - 1; i++) {
               if (t >= b.end(i) - 0.14 && t < b.start(i + 1)) {
                 try {
-                  if (this.onBeforeSwitch && this.videoEl.readyState >= 2) {
-                    try { this.onBeforeSwitch(this.videoEl); } catch (_) {}
-                  }
-                  this.lastSwitchWallMs = Date.now();
                   this.videoEl.currentTime = Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
                   if (this.videoEl.paused) this.videoEl.play().catch(() => {});
                   return true;
@@ -6724,10 +6586,6 @@
             for (let i = 0; i < b.length - 1; i++) {
               if (t >= b.end(i) - 0.45 && t < b.start(i + 1) + 0.05) {
                 try {
-                  if (this.onBeforeSwitch && this.videoEl.readyState >= 2) {
-                    try { this.onBeforeSwitch(this.videoEl); } catch (_) {}
-                  }
-                  this.lastSwitchWallMs = Date.now();
                   this.videoEl.currentTime = Math.min(b.end(i + 1) - 0.02, b.start(i + 1) + 0.025);
                   if (this.videoEl.paused) this.videoEl.play().catch(() => {});
                   return true;
@@ -7865,7 +7723,6 @@
           }
 
           updateClipVideoFrames();
-          updateAutoExportOptionLabel(clip);
           renderVideoTrimUI();
           renderDirectorCutsUI();
           renderSpeedZonesUI();
@@ -8831,8 +8688,11 @@
           if ($('txt-fx-sat')) $('txt-fx-sat').textContent = `${targetCam.saturate} %`;
           if ($('rng-fx-warmth')) $('rng-fx-warmth').value = targetCam.warmth;
           if ($('txt-fx-warmth')) $('txt-fx-warmth').textContent = `${targetCam.warmth > 0 ? '+' : ''}${targetCam.warmth}`;
-          if ($('rng-fx-sharp')) $('rng-fx-sharp').value = targetCam.sharpness || 0;
-          if ($('txt-fx-sharp')) $('txt-fx-sharp').textContent = `${targetCam.sharpness || 0} %`;
+          const sharpVal = clamp(Number(targetCam.sharpness) || 0, 0, 100);
+          if ($('rng-fx-sharp')) $('rng-fx-sharp').value = sharpVal;
+          if ($('txt-fx-sharp')) $('txt-fx-sharp').textContent = `${sharpVal} %`;
+          if ($('cp-sharp-slider') && document.activeElement !== $('cp-sharp-slider')) $('cp-sharp-slider').value = String(sharpVal);
+          if ($('txt-cp-sharp')) $('txt-cp-sharp').textContent = sharpVal > 0 ? `${sharpVal} %` : 'Aus';
           if ($('rng-fx-vig')) $('rng-fx-vig').value = vfx.vignette || 0;
           if ($('txt-fx-vig')) $('txt-fx-vig').textContent = `${vfx.vignette || 0} %`;
 
@@ -9132,7 +8992,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.71'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.72'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -9579,22 +9439,12 @@
           };
 
           // Exakt dieselben 2 sichtbaren Video-Decoder wie in der flüssigen Vorschau (opacity: 1 -> kein Chrome 2,6s-Freeze!)
-          // Bei Playlist-Clips (z. B. ältere MP4-Aufnahmen) wird automatisch ein Ping-Pong-Standby-Decoder ergänzt!
           const rv1 = makeExportVideo('Kam 1 (Quelle)');
           const rv2 = isDual ? makeExportVideo('Kam 2 (Quelle)') : null;
           const allExportVids = [rv1, rv2].filter(Boolean);
-          const makeStandbyExportVideo = (labelText) => {
-            const sv = makeExportVideo(labelText);
-            allExportVids.push(sv);
-            return sv;
-          };
 
-          const eng1 = new SegmentPlaybackEngine(rv1, null, {
-            standbyFactory: () => makeStandbyExportVideo('Kam 1 (Standby)')
-          });
-          const eng2 = isDual ? new SegmentPlaybackEngine(rv2, null, {
-            standbyFactory: () => makeStandbyExportVideo('Kam 2 (Standby)')
-          }) : null;
+          const eng1 = new SegmentPlaybackEngine(rv1);
+          const eng2 = isDual ? new SegmentPlaybackEngine(rv2) : null;
           const getV1 = () => eng1.videoEl;
           const getV2 = () => (eng2 ? eng2.videoEl : null);
           let backupTimer = null;
@@ -9679,19 +9529,15 @@
             }
             await Promise.all(waitList);
 
+            // Gewählte Export-Qualität & Export-Format anwenden
+            const qualKey = ($('sel-export-quality') ? $('sel-export-quality').value : state.exportQuality) || '720p-std';
+            const fmtKey = ($('sel-export-format') ? $('sel-export-format').value : state.exportFormat) || 'auto';
+            const preset = EXPORT_PRESETS[qualKey] || EXPORT_PRESETS['720p-std'];
+
             const w1 = getV1().videoWidth || clip.width || 1280;
             const h1 = getV1().videoHeight || clip.height || 720;
             const w2 = (isDual && getV2() && getV2().videoWidth) ? getV2().videoWidth : 0;
             const h2 = (isDual && getV2() && getV2().videoHeight) ? getV2().videoHeight : 0;
-
-            // Gewählte Export-Qualität (Auto = exakt an Clip-Auflösung & FPS angepasst) & Export-Format anwenden
-            const qualKey = ($('sel-export-quality') ? $('sel-export-quality').value : state.exportQuality) || 'auto';
-            const fmtKey = ($('sel-export-format') ? $('sel-export-format').value : state.exportFormat) || 'auto';
-            let autoRefW = w1, autoRefH = h1;
-            if (w2 > 0 && h2 > 0 && (w2 * h2) < (w1 * h1)) { autoRefW = w2; autoRefH = h2; }
-            const preset = qualKey === 'auto'
-              ? resolveAutoExportPreset(clip, autoRefW, autoRefH).preset
-              : (EXPORT_PRESETS[qualKey] || resolveAutoExportPreset(clip, autoRefW, autoRefH).preset);
             const canvas = document.createElement('canvas');
             if (fmtKey === 'portrait') {
               canvas.width = preset.shortEdge;
@@ -9730,7 +9576,7 @@
             }
             const ctx = canvas.getContext('2d');
 
-            // Scharfer Letzte-Frame-Puffer pro Kamera + 12×12 Schwarzframe-Detektor (verhindert 4s-Schwarzblitze bei Segmentwechseln!)
+            // Letzte-Frame-Puffer pro Kamera (schlank auf max. 480px & max. 4×/Sek. -> spart 90 % GPU-Blits auf Tablets!)
             const lastFrame1 = document.createElement('canvas');
             const lastFrame2 = document.createElement('canvas');
             const lfCtx1 = lastFrame1.getContext('2d');
@@ -9739,42 +9585,10 @@
             let hasLastFrame2 = false;
             let lastCap1At = 0;
             let lastCap2At = 0;
-            let lastBright1 = false;
-            let lastBright2 = false;
-            const fallbackMaxDim = Math.min(1280, Math.max(canvas.width, canvas.height));
+            const fallbackMaxDim = 320;
 
-            const probeCanvas = document.createElement('canvas');
-            probeCanvas.width = 12;
-            probeCanvas.height = 12;
-            const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
-            const probeVideoLuma = (vid) => {
-              if (!probeCtx || !vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return { avg: 0, max: 0 };
-              try {
-                probeCtx.drawImage(vid, 0, 0, 12, 12);
-                const d = probeCtx.getImageData(0, 0, 12, 12).data;
-                let sum = 0, maxV = 0;
-                const pxCount = 144;
-                for (let i = 0; i < d.length; i += 4) {
-                  const y = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
-                  sum += y;
-                  if (y > maxV) maxV = y;
-                }
-                return { avg: sum / pxCount, max: maxV };
-              } catch (_) {
-                return { avg: 128, max: 255 };
-              }
-            };
-
-            const captureLastFrame = (vid, bufCanvas, bufCtx, camIdx = 1) => {
+            const captureLastFrame = (vid, bufCanvas, bufCtx) => {
               if (!vid || vid.readyState < 2 || !vid.videoWidth || !vid.videoHeight) return false;
-              const luma = probeVideoLuma(vid);
-              if (luma.avg < 3 && luma.max < 10) {
-                const hadBright = camIdx === 2 ? lastBright2 : lastBright1;
-                if (hadBright) return false; // Niemals einen guten Frame mit einem schwarzen Übergangsframe überschreiben!
-              } else if (luma.avg > 8) {
-                if (camIdx === 2) lastBright2 = true;
-                else lastBright1 = true;
-              }
               const s = Math.max(vid.videoWidth, vid.videoHeight) > fallbackMaxDim ? (fallbackMaxDim / Math.max(vid.videoWidth, vid.videoHeight)) : 1;
               const tw = Math.max(2, Math.round((vid.videoWidth * s) / 2) * 2);
               const th = Math.max(2, Math.round((vid.videoHeight * s) / 2) * 2);
@@ -9788,19 +9602,9 @@
               } catch (_) { return false; }
             };
 
-            // Direkt vor jedem Segmentwechsel den exakten letzten gültigen Frame einfrieren!
-            eng1.onBeforeSwitch = (vid) => {
-              if (captureLastFrame(vid, lastFrame1, lfCtx1, 1)) { hasLastFrame1 = true; lastCap1At = Date.now(); }
-            };
-            if (eng2) {
-              eng2.onBeforeSwitch = (vid) => {
-                if (captureLastFrame(vid, lastFrame2, lfCtx2, 2)) { hasLastFrame2 = true; lastCap2At = Date.now(); }
-              };
-            }
-
             // Initiale Frames direkt vor Start sichern
-            if (captureLastFrame(getV1(), lastFrame1, lfCtx1, 1)) hasLastFrame1 = true;
-            if (getV2() && captureLastFrame(getV2(), lastFrame2, lfCtx2, 2)) hasLastFrame2 = true;
+            if (captureLastFrame(getV1(), lastFrame1, lfCtx1)) hasLastFrame1 = true;
+            if (getV2() && captureLastFrame(getV2(), lastFrame2, lfCtx2)) hasLastFrame2 = true;
 
             ensureClipFx(clip);
             const vfx = clip.videoFx;
@@ -9878,30 +9682,15 @@
             };
 
             const drawCamOnCtx = (targetCtx, camIdx, bx, by, bw, bh, alignX = 'center', srcTimeSec = 0) => {
-              const eng = camIdx === 2 ? eng2 : eng1;
               const vid = camIdx === 2 ? getV2() : getV1();
               const bufCanvas = camIdx === 2 ? lastFrame2 : lastFrame1;
               const bufCtx = camIdx === 2 ? lfCtx2 : lfCtx1;
               const hasBuf = (camIdx === 2 ? hasLastFrame2 : hasLastFrame1) && bufCanvas.width > 0;
-              const wasBright = camIdx === 2 ? lastBright2 : lastBright1;
-              const nowCap = Date.now();
-              const canUseLive = !!(vid && (!eng || !eng.isSwitching) && !vid.seeking && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0);
-              if (canUseLive) {
-                // Rund um Segmentwechsel/Neustarts (erste 0.28s oder 420ms nach Switch) auf schwarzen Encoder-Startframe prüfen!
-                const nearTransition = !!(eng && (
-                  (nowCap - (eng.lastSwitchWallMs || 0) < 420) ||
-                  (eng.engine === 'playlist' && (vid.currentTime || 0) < 0.28)
-                ));
-                if (nearTransition && hasBuf && wasBright) {
-                  const lm = probeVideoLuma(vid);
-                  if (lm.avg < 3 && lm.max < 10) {
-                    drawSourceOnCtx(targetCtx, camIdx, bufCanvas, bufCanvas.width, bufCanvas.height, bx, by, bw, bh, alignX, srcTimeSec);
-                    return;
-                  }
-                }
+              if (vid && !vid.seeking && vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
                 drawSourceOnCtx(targetCtx, camIdx, vid, vid.videoWidth, vid.videoHeight, bx, by, bw, bh, alignX, srcTimeSec);
-                if (camIdx === 2 ? (!hasLastFrame2 || nowCap - lastCap2At > 180) : (!hasLastFrame1 || nowCap - lastCap1At > 180)) {
-                  if (captureLastFrame(vid, bufCanvas, bufCtx, camIdx)) {
+                const nowCap = Date.now();
+                if (camIdx === 2 ? (!hasLastFrame2 || nowCap - lastCap2At > 350) : (!hasLastFrame1 || nowCap - lastCap1At > 350)) {
+                  if (captureLastFrame(vid, bufCanvas, bufCtx)) {
                     if (camIdx === 2) { hasLastFrame2 = true; lastCap2At = nowCap; }
                     else { hasLastFrame1 = true; lastCap1At = nowCap; }
                   }
@@ -10368,15 +10157,8 @@
                   }
                 }
 
-                // Wenn Kam 1 im Playlist-Segmentwechsel ist, Kam 2 kurz anhalten (verhindert Drift beim Nachladen!)
-                if (eng1.isSwitching) {
-                  if (isDual && v2 && !v2.paused) v2.pause();
-                  lastProgressAt = nowMs;
-                  lastProgress2At = nowMs;
-                  return;
-                }
                 // Frame nur bei echter neuer Medienzeit (und nicht mitten im Segmentwechsel) kodieren!
-                if (v1 && v1.readyState >= 2 && outNow + 0.002 >= nextEmitOutSec) {
+                if (!eng1.isSwitching && v1 && v1.readyState >= 2 && outNow + 0.002 >= nextEmitOutSec) {
                   renderCompositeFrame(t1, outNow, zoneRate);
                   encodeCurrentCanvasAt(outNow);
 
@@ -10410,7 +10192,7 @@
               // Video-Decoder & Canvas VOR dem Muxen/Speichern freigeben (schont Tablet-RAM!)
               canvas.width = 0; canvas.height = 0;
               lastFrame1.width = 0; lastFrame1.height = 0;
-              lastFrame2.width = 0; lastFrame2.height = 0; probeCanvas.width = 0; probeCanvas.height = 0;
+              lastFrame2.width = 0; lastFrame2.height = 0;
               if (transCanvas) { transCanvas.width = 0; transCanvas.height = 0; }
               cleanupRenderResources();
 
@@ -10704,7 +10486,7 @@
               canvasStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
               canvas.width = 0; canvas.height = 0;
               lastFrame1.width = 0; lastFrame1.height = 0;
-              lastFrame2.width = 0; lastFrame2.height = 0; probeCanvas.width = 0; probeCanvas.height = 0;
+              lastFrame2.width = 0; lastFrame2.height = 0;
               if (transCanvas) { transCanvas.width = 0; transCanvas.height = 0; }
               cleanupRenderResources();
 
@@ -10799,7 +10581,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.71)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.72)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
@@ -11488,8 +11270,6 @@
         // Sender
         bind('btn-sender-apply-code', 'click', () => { const inp = $('input-sender-code'); const c = (inp ? inp.value : '').replace(/\D/g, '').trim(); if (c.length !== 4) { showToast('Bitte 4-stelligen Code eingeben.', 'warning'); return; } if (inp) { try { inp.blur(); } catch (_) {} } initSenderPeer(c); });
         bind('btn-sender-newcode', 'click', () => initSenderPeer(generateRoomCode()));
-        bind('btn-sender-refocus', 'click', () => triggerSenderRefocus());
-        bind('sender-preview', 'click', () => { if (!state.senderOledActive) triggerSenderRefocus(); });
 
         let cameraSwitchInFlight = false;
         async function handleCameraChange(showLimitHint = true) {
@@ -11861,7 +11641,7 @@
         });
         bind('clipVideo1', 'ended', () => {
           if (state.cpPlayer1 && state.cpPlayer1.engine === 'playlist' && state.cpPlayer1.idx + 1 < state.cpPlayer1.playlistUrls.length) {
-            state.cpPlayer1.advancePlaylistNow(); return;
+            state.cpPlayer1.loadPlaylistIdx(state.cpPlayer1.idx + 1, 0, true); return;
           }
           stopClipSyncRaf();
           syncExternalAudioPreview(0, false);
@@ -11870,10 +11650,10 @@
           if ($('cp-fs-play')) $('cp-fs-play').textContent = '▶ Play';
         });
         bind('clipVideo2', 'ended', () => {
-          if (state.cpPlayer2 && state.cpPlayer2.engine === 'playlist' && state.cpPlayer2.idx + 1 < state.cpPlayer2.playlistUrls.length) state.cpPlayer2.advancePlaylistNow();
+          if (state.cpPlayer2 && state.cpPlayer2.engine === 'playlist' && state.cpPlayer2.idx + 1 < state.cpPlayer2.playlistUrls.length) state.cpPlayer2.loadPlaylistIdx(state.cpPlayer2.idx + 1, 0, true);
         });
         ['clipVideo1', 'clipVideo2'].forEach(id => {
-          bind(id, 'loadedmetadata', () => { updateClipVideoFrames(); applyPreviewVideoFx(); if (id === 'clipVideo1') updateAutoExportOptionLabel(); });
+          bind(id, 'loadedmetadata', () => { updateClipVideoFrames(); applyPreviewVideoFx(); });
           bind(id, 'resize', () => { updateClipVideoFrames(); applyPreviewVideoFx(); });
         });
         window.addEventListener('resize', () => requestAnimationFrame(updateClipVideoFrames));
@@ -12112,8 +11892,7 @@
         bind('btn-cut-both', 'click', () => { if (state.cpPlayer1) addOrUpdateCut(state.cpPlayer1.getCurrentTime(), 'both'); });
         try {
           const savedQ = localStorage.getItem(LS_EXPORT_QUAL_KEY);
-          if (savedQ && (savedQ === 'auto' || EXPORT_PRESETS[savedQ])) { state.exportQuality = savedQ; if ($('sel-export-quality')) $('sel-export-quality').value = savedQ; }
-          else { state.exportQuality = 'auto'; if ($('sel-export-quality')) $('sel-export-quality').value = 'auto'; }
+          if (savedQ && EXPORT_PRESETS[savedQ]) { state.exportQuality = savedQ; if ($('sel-export-quality')) $('sel-export-quality').value = savedQ; }
           const savedF = localStorage.getItem(LS_EXPORT_FMT_KEY);
           if (savedF && ['auto', 'portrait', 'landscape', 'square'].includes(savedF)) { state.exportFormat = savedF; if ($('sel-export-format')) $('sel-export-format').value = savedF; }
           const savedC = localStorage.getItem(LS_EXPORT_CODEC_KEY);
@@ -12438,6 +12217,17 @@
         bind('btn-fx-warmth-r', 'click', () => setTargetCamFxProp('warmth', 0, true));
         bind('rng-fx-sharp', 'input', () => setTargetCamFxProp('sharpness', parseInt($('rng-fx-sharp').value, 10), false));
         bind('btn-fx-sharp-r', 'click', () => setTargetCamFxProp('sharpness', 0, true));
+        bind('cp-sharp-slider', 'input', () => setTargetCamFxProp('sharpness', parseInt($('cp-sharp-slider').value, 10), false));
+        bind('cp-btn-sharp-toggle', 'click', () => {
+          if (!state.activeClip) return;
+          ensureClipFx(state.activeClip);
+          const vfx = state.activeClip.videoFx;
+          const isDual = isActiveClipDual();
+          const curCam = (state.fxEditTarget === 'cam2' && isDual) ? vfx.cam2 : vfx.cam1;
+          const next = (curCam.sharpness || 0) > 0 ? 0 : 20;
+          setTargetCamFxProp('sharpness', next, true);
+          showToast(next > 0 ? `💎 Clip-Schärfe aktiv (${next} %)` : '💎 Clip-Schärfe ausgeschaltet (Original)', 'info', 1800);
+        });
         bind('rng-fx-vig', 'input', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
