@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.59 – Fix: Einzelne Zoom-Phasen per ✕ löschen &amp; In-Place-VideoFX</title>
+  <title>DelayCam v6.61 – 9 Zoom-Kurven (Exponentiell, Ease-In/Out, Optisch, Puls) &amp; 1 Test-Button je Phase</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.59)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.61)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -783,13 +783,6 @@
       border-color: var(--emerald);
       background: rgba(16, 185, 129, 0.14);
     }
-    .geo-target-sticky {
-      position: sticky; top: -11px; z-index: 6;
-      background: var(--bg-surface);
-      padding: 6px 0 8px;
-      margin: -4px 0 2px;
-      border-bottom: 1px solid var(--border);
-    }
     .zphase-card {
       display: flex; flex-direction: column; gap: 6px;
       padding: 8px 10px; border-radius: var(--radius-sm);
@@ -865,13 +858,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.59 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.61 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.59</span>
+      <span class="version-badge">v6.61</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -892,7 +885,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.59</span>
+        <span class="version-badge">v6.61</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -935,15 +928,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.59: Fix für das Löschen einzelner Zoom-Phasen über das rote Kreuz (✕) + speicherschonendes In-Place-VideoFX ohne Stale-Referenzen!
+          Neu in v6.61: Nur noch 1 ▶ Test-Button direkt je Zoom-Phase + 9 Zoom-Kurven (Exponentiell ansteigend/abbremsend, Erst langsam→schnell, Erst schnell→langsam, Optischer Objektiv-Zoom, Kino S-Kurve &amp; Puls rein/raus) – global &amp; einzeln je Phase wählbar!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.59</strong></span>
-      <span class="version-badge">v6.59</span>
+      <span><strong>DelayCam v6.61</strong></span>
+      <span class="version-badge">v6.61</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1253,7 +1246,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.59</span>
+          <span class="version-badge">v6.61</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -1598,18 +1591,8 @@
             <div class="studio-subcard-title">
               <span>🔍 Zoom, Bildausschnitt &amp; Horizont</span>
               <div class="control-group">
-                <button id="btn-fx-fliph" class="btn btn-xs" type="button">🪞 Spiegeln: AUS</button>
-                <button id="btn-zkf-test-top" class="btn btn-xs btn-primary hidden" type="button" title="Aktuelle Zoom-Phase abspielen &amp; testen">▶ Test</button>
                 <button id="btn-fx-reset-geo" class="btn btn-xs btn-danger hidden" type="button">↺ Ausschnitt Reset</button>
               </div>
-            </div>
-
-            <div id="geo-target-group" class="control-row geo-target-sticky hidden">
-              <span style="font-size: 0.78rem; color: var(--cyan-bright); font-weight: 800;">🎯 Hineinzoomen in:</span>
-              <button id="btn-geo-target-both" class="btn btn-xs btn-active" type="button" title="Gleichzeitig in Kamera 1 und Kamera 2 hineinzoomen">◫ Beide</button>
-              <button id="btn-geo-target-cam1" class="btn btn-xs" type="button" title="Nur in Kamera 1 (links) hineinzoomen">1️⃣ Nur Kam 1</button>
-              <button id="btn-geo-target-cam2" class="btn btn-xs" type="button" title="Nur in Kamera 2 (rechts) hineinzoomen">2️⃣ Nur Kam 2</button>
-              <button id="btn-geo-copy-c1c2" class="btn btn-xs btn-purple" type="button" title="Ausschnitt &amp; Zoom-Phasen von Kamera 1 auf Kamera 2 kopieren">📋 K1→K2</button>
             </div>
 
             <div class="inline-range-row">
@@ -1639,15 +1622,21 @@
                 <span>🎥 Dynamischer Zoom (Phasen)</span>
                 <div class="control-group">
                   <span id="geo-kf-pill" class="pill">Statisch</span>
-                  <select id="sel-fx-zoomeasing" class="select-input" style="width: auto; min-height: 30px; padding: 2px 8px; font-size: 0.78rem;" title="Art der Zoom-Interpolation zwischen Start und Ende">
-                    <option value="smooth" selected>🌊 Weich (Ease)</option>
-                    <option value="linear">📏 Linear</option>
+                  <select id="sel-fx-zoomeasing" class="select-input" style="width: auto; min-height: 30px; padding: 2px 8px; font-size: 0.78rem;" title="Standard-Zoom-Kurve (auch pro Phase einzeln einstellbar)">
+                    <option value="smooth" selected>🌊 Weich (Ease In-Out)</option>
+                    <option value="cine">🎬 Kino S-Kurve (Extra weich)</option>
+                    <option value="linear">📏 Linear (Konstant)</option>
+                    <option value="optical">🔭 Optisch gleichmäßig (Objektiv)</option>
+                    <option value="ease-in">🐢→⚡ Erst langsam, dann schnell</option>
+                    <option value="exp-in">📈 Exponentiell ansteigend</option>
+                    <option value="ease-out">⚡→🐢 Erst schnell, dann langsam</option>
+                    <option value="exp-out">📉 Exponentiell abbremsend</option>
+                    <option value="punch">🔁 Puls (Kurz rein &amp; raus)</option>
                   </select>
                 </div>
               </div>
               <div class="control-row">
                 <button id="btn-zkf-add" class="btn btn-sm btn-emerald" type="button">📍 Zoom-Start (Phase 1) hier setzen</button>
-                <button id="btn-zkf-test" class="btn btn-sm btn-primary hidden" type="button" title="Zoom-Phase direkt abspielen &amp; testen">▶ Test</button>
                 <button id="btn-zkf-clear" class="btn btn-xs btn-danger hidden" type="button">🗑️ Alle Phasen</button>
               </div>
               <div id="geo-keyframe-list" class="cut-list" style="max-height: 240px;"></div>
@@ -2033,7 +2022,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.59: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.61: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2049,7 +2038,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.59
+       HAUPTANWENDUNG: DelayCam v6.61
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2063,7 +2052,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.59';
+        const APP_VERSION = 'v6.61';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 4000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2112,6 +2101,59 @@
           vivid:   { name: 'Natur Vivid',   short: 'Vivid',  b: 1.03, c: 1.12, s: 1.35, sepia: 0.04, gray: 0, hue: -3,  tintA: 'rgba(16,185,129,0.12)', tintB: 'rgba(250,204,21,0.12)', blend: 'soft-light', defVig: 10 }
         };
 
+        const ZOOM_EASINGS = [
+          { id: 'smooth',   label: '🌊 Weich (Ease In-Out)',            short: '🌊 Weich' },
+          { id: 'cine',     label: '🎬 Kino S-Kurve (Extra weich)',     short: '🎬 Kino S' },
+          { id: 'linear',   label: '📏 Linear (Konstant)',              short: '📏 Linear' },
+          { id: 'optical',  label: '🔭 Optisch gleichmäßig (Objektiv)', short: '🔭 Optisch' },
+          { id: 'ease-in',  label: '🐢→⚡ Erst langsam, dann schnell',   short: '🐢→⚡ Langs.→Schn.' },
+          { id: 'exp-in',   label: '📈 Exponentiell ansteigend',        short: '📈 Exp. ansteig.' },
+          { id: 'ease-out', label: '⚡→🐢 Erst schnell, dann langsam',   short: '⚡→🐢 Schn.→Langs.' },
+          { id: 'exp-out',  label: '📉 Exponentiell abbremsend',        short: '📉 Exp. abbrems.' },
+          { id: 'punch',    label: '🔁 Puls (Kurz rein & raus)',        short: '🔁 Puls' }
+        ];
+        const VALID_ZOOM_EASINGS = new Set(ZOOM_EASINGS.map(x => x.id));
+        function sanitizeZoomEasing(val, fallback = 'smooth') {
+          return (typeof val === 'string' && VALID_ZOOM_EASINGS.has(val)) ? val : fallback;
+        }
+        function evaluateZoomEasing(u, mode, startZoom = 1, endZoom = 1) {
+          const t = clamp(u, 0, 1);
+          switch (mode) {
+            case 'linear':
+              return t;
+            case 'cine':
+              return t * t * t * (t * (t * 6 - 15) + 10);
+            case 'optical': {
+              const z0 = Math.max(0.1, Number(startZoom) || 1);
+              const z1 = Math.max(0.1, Number(endZoom) || 1);
+              if (Math.abs(z1 - z0) < 0.001) return t;
+              const zCur = z0 * Math.pow(z1 / z0, t);
+              return clamp((zCur - z0) / (z1 - z0), 0, 1);
+            }
+            case 'ease-in':
+              return t * t * t;
+            case 'exp-in': {
+              if (t <= 0) return 0;
+              if (t >= 1) return 1;
+              const floor = Math.pow(2, -8);
+              return (Math.pow(2, 8 * (t - 1)) - floor) / (1 - floor);
+            }
+            case 'ease-out':
+              return 1 - Math.pow(1 - t, 3);
+            case 'exp-out': {
+              if (t <= 0) return 0;
+              if (t >= 1) return 1;
+              const floor = Math.pow(2, -8);
+              return (1 - Math.pow(2, -8 * t)) / (1 - floor);
+            }
+            case 'punch':
+              return Math.pow(Math.sin(Math.PI * t), 2);
+            case 'smooth':
+            default:
+              return t * t * (3 - 2 * t);
+          }
+        }
+
         function createDefaultCamFx() {
           return { brightness: 100, contrast: 100, saturate: 100, warmth: 0, zoom: 1.0, panX: 0, panY: 0, rotate: 0, flipH: false, keyframes: [], preZoom: null };
         }
@@ -2157,7 +2199,7 @@
             if (!Array.isArray(clip.videoFx.zoomPhases)) clip.videoFx.zoomPhases = [];
             if (clip.videoFx.cam1.preZoom && typeof clip.videoFx.cam1.preZoom !== 'object') clip.videoFx.cam1.preZoom = null;
             if (clip.videoFx.cam2.preZoom && typeof clip.videoFx.cam2.preZoom !== 'object') clip.videoFx.cam2.preZoom = null;
-            if (clip.videoFx.zoomEasing !== 'linear' && clip.videoFx.zoomEasing !== 'smooth') clip.videoFx.zoomEasing = 'smooth';
+            clip.videoFx.zoomEasing = sanitizeZoomEasing(clip.videoFx.zoomEasing, 'smooth');
             // Automatische Migration älterer v6.54–v6.56 Keyframes in unabhängige Zoom-Phasen (Paare: 0+1, 2+3, ...)
             if (clip.videoFx.zoomPhases.length === 0 && (clip.videoFx.cam1.keyframes.length > 0 || clip.videoFx.cam2.keyframes.length > 0)) {
               const pairIntoPhases = (kfs, tgt) => {
@@ -4247,7 +4289,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.59 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.61 aktiv?`);
                 }
                 return;
               }
@@ -6373,6 +6415,7 @@
             out.push({
               id: pid,
               target: tgt,
+              easing: raw.easing ? sanitizeZoomEasing(raw.easing, 'smooth') : null,
               afterMode: raw.afterMode === 'reset' ? 'reset' : 'hold',
               start: s,
               end: e
@@ -6429,19 +6472,21 @@
           if (!p.end || srcTimeSec <= p.start.time) {
             return { zoom: p.start.zoom, panX: p.start.panX, panY: p.start.panY, rotate: p.start.rotate, flipH: !!camAdj.flipH };
           }
+          const easingMode = sanitizeZoomEasing(p.easing || (vfx && vfx.zoomEasing), 'smooth');
           if (srcTimeSec >= p.end.time) {
             if (p.afterMode === 'reset') return preGeo;
-            return { zoom: p.end.zoom, panX: p.end.panX, panY: p.end.panY, rotate: p.end.rotate, flipH: !!camAdj.flipH };
+            // Bei Puls-Zoom (rein & wieder raus) landet die Kurve am Ende wieder beim Startwert (sprungfrei)
+            const endHold = (easingMode === 'punch') ? p.start : p.end;
+            return { zoom: endHold.zoom, panX: endHold.panX, panY: endHold.panY, rotate: endHold.rotate, flipH: !!camAdj.flipH };
           }
           const span = Math.max(0.001, p.end.time - p.start.time);
           const u = clamp((srcTimeSec - p.start.time) / span, 0, 1);
-          const easingMode = (vfx && vfx.zoomEasing) || 'smooth';
-          const e = (easingMode === 'linear') ? u : (u * u * (3 - 2 * u));
+          const e = evaluateZoomEasing(u, easingMode, p.start.zoom, p.end.zoom);
           return {
-            zoom: p.start.zoom + (p.end.zoom - p.start.zoom) * e,
-            panX: p.start.panX + (p.end.panX - p.start.panX) * e,
-            panY: p.start.panY + (p.end.panY - p.start.panY) * e,
-            rotate: p.start.rotate + (p.end.rotate - p.start.rotate) * e,
+            zoom: clamp(p.start.zoom + (p.end.zoom - p.start.zoom) * e, 1.0, 5.0),
+            panX: clamp(p.start.panX + (p.end.panX - p.start.panX) * e, -100, 100),
+            panY: clamp(p.start.panY + (p.end.panY - p.start.panY) * e, -100, 100),
+            rotate: clamp(p.start.rotate + (p.end.rotate - p.start.rotate) * e, -10, 10),
             flipH: !!camAdj.flipH
           };
         }
@@ -6552,8 +6597,20 @@
           const geoTgt = isDual ? state.geoEditTarget : 'cam1';
           const scratch1 = state.geoLiveScratch && (!isDual || geoTgt === 'both' || geoTgt === 'cam1');
           const scratch2 = state.geoLiveScratch && isDual && (geoTgt === 'both' || geoTgt === 'cam2');
-          const geo1 = getEffectiveCamGeoAtTime(vfx, 1, srcT, scratch1);
-          const geo2 = getEffectiveCamGeoAtTime(vfx, 2, srcT, scratch2);
+          let geo1 = getEffectiveCamGeoAtTime(vfx, 1, srcT, scratch1);
+          let geo2 = getEffectiveCamGeoAtTime(vfx, 2, srcT, scratch2);
+          // Wenn pausiert direkt auf dem Zielpunkt einer Puls-Phase bearbeitet wird, den Peak-Zoom live anzeigen!
+          const isClipPaused = !v1 || v1.paused || v1.ended;
+          if (isClipPaused && state.activeZoomEditPoint && state.activeZoomEditPoint.which === 'end' && Array.isArray(vfx.zoomPhases)) {
+            const editPh = vfx.zoomPhases.find(p => p.id === state.activeZoomEditPoint.phaseId);
+            if (editPh && editPh.end && Math.abs(editPh.end.time - srcT) <= 0.12) {
+              const effMode = sanitizeZoomEasing(editPh.easing || vfx.zoomEasing, 'smooth');
+              if (effMode === 'punch') {
+                if (!scratch1 && phaseAppliesToCam(editPh, 1)) geo1 = Object.assign({}, editPh.end, { flipH: !!vfx.cam1.flipH });
+                if (!scratch2 && isDual && phaseAppliesToCam(editPh, 2)) geo2 = Object.assign({}, editPh.end, { flipH: !!vfx.cam2.flipH });
+              }
+            }
+          }
 
           if ($('cp-compare-badge')) $('cp-compare-badge').classList.toggle('hidden', !isCmp);
 
@@ -6570,8 +6627,9 @@
             v2.style.transform = isCmp ? 'none' : buildCssTransformForCam(geo2, fw2, fh2);
           }
 
-          // Rahmen-Markierung in der Nebeneinander-Ansicht zeigt sofort, welche Kamera(s) gezoomt werden!
-          const showGeoHi = isDual && state.activeStudioTab === 'geo' &&
+          // Rahmen-Markierung in der Nebeneinander-Ansicht zeigt, für welche Kamera die aktive Zoom-Phase gilt
+          const hasGeoPhases = Array.isArray(vfx.zoomPhases) && vfx.zoomPhases.length > 0;
+          const showGeoHi = isDual && hasGeoPhases && state.activeStudioTab === 'geo' &&
             (state.cpLayout === 'side-by-side' || (state.cpLayout === 'director' && getActiveCamAtTime(srcT) === 'both'));
           if ($('cp-frame-1')) $('cp-frame-1').classList.toggle('geo-target-hi-c1', showGeoHi && (geoTgt === 'cam1' || geoTgt === 'both'));
           if ($('cp-frame-2')) $('cp-frame-2').classList.toggle('geo-target-hi-c2', showGeoHi && (geoTgt === 'cam2' || geoTgt === 'both'));
@@ -7285,7 +7343,6 @@
           if ($('tab-btn-sync')) $('tab-btn-sync').classList.toggle('hidden', !isDual);
           if ($('director-studio-title')) $('director-studio-title').textContent = isDual ? '🎬 Regie-Studio' : '🎬 Video-Studio';
           if ($('fx-target-group')) $('fx-target-group').classList.toggle('hidden', !isDual);
-          if ($('geo-target-group')) $('geo-target-group').classList.toggle('hidden', !isDual);
           if ($('lbl-fx-crossfade')) $('lbl-fx-crossfade').classList.toggle('hidden', !isDual);
           if (!isDual && (state.activeStudioTab === 'cuts' || state.activeStudioTab === 'sync')) {
             state.activeStudioTab = null;
@@ -7936,27 +7993,6 @@
                  Math.abs(c.rotate || 0) > 0.05 || !!c.flipH;
         }
 
-        function findBestTestZoomPhase(vfx, curT) {
-          const phases = (vfx && Array.isArray(vfx.zoomPhases)) ? vfx.zoomPhases.filter(p => p && p.start && p.end) : [];
-          if (phases.length === 0) return null;
-          // 1. Aktiv bearbeitete Phase bevorzugen
-          if (state.activeZoomEditPoint) {
-            const hit = phases.find(p => p.id === state.activeZoomEditPoint.phaseId);
-            if (hit) return hit;
-          }
-          // 2. Phase, in der der Playhead gerade steht (inkl. Start/Ende ±0.2s)
-          const inside = phases.find(p => curT >= p.start.time - 0.2 && curT <= p.end.time + 0.2);
-          if (inside) return inside;
-          // 3. Sonst die zeitlich nächste Phase zum Playhead
-          let best = phases[phases.length - 1], bestDist = Infinity;
-          for (const p of phases) {
-            const mid = (p.start.time + p.end.time) / 2;
-            const d = Math.abs(mid - curT);
-            if (d < bestDist) { bestDist = d; best = p; }
-          }
-          return best;
-        }
-
         function formatZoomPointBrief(pt) {
           const extra = [];
           if (pt.panX !== 0 || pt.panY !== 0) extra.push(`Blick ${pt.panX >= 0 ? '+' : ''}${pt.panX}%/${pt.panY >= 0 ? '+' : ''}${pt.panY}%`);
@@ -8018,10 +8054,8 @@
           const openPhase = phases.find(p => !p.end && p.target === geoTgt) || phases.find(p => !p.end);
           const completedPhases = phases.filter(p => p.start && p.end);
 
-          if ($('sel-fx-zoomeasing')) $('sel-fx-zoomeasing').value = vfx.zoomEasing || 'smooth';
+          if ($('sel-fx-zoomeasing')) $('sel-fx-zoomeasing').value = sanitizeZoomEasing(vfx.zoomEasing, 'smooth');
           if ($('btn-zkf-clear')) $('btn-zkf-clear').classList.toggle('hidden', phases.length === 0);
-          if ($('btn-zkf-test')) $('btn-zkf-test').classList.toggle('hidden', completedPhases.length === 0);
-          if ($('btn-zkf-test-top')) $('btn-zkf-test-top').classList.toggle('hidden', completedPhases.length === 0);
 
           const addBtn = $('btn-zkf-add');
           if (addBtn) {
@@ -8129,16 +8163,23 @@
             const tgtBtnHtml = isDual
               ? `<button class="btn btn-xs ${targetClass(ph.target)}" data-act="tgt" type="button" title="Kamera für diese Zoom-Phase umschalten (Beide / Kam 1 / Kam 2)">${targetLabel(ph.target)}</button>`
               : '';
+            const phEasing = sanitizeZoomEasing(ph.easing || vfx.zoomEasing, 'smooth');
+            const easingSelectHtml = ph.end
+              ? `<select class="select-input" data-act="easing" style="width: auto; min-height: 30px; padding: 2px 6px; font-size: 0.76rem;" title="Zoom-Kurve für Phase ${idx + 1}">
+                   ${ZOOM_EASINGS.map(opt => `<option value="${opt.id}" ${phEasing === opt.id ? 'selected' : ''}>${opt.short}</option>`).join('')}
+                 </select>`
+              : '';
             const afterBtnHtml = ph.end
               ? `<button class="btn btn-xs" data-act="after" type="button" title="Nach Ende dieser Phase: Zoom halten oder auf 1x zurücksetzen">${ph.afterMode === 'reset' ? '↩ Danach 1x' : '🔒 Halten'}</button>`
               : '';
             const testBtnHtml = ph.end
               ? `<button class="btn btn-xs btn-primary" data-act="test" type="button" title="Nur diese Zoom-Phase abspielen &amp; testen">▶ Test</button>`
               : `<button class="btn btn-xs btn-warn" data-act="set-end" type="button" title="Aktuelle Playhead-Position als Ende dieser Phase setzen">🏁 Ende hier</button>`;
+            const endTagLabel = phEasing === 'punch' ? '🎯 Peak/Ende' : '🏁 Ende';
 
             const endRowHtml = ph.end
               ? `<div class="zphase-pt-row${isEndAct ? ' zkf-active' : ''}">
-                   <span class="cut-item-time" data-act="jump-end">🏁 Ende · ${formatTime(ph.end.time)}${isEndAct ? ' <small style="color:#6ee7b7;font-weight:800;">● Aktiv</small>' : ''}</span>
+                   <span class="cut-item-time" data-act="jump-end">${endTagLabel} · ${formatTime(ph.end.time)}${isEndAct ? ' <small style="color:#6ee7b7;font-weight:800;">● Aktiv</small>' : ''}</span>
                    <span style="font-weight: 800; color: #fde68a;">${formatZoomPointBrief(ph.end)}</span>
                    <div class="control-group">
                      <button class="btn btn-xs" data-act="e-m1" type="button">-0.1s</button>
@@ -8154,6 +8195,7 @@
                 <div class="control-group">
                   <strong style="color: var(--text-main);">Phase ${idx + 1}</strong>
                   ${tgtBtnHtml}
+                  ${easingSelectHtml}
                 </div>
                 <div class="control-group">
                   ${testBtnHtml}
@@ -8204,6 +8246,15 @@
                 livePh.target = order[(order.indexOf(livePh.target) + 1) % order.length];
                 state.geoEditTarget = livePh.target;
                 state.geoLiveScratch = false;
+                saveVideoFxChanges(true);
+              });
+            }
+            const easingSel = card.querySelector('[data-act="easing"]');
+            if (easingSel) {
+              easingSel.addEventListener('change', (e) => {
+                const livePh = getLivePhase();
+                if (!livePh) return;
+                livePh.easing = sanitizeZoomEasing(e.target.value, 'smooth');
                 saveVideoFxChanges(true);
               });
             }
@@ -8291,13 +8342,10 @@
           // Look-Buttons markieren
           document.querySelectorAll('.look-btn').forEach(b => b.classList.toggle('active', b.dataset.look === (vfx.look || 'none')));
 
-          // Zielwahl-Buttons für Filter & Zoom jeweils sauber markieren
+          // Zielwahl-Buttons für Filter markieren
           if ($('btn-fx-target-both')) $('btn-fx-target-both').classList.toggle('btn-active', state.fxEditTarget === 'both');
           if ($('btn-fx-target-cam1')) $('btn-fx-target-cam1').classList.toggle('btn-active', state.fxEditTarget === 'cam1');
           if ($('btn-fx-target-cam2')) $('btn-fx-target-cam2').classList.toggle('btn-active', state.fxEditTarget === 'cam2');
-          if ($('btn-geo-target-both')) $('btn-geo-target-both').classList.toggle('btn-active', geoTgt === 'both');
-          if ($('btn-geo-target-cam1')) $('btn-geo-target-cam1').classList.toggle('btn-active', geoTgt === 'cam1');
-          if ($('btn-geo-target-cam2')) $('btn-geo-target-cam2').classList.toggle('btn-active', geoTgt === 'cam2');
           if ($('chk-fx-cinemabars')) $('chk-fx-cinemabars').checked = !!vfx.cinemaBars;
 
           // Regler & Texte (Filter)
@@ -8316,10 +8364,6 @@
           const curTGeo = state.cpPlayer1 ? state.cpPlayer1.getCurrentTime() : 0;
           const displayGeo = getEffectiveCamGeoAtTime(vfx, geoCamIdx, curTGeo, state.geoLiveScratch);
           syncGeoSlidersDisplayFromGeo(displayGeo);
-          if ($('btn-fx-fliph')) {
-            $('btn-fx-fliph').textContent = geoTargetCam.flipH ? '🪞 Spiegeln: AN' : '🪞 Spiegeln: AUS';
-            $('btn-fx-fliph').classList.toggle('btn-active', !!geoTargetCam.flipH);
-          }
 
           // Effekte-Reiter Felder
           if ($('sel-fx-fadein')) $('sel-fx-fadein').value = String(vfx.fadeInSec || 0);
@@ -8612,7 +8656,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.59'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.61'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -10201,7 +10245,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.59)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.61)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
@@ -11758,9 +11802,6 @@
         bind('btn-fx-target-both', 'click', () => { state.fxEditTarget = 'both'; renderVideoFxUI(); });
         bind('btn-fx-target-cam1', 'click', () => { state.fxEditTarget = 'cam1'; renderVideoFxUI(); });
         bind('btn-fx-target-cam2', 'click', () => { state.fxEditTarget = 'cam2'; renderVideoFxUI(); });
-        bind('btn-geo-target-both', 'click', () => { state.geoLiveScratch = false; state.activeZoomEditPoint = null; state.geoEditTarget = 'both'; renderVideoFxUI(); });
-        bind('btn-geo-target-cam1', 'click', () => { state.geoLiveScratch = false; state.activeZoomEditPoint = null; state.geoEditTarget = 'cam1'; renderVideoFxUI(); });
-        bind('btn-geo-target-cam2', 'click', () => { state.geoLiveScratch = false; state.activeZoomEditPoint = null; state.geoEditTarget = 'cam2'; renderVideoFxUI(); });
         bind('btn-fx-copy-c1c2', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
@@ -11768,27 +11809,6 @@
           c2.brightness = c1.brightness; c2.contrast = c1.contrast; c2.saturate = c1.saturate; c2.warmth = c1.warmth;
           saveVideoFxChanges(true);
           showToast('📋 Filter-Werte von Kamera 1 auf Kamera 2 kopiert!', 'success', 2200);
-        });
-        bind('btn-geo-copy-c1c2', 'click', () => {
-          if (!state.activeClip) return;
-          ensureClipFx(state.activeClip);
-          const vfx = state.activeClip.videoFx;
-          const c1 = vfx.cam1, c2 = vfx.cam2;
-          c2.zoom = c1.zoom; c2.panX = c1.panX; c2.panY = c1.panY; c2.rotate = c1.rotate; c2.flipH = c1.flipH;
-          c2.preZoom = c1.preZoom ? Object.assign({}, c1.preZoom) : null;
-          // Kamera-1-Phasen auch auf Kamera 2 duplizieren
-          const kept = (vfx.zoomPhases || []).filter(p => p.target !== 'cam2');
-          const cloned = kept.filter(p => p.target === 'cam1').map(p => ({
-            id: 'zp-cp-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
-            target: 'cam2',
-            afterMode: p.afterMode || 'hold',
-            start: Object.assign({}, p.start),
-            end: p.end ? Object.assign({}, p.end) : null
-          }));
-          vfx.zoomPhases = [...kept, ...cloned];
-          state.geoLiveScratch = false;
-          saveVideoFxChanges(true);
-          showToast('📋 Ausschnitt, Horizont & Zoom-Phasen von Kamera 1 auf Kamera 2 kopiert!', 'success', 2400);
         });
         bind('chk-fx-cinemabars', 'change', () => {
           if (!state.activeClip) return;
@@ -11826,33 +11846,19 @@
         bind('btn-fx-pany-r', 'click', () => setTargetCamFxProp('panY', 0, true));
         bind('rng-fx-rot', 'input', () => setTargetCamFxProp('rotate', parseFloat($('rng-fx-rot').value), false));
         bind('btn-fx-rot-r', 'click', () => setTargetCamFxProp('rotate', 0, true));
-        bind('btn-fx-fliph', 'click', () => {
-          if (!state.activeClip) return;
-          ensureClipFx(state.activeClip);
-          const vfx = state.activeClip.videoFx;
-          const cur = (state.geoEditTarget === 'cam2' && isActiveClipDual()) ? vfx.cam2.flipH : vfx.cam1.flipH;
-          setTargetCamFxProp('flipH', !cur, true);
-        });
         bind('btn-fx-reset-geo', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
           const vfx = state.activeClip.videoFx;
           const isDual = isActiveClipDual();
-          const geoTgt = isDual ? state.geoEditTarget : 'cam1';
           const resetGeo = (c, k) => {
             c.zoom = 1.0; c.panX = 0; c.panY = 0; c.rotate = 0; c.flipH = false; c.keyframes = []; c.preZoom = null;
             if (state.geoPreKfBase && state.geoPreKfBase[k]) state.geoPreKfBase[k] = { zoom: 1.0, panX: 0, panY: 0, rotate: 0 };
           };
-          if (!isDual || geoTgt === 'both' || geoTgt === 'cam1') resetGeo(vfx.cam1, 'cam1');
-          if (isDual && (geoTgt === 'both' || geoTgt === 'cam2')) resetGeo(vfx.cam2, 'cam2');
-          if (!isDual || geoTgt === 'both') {
-            vfx.zoomPhases = [];
-          } else {
-            const other = geoTgt === 'cam1' ? 'cam2' : 'cam1';
-            vfx.zoomPhases = (vfx.zoomPhases || [])
-              .filter(p => p.target !== geoTgt)
-              .map(p => (p.target === 'both' ? Object.assign({}, p, { target: other }) : p));
-          }
+          resetGeo(vfx.cam1, 'cam1');
+          if (isDual) resetGeo(vfx.cam2, 'cam2');
+          vfx.zoomPhases = [];
+          state.geoEditTarget = isDual ? 'both' : 'cam1';
           state.activeZoomEditPoint = null;
           state.geoLiveScratch = false;
           saveVideoFxChanges(true);
@@ -11861,7 +11867,12 @@
         bind('sel-fx-zoomeasing', 'change', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
-          state.activeClip.videoFx.zoomEasing = $('sel-fx-zoomeasing').value === 'linear' ? 'linear' : 'smooth';
+          const nextEasing = sanitizeZoomEasing($('sel-fx-zoomeasing').value, 'smooth');
+          state.activeClip.videoFx.zoomEasing = nextEasing;
+          // Übernimmt die gewählte Kurve direkt als neuen Standard für alle vorhandenen Phasen (einzelne Phasen danach weiter frei anpassbar)
+          if (Array.isArray(state.activeClip.videoFx.zoomPhases)) {
+            state.activeClip.videoFx.zoomPhases.forEach(p => { p.easing = nextEasing; });
+          }
           saveVideoFxChanges(true);
         });
         bind('btn-zkf-add', 'click', () => {
@@ -11869,13 +11880,24 @@
           ensureClipFx(state.activeClip);
           const vfx = state.activeClip.videoFx;
           const isDual = isActiveClipDual();
-          const geoTgt = isDual ? state.geoEditTarget : 'cam1';
           const dur = state.cpPlayer1.getDuration() || state.activeClip.durationSec || 10;
           const curT = Number(clamp(state.cpPlayer1.getCurrentTime(), 0, dur).toFixed(2));
+          let geoTgt = 'cam1';
+          if (isDual) {
+            if (state.cpLayout === 'cam1') geoTgt = 'cam1';
+            else if (state.cpLayout === 'cam2') geoTgt = 'cam2';
+            else if (state.cpLayout === 'director') {
+              const actCam = getActiveCamAtTime(curT);
+              geoTgt = actCam === 2 ? 'cam2' : (actCam === 1 ? 'cam1' : 'both');
+            } else {
+              geoTgt = 'both';
+            }
+          }
+          state.geoEditTarget = geoTgt;
           vfx.zoomPhases = normalizeZoomPhases(vfx.zoomPhases, dur, isDual);
 
           // Gibt es bereits eine offene Zoom-Phase ohne Endpunkt? -> Dann setzt dieser Klick das Ende!
-          const openPhase = vfx.zoomPhases.find(p => !p.end && p.target === geoTgt) || vfx.zoomPhases.find(p => !p.end);
+          const openPhase = vfx.zoomPhases.find(p => !p.end);
           if (openPhase) {
             const pNum = vfx.zoomPhases.indexOf(openPhase) + 1;
             if (finishOpenZoomPhaseAtTime(openPhase, curT, dur)) {
@@ -11912,6 +11934,7 @@
           const newPhase = {
             id: 'zp-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
             target: geoTgt,
+            easing: sanitizeZoomEasing(vfx.zoomEasing, 'smooth'),
             afterMode: 'hold',
             start: {
               time: curT,
@@ -11932,15 +11955,6 @@
           const camTag = isDual ? (geoTgt === 'cam1' ? ' (Nur Kam 1)' : (geoTgt === 'cam2' ? ' (Nur Kam 2)' : ' (Beide Kams)')) : '';
           showToast(`📍 Zoom-Start Phase ${pNum}${camTag} bei ${formatTime(curT)} gesetzt! Passe jetzt oben Zoom & Blick X/Y an – alles davor bleibt wie zuvor.`, 'success', 4500);
         });
-        const runActiveZoomTest = () => {
-          if (!state.activeClip || !state.cpPlayer1) return;
-          ensureClipFx(state.activeClip);
-          const curT = state.cpPlayer1.getCurrentTime();
-          const ph = findBestTestZoomPhase(state.activeClip.videoFx, curT);
-          playZoomPhasePreview(ph);
-        };
-        bind('btn-zkf-test', 'click', runActiveZoomTest);
-        bind('btn-zkf-test-top', 'click', runActiveZoomTest);
         bind('btn-zkf-clear', 'click', () => {
           if (!state.activeClip) return;
           ensureClipFx(state.activeClip);
