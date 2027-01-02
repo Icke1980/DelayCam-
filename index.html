@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.76 – Stabiler Zeitversatz-Puffer, Sofort-Live bei Stopp &amp; 0s Dauer-Aufnahme</title>
+  <title>DelayCam v6.77 – Echtzeit-Zeitversatz (kein Zeitlupe-Puffern), Sofort-Live &amp; 0s High-Bitrate-Clips</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.76)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.77)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -299,7 +299,7 @@
     .cam-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
     .cam-slot video { position: relative; z-index: 5; width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
     .cam-slot .live-video-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14; opacity: 1; }
-    .cam-slot .live-video-layer.live-bg-keepalive { opacity: 0.02 !important; pointer-events: none !important; z-index: 1 !important; }
+    .cam-slot .live-video-layer.live-bg-keepalive { top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important; width: 4px !important; height: 4px !important; opacity: 0.02 !important; pointer-events: none !important; z-index: 22 !important; background: transparent !important; }
     .player-video-wrap.layout-side-by-side #cam1-slot video { object-position: right center; }
     .player-video-wrap.layout-side-by-side #cam2-slot video { object-position: left center; }
     .player-video-wrap.layout-side-by-side.sbs-matched #cam1-slot video,
@@ -902,13 +902,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.76 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.77 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.76</span>
+      <span class="version-badge">v6.77</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -931,7 +931,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.76</span>
+        <span class="version-badge">v6.77</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -974,15 +974,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.76: Zuverlässiges Puffern ab Start (durchlaufender Tablet-Delay-Recorder auf geklonten Tracks + Auto-Watchdog, kein opacity:0-Einfrieren mehr) &amp; sofortiges Echtzeit-Live-Bild bei Stopp (WebRTC Low-Latency Flush), plus alle v6.76-Vorteile (High-Bitrate Dauer-Aufnahme, Schärfe im Filter, VP9-Export)!
+          Neu in v6.77: Pufferung wieder exakt 1:1 in Echtzeit &amp; synchron (bewährte 2s-Final-Segmente am Tablet ohne Track-Cloning-Zeitlupe, nicht-verdecktes 4px-WebRTC-Keepalive &amp; saubere Echtzeit-Zeitachse), Sofort-Live bei Stopp sowie High-Bitrate Dauer-Aufnahme (bis 32 Mbit/s 4K60), Schärfe im Filter &amp; VP9-Export!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.76</strong></span>
-      <span class="version-badge">v6.76</span>
+      <span><strong>DelayCam v6.77</strong></span>
+      <span class="version-badge">v6.77</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1291,7 +1291,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.76</span>
+          <span class="version-badge">v6.77</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2095,7 +2095,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.76: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.77: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2111,7 +2111,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.76
+       HAUPTANWENDUNG: DelayCam v6.77
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2125,7 +2125,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.76';
+        const APP_VERSION = 'v6.77';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 10000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2144,11 +2144,11 @@
         const CLIP_SYNC_CHUNK_BYTES = 64 * 1024;
         const PROXY_MAX_RING_BYTES = 500 * 1024 * 1024;
         const TABLET_PREVIEW_PRESETS = {
-          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 800000,   delayBps: 650000 },
-          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 1500000,  delayBps: 1050000 },
-          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 3000000,  delayBps: 1800000 },
-          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 5500000,  delayBps: 2800000 },
-          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 9500000,  delayBps: 4500000 }
+          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 500000,  delayBps: 500000 },
+          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 950000,  delayBps: 850000 },
+          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 1800000, delayBps: 1450000 },
+          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 3200000, delayBps: 2200000 },
+          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 5500000, delayBps: 3500000 }
         };
         const EXPORT_PRESETS = {
           '360p-low':   { label: '360p Kompakt',    longEdge: 640,  shortEdge: 360,  square: 360,  bps: 1000000,  fps: 24 },
@@ -2507,7 +2507,7 @@
           senderProxyDelaySec: 30,
           senderProxyTargetShort: 480,
           senderProxyPreviewFps: 20,
-          senderProxyPreviewBps: 1800000,
+          senderProxyPreviewBps: 950000,
           senderLocalRing: [],
           senderContinuousFormat: null, // 'fmp4' | 'webm' | null (Fallback: segmentiert)
           senderContinuousInit: null,
@@ -2751,102 +2751,30 @@
               const liveA = this.localDelayVideoOnly ? [] : this.liveStream.getAudioTracks().filter(t => t.readyState === 'live');
               const includeAudio = liveA.length > 0;
               const mimeType = pickBestMime(includeAudio);
-
-              // Tracks klonen, damit der lokale Tablet-Delay-Recorder niemals Rückstau auf das WebRTC Live-Bild erzeugt!
-              const recTracks = [];
-              this.localDelayClonedTracks = [];
-              const addTracks = (list) => {
-                list.forEach(t => {
-                  try {
-                    const cl = t.clone();
-                    this.localDelayClonedTracks.push(cl);
-                    recTracks.push(cl);
-                  } catch (_) {
-                    recTracks.push(t);
-                  }
-                });
-              };
-              addTracks(liveV);
-              if (includeAudio) addTracks(liveA);
-              const recStream = new MediaStream(recTracks);
+              // Direkte Stream-Tracks (KEIN t.clone() auf Remote-WebRTC-Tracks -> verhindert Chrome Zeitlupe/Frame-Drops!)
+              const recStream = new MediaStream(includeAudio ? [...liveV, ...liveA] : [...liveV]);
               const preset = getTabletPreviewPreset();
 
-              // Watchdog: Wenn nach 4.5s kein MSE-Puffer gewachsen ist -> automatisch auf Video-Only oder Segment-Modus umschalten!
+              // Watchdog: Wenn nach 5.2s trotz 2s-Segmenten noch kein MSE-Puffer da ist -> sauber auf Video-Only umschalten!
               this.localDelayWatchdog = setTimeout(() => {
                 this.localDelayWatchdog = null;
                 if (this.localDelayGen !== gen || state.isBufferingStopped) return;
                 const r = this.getBufferRange();
-                if (r.duration < 0.4) {
-                  if (includeAudio && !this.localDelayVideoOnly) {
-                    this.localDelayVideoOnly = true;
-                    this.resetMSE(false);
-                    this.startLocalDelayRecorder();
-                  } else if (!this.localDelayFallbackSegmented) {
-                    this.localDelayFallbackSegmented = true;
-                    this.resetMSE(false);
-                    this.startLocalDelayRecorder();
-                  }
+                if (r.duration < 0.5 && includeAudio && !this.localDelayVideoOnly) {
+                  this.localDelayVideoOnly = true;
+                  this.resetMSE(false);
+                  this.startLocalDelayRecorder();
                 }
-              }, 4500);
+              }, 5200);
 
-              // Standard-Modus: 1 durchlaufender MediaRecorder (start(1000)) direkt in MSE 'segments' -> keine 2s-Neustart-Hänger!
-              if (!this.localDelayFallbackSegmented) {
-                try {
-                  const rec = new MediaRecorder(recStream, {
-                    mimeType,
-                    videoBitsPerSecond: preset.delayBps || 1050000,
-                    audioBitsPerSecond: 48000
-                  });
-                  this.localDelayRecorder = rec;
-                  let lastChunkWall = Date.now();
-                  rec.onstart = () => { lastChunkWall = Date.now(); };
-                  rec.onerror = () => {
-                    if (this.localDelayGen !== gen || state.isBufferingStopped) return;
-                    if (includeAudio && !this.localDelayVideoOnly) {
-                      this.localDelayVideoOnly = true;
-                    } else {
-                      this.localDelayFallbackSegmented = true;
-                    }
-                    this.resetMSE(false);
-                    this.startLocalDelayRecorder();
-                  };
-                  rec.ondataavailable = (ev) => {
-                    if (!ev.data || ev.data.size === 0 || this.localDelayGen !== gen || state.isBufferingStopped) return;
-                    const blob = ev.data;
-                    const wallEnd = Date.now();
-                    this.localDelayChain = this.localDelayChain.then(async () => {
-                      if (this.localDelayGen !== gen || state.isBufferingStopped) return;
-                      const wallStart = lastChunkWall;
-                      const durationMs = Math.max(200, wallEnd - wallStart);
-                      lastChunkWall = wallEnd;
-                      try {
-                        const buf = await blob.arrayBuffer();
-                        if (this.localDelayGen === gen && !state.isBufferingStopped && buf.byteLength > 0) {
-                          this.pushSegment(buf, wallStart, wallEnd, durationMs, mimeType, { storeInClipRing: false, useOwnClock: true, mseMode: 'segments' });
-                        }
-                      } catch (_) {}
-                    });
-                  };
-                  rec.start(1000);
-                  return;
-                } catch (_) {
-                  if (includeAudio && !this.localDelayVideoOnly) {
-                    this.localDelayVideoOnly = true;
-                    this.startLocalDelayRecorder();
-                    return;
-                  }
-                  this.localDelayFallbackSegmented = true;
-                }
-              }
-
-              // Sicherer Segment-Fallback (2s) falls ein Browser Timeslice nicht sauber unterstützt
+              // Bewährte 2-Sekunden-Final-Segmente in MSE 'sequence' (1:1 Echtzeit-Wachstum, kein Zeitlupe-Drift!)
               let emptyCount = 0;
               const startOneSeg = () => {
                 if (this.localDelayGen !== gen || state.isBufferingStopped || !this.liveStream) return;
                 try {
                   const rec = new MediaRecorder(recStream, {
                     mimeType,
-                    videoBitsPerSecond: preset.delayBps || 1050000,
+                    videoBitsPerSecond: preset.delayBps || 850000,
                     audioBitsPerSecond: 48000
                   });
                   this.localDelayRecorder = rec;
@@ -2857,6 +2785,7 @@
                   rec.onerror = () => {
                     if (includeAudio && !this.localDelayVideoOnly && this.localDelayGen === gen) {
                       this.localDelayVideoOnly = true;
+                      this.resetMSE(false);
                       this.startLocalDelayRecorder();
                     }
                   };
@@ -2885,6 +2814,7 @@
                     emptyCount += 1;
                     if (includeAudio && !this.localDelayVideoOnly && emptyCount >= 2 && this.localDelayGen === gen) {
                       this.localDelayVideoOnly = true;
+                      this.resetMSE(false);
                       this.startLocalDelayRecorder();
                     }
                   };
@@ -2897,6 +2827,7 @@
                 } catch (_) {
                   if (includeAudio && !this.localDelayVideoOnly && this.localDelayGen === gen) {
                     this.localDelayVideoOnly = true;
+                    this.resetMSE(false);
                     this.startLocalDelayRecorder();
                   }
                 }
@@ -2949,7 +2880,15 @@
                       if (lastRangeStart > mStart && lastRangeStart < mEnd - 0.05) mStart = lastRangeStart;
                     }
                     if (mEnd > mStart + 0.05) {
-                      this.timelineMap.push({ mediaStart: mStart, mediaEnd: mEnd, wallStart: this.pendingMeta.wallStart, wallEnd: this.pendingMeta.wallEnd });
+                      const mSpan = mEnd - mStart;
+                      let wStart = this.pendingMeta.wallStart;
+                      const wEnd = this.pendingMeta.wallEnd;
+                      // Wenn das erste Warmup-Segment kürzer ist als 2s, Wanduhr-Start exakt an realer Mediendauer verankern!
+                      const wSpanSec = (wEnd - wStart) / 1000;
+                      if (mSpan > 0.1 && Math.abs(wSpanSec - mSpan) > 0.45) {
+                        wStart = wEnd - Math.round(mSpan * 1000);
+                      }
+                      this.timelineMap.push({ mediaStart: mStart, mediaEnd: mEnd, wallStart: wStart, wallEnd: wEnd });
                     }
                     this.pendingMeta = null;
                     this.isAppending = false;
@@ -3254,13 +3193,13 @@
           const res = RESOLUTIONS[state.resolutionKey] || RESOLUTIONS['720p'];
           const pixels = Math.max(res.w * res.h, (state.actualWidth || 0) * (state.actualHeight || 0));
           if (isLocalProxy) {
-            let base = 3200000;
-            if (pixels >= 3840 * 2160 * 0.85) base = 26000000;
-            else if (pixels >= 2560 * 1440 * 0.85) base = 18000000;
-            else if (pixels >= 1920 * 1080 * 0.85) base = 13500000;
-            else if (pixels >= 1280 * 720 * 0.85) base = 7500000;
-            const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.75, 1.65);
-            return Math.min(45000000, Math.round(base * fpsFactor));
+            let base = 2800000;
+            if (pixels >= 3840 * 2160 * 0.85) base = 22000000;
+            else if (pixels >= 2560 * 1440 * 0.85) base = 15000000;
+            else if (pixels >= 1920 * 1080 * 0.85) base = 11000000;
+            else if (pixels >= 1280 * 720 * 0.85) base = 6500000;
+            const fpsFactor = clamp((state.actualFps || state.requestedFps) / 30, 0.75, 1.50);
+            return Math.min(34000000, Math.round(base * fpsFactor));
           }
           let base = 2400000;
           if (pixels >= 3840 * 2160 * 0.85) base = 18000000;
@@ -4472,7 +4411,11 @@
                   const positions = [];
                   let idx = webmFindSig(buf, CLUSTER_SIG, scanPos);
                   while (idx >= 0) {
-                    positions.push(idx);
+                    const szV = webmReadVint(buf, idx + 4);
+                    // Echter WebM-Cluster startet nach dem Size-VINT mit Timecode-Element (0xE7)
+                    if (szV && idx + 4 + szV.len < buf.byteLength && buf[idx + 4 + szV.len] === 0xE7) {
+                      positions.push(idx);
+                    }
                     idx = webmFindSig(buf, CLUSTER_SIG, idx + 4);
                   }
                   if (positions.length === 0) {
@@ -4616,7 +4559,7 @@
           } catch (_) {}
         }
 
-        function throttleLiveCallVideo(call, targetShort = 480, maxFps = 20, maxBitrate = 1800000) {
+        function throttleLiveCallVideo(call, targetShort = 480, maxFps = 20, maxBitrate = 950000) {
           if (!call) return;
           const scaleDown = computeSenderPreviewScaleDown(targetShort);
           let tries = 0;
@@ -5374,7 +5317,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.76 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.77 aktiv?`);
                 }
                 return;
               }
@@ -9925,7 +9868,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.76'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.77'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -11614,7 +11557,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.76)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.77)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
