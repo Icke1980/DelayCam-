@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DelayCam" />
-  <title>DelayCam v6.75 – Unterbrechungsfreie Dauer-Aufnahme (0s Ton-/Bild-Lücken, VP9-4K60 &amp; Cam-1-Fix)</title>
+  <title>DelayCam v6.76 – Stabiler Zeitversatz-Puffer, Sofort-Live bei Stopp &amp; 0s Dauer-Aufnahme</title>
   <!-- PeerJS 1.5.4 nicht-blockierend laden -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <style>
@@ -64,7 +64,7 @@
     }
 
     /* =========================================================
-       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.75)
+       KOPFZEILE & PROMINENTES VERSIONS-BADGE (v6.76)
        ========================================================= */
     .app-header {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -299,7 +299,7 @@
     .cam-slot { position: relative; width: 100%; height: 100%; min-height: 0; background: #000; overflow: hidden; }
     .cam-slot video { position: relative; z-index: 5; width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
     .cam-slot .live-video-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; z-index: 14; opacity: 1; }
-    .cam-slot .live-video-layer.live-bg-keepalive { opacity: 0 !important; pointer-events: none !important; z-index: 1 !important; }
+    .cam-slot .live-video-layer.live-bg-keepalive { opacity: 0.02 !important; pointer-events: none !important; z-index: 1 !important; }
     .player-video-wrap.layout-side-by-side #cam1-slot video { object-position: right center; }
     .player-video-wrap.layout-side-by-side #cam2-slot video { object-position: left center; }
     .player-video-wrap.layout-side-by-side.sbs-matched #cam1-slot video,
@@ -902,13 +902,13 @@
   </div>
 
   <!-- =========================================================
-       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.75 BADGE)
+       KOPFZEILE (IMMER SICHTBAR MIT PROMINENTEM v6.76 BADGE)
        ========================================================= -->
   <header class="app-header">
     <div class="brand">
       <div class="brand-icon">DC</div>
       <span>DelayCam</span>
-      <span class="version-badge">v6.75</span>
+      <span class="version-badge">v6.76</span>
     </div>
     <div class="header-actions">
       <span id="mode-pill" class="pill hidden"><span class="dot"></span><span id="mode-pill-text">Bereit</span></span>
@@ -931,7 +931,7 @@
     <section class="hero">
       <div style="display: inline-flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px;">
         <h1 style="margin: 0;">Dual-Kamera Zeitversatz &amp; Regie-Schnitt</h1>
-        <span class="version-badge">v6.75</span>
+        <span class="version-badge">v6.76</span>
       </div>
       <p>Sender-seitige 2s-WebM-Segmente, sprungfreie Sync-Engine, Vollbild in der Clip-Galerie, Zeitstempel-Abgleich &amp; Perspektivwechsel-Export als 1 Hauptvideo.</p>
     </section>
@@ -974,15 +974,15 @@
       <div>
         <strong style="font-size: 1rem;">📁 Gespeicherte Clips (<span id="home-clips-count">0</span>)</strong>
         <div style="font-size: 0.86rem; color: var(--text-muted);">
-          Neu in v6.75: Unterbrechungsfreie Dauer-Aufnahme im Handy-Lokal-Puffer (kein 4s-Recorder-Neustart mehr → 0 Ton-Aussetzer &amp; 1 nahtlose Datei), Hardware-VP9 für ruckelfreie 2K/4K/60fps-Exporte sowie Fix gegen hängenbleibende Kamera 1 + Play-Button im Regie-Schnitt!
+          Neu in v6.76: Zuverlässiges Puffern ab Start (durchlaufender Tablet-Delay-Recorder auf geklonten Tracks + Auto-Watchdog, kein opacity:0-Einfrieren mehr) &amp; sofortiges Echtzeit-Live-Bild bei Stopp (WebRTC Low-Latency Flush), plus alle v6.76-Vorteile (High-Bitrate Dauer-Aufnahme, Schärfe im Filter, VP9-Export)!
         </div>
       </div>
       <button id="btn-home-open-clips" class="btn btn-emerald btn-sm" type="button">📁 Gespeicherte Clips (<span id="home-clips-btn-count">0</span>)</button>
     </section>
 
     <div class="home-footer-version">
-      <span><strong>DelayCam v6.75</strong></span>
-      <span class="version-badge">v6.75</span>
+      <span><strong>DelayCam v6.76</strong></span>
+      <span class="version-badge">v6.76</span>
       <span>· 📺 Aufgeräumter Tablet-Monitor (Auto-Zeitversatz) · 🎬 WebCodecs-Export (0 Frame-Drops) · Offline-Opus-Audio · 10 Cinema-Filter</span>
     </div>
   </main>
@@ -1291,7 +1291,7 @@
       <div class="modal-header">
         <div class="modal-title-group">
           <h2 style="margin: 0; font-size: 1.2rem;">📁 Gespeicherte Clips (<span id="modal-clips-count">0</span>)</h2>
-          <span class="version-badge">v6.75</span>
+          <span class="version-badge">v6.76</span>
         </div>
         <button id="btn-close-clips-modal" class="btn btn-sm" type="button">✕ Schließen</button>
       </div>
@@ -2095,7 +2095,7 @@
           const banner = document.getElementById('jsErrorBanner');
           const txt = document.getElementById('jsErrorBannerText');
           if (banner && txt) {
-            txt.textContent = 'Fehler in DelayCam v6.75: ' + msg;
+            txt.textContent = 'Fehler in DelayCam v6.76: ' + msg;
             banner.classList.remove('hidden');
           }
         } catch (_) {}
@@ -2111,7 +2111,7 @@
     })();
 
     /* =========================================================
-       HAUPTANWENDUNG: DelayCam v6.75
+       HAUPTANWENDUNG: DelayCam v6.76
        ========================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       (function () {
@@ -2125,7 +2125,7 @@
         /* =========================================================
            KONSTANTEN
            ========================================================= */
-        const APP_VERSION = 'v6.75';
+        const APP_VERSION = 'v6.76';
         const SEGMENT_MS = 2000;
         const LOCAL_PROXY_SEGMENT_MS = 10000;
         const BP_DROP_BYTES = 8 * 1024 * 1024;
@@ -2144,11 +2144,11 @@
         const CLIP_SYNC_CHUNK_BYTES = 64 * 1024;
         const PROXY_MAX_RING_BYTES = 500 * 1024 * 1024;
         const TABLET_PREVIEW_PRESETS = {
-          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 900000,   delayBps: 1100000 },
-          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 1800000,  delayBps: 2000000 },
-          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 3800000,  delayBps: 3800000 },
-          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 6500000,  delayBps: 6000000 },
-          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 12000000, delayBps: 10000000 }
+          '360p':  { label: '360p · 15fps',     targetShort: 360,  fps: 15, rtcBps: 800000,   delayBps: 650000 },
+          '480p':  { label: '480p · 20fps',     targetShort: 480,  fps: 20, rtcBps: 1500000,  delayBps: 1050000 },
+          '720p':  { label: '720p · 25fps',     targetShort: 720,  fps: 25, rtcBps: 3000000,  delayBps: 1800000 },
+          '1080p': { label: '1080p · 30fps',    targetShort: 1080, fps: 30, rtcBps: 5500000,  delayBps: 2800000 },
+          'max':   { label: 'Original · 60fps', targetShort: 2160, fps: 60, rtcBps: 9500000,  delayBps: 4500000 }
         };
         const EXPORT_PRESETS = {
           '360p-low':   { label: '360p Kompakt',    longEdge: 640,  shortEdge: 360,  square: 360,  bps: 1000000,  fps: 24 },
@@ -2661,10 +2661,16 @@
             this.liveStream = null;
             this.localDelayRecorder = null;
             this.localDelayTimer = null;
+            this.localDelayWatchdog = null;
             this.localDelayChunks = [];
+            this.localDelayClonedTracks = [];
+            this.localDelayChain = Promise.resolve();
             this.localDelayWallStart = 0;
             this.localDelayGen = 0;
             this.localDelayVideoOnly = false;
+            this.localDelayFallbackSegmented = false;
+            this.sbMode = 'sequence';
+            this.lastMseRecoverAt = 0;
             this.proxyStatus = { durSec: 0, segCount: 0, bytes: 0, fps: 0, width: 0, height: 0, updatedAt: 0 };
           }
 
@@ -2698,6 +2704,7 @@
             if (clearClipRing) {
               this.clipSegments = []; this.segmentsReceived = 0; this.lastMime = '';
               this.localDelayVideoOnly = false;
+              this.localDelayFallbackSegmented = false;
               this.proxyStatus = { durSec: 0, segCount: 0, bytes: 0, fps: 0, width: 0, height: 0, updatedAt: 0 };
             }
           }
@@ -2705,12 +2712,28 @@
           stopLocalDelayRecorder() {
             this.localDelayGen += 1;
             if (this.localDelayTimer) { clearTimeout(this.localDelayTimer); this.localDelayTimer = null; }
+            if (this.localDelayWatchdog) { clearTimeout(this.localDelayWatchdog); this.localDelayWatchdog = null; }
             if (this.localDelayRecorder) {
               const rec = this.localDelayRecorder;
               this.localDelayRecorder = null;
               try { if (rec.state !== 'inactive') rec.stop(); } catch (_) {}
             }
+            if (Array.isArray(this.localDelayClonedTracks) && this.localDelayClonedTracks.length > 0) {
+              this.localDelayClonedTracks.forEach(t => { try { t.stop(); } catch (_) {} });
+              this.localDelayClonedTracks = [];
+            }
             this.localDelayChunks = [];
+            this.localDelayChain = Promise.resolve();
+          }
+
+          recoverLocalDelayPipeline(forceVideoOnly = false) {
+            if (state.isBufferingStopped || !this.liveStream) return;
+            const now = Date.now();
+            if (now - this.lastMseRecoverAt < 1800) return;
+            this.lastMseRecoverAt = now;
+            if (forceVideoOnly) this.localDelayVideoOnly = true;
+            this.resetMSE(false);
+            this.startLocalDelayRecorder();
           }
 
           startLocalDelayRecorder() {
@@ -2728,16 +2751,102 @@
               const liveA = this.localDelayVideoOnly ? [] : this.liveStream.getAudioTracks().filter(t => t.readyState === 'live');
               const includeAudio = liveA.length > 0;
               const mimeType = pickBestMime(includeAudio);
-              const recStream = new MediaStream(includeAudio ? [...liveV, ...liveA] : [...liveV]);
-              let emptyCount = 0;
 
+              // Tracks klonen, damit der lokale Tablet-Delay-Recorder niemals Rückstau auf das WebRTC Live-Bild erzeugt!
+              const recTracks = [];
+              this.localDelayClonedTracks = [];
+              const addTracks = (list) => {
+                list.forEach(t => {
+                  try {
+                    const cl = t.clone();
+                    this.localDelayClonedTracks.push(cl);
+                    recTracks.push(cl);
+                  } catch (_) {
+                    recTracks.push(t);
+                  }
+                });
+              };
+              addTracks(liveV);
+              if (includeAudio) addTracks(liveA);
+              const recStream = new MediaStream(recTracks);
+              const preset = getTabletPreviewPreset();
+
+              // Watchdog: Wenn nach 4.5s kein MSE-Puffer gewachsen ist -> automatisch auf Video-Only oder Segment-Modus umschalten!
+              this.localDelayWatchdog = setTimeout(() => {
+                this.localDelayWatchdog = null;
+                if (this.localDelayGen !== gen || state.isBufferingStopped) return;
+                const r = this.getBufferRange();
+                if (r.duration < 0.4) {
+                  if (includeAudio && !this.localDelayVideoOnly) {
+                    this.localDelayVideoOnly = true;
+                    this.resetMSE(false);
+                    this.startLocalDelayRecorder();
+                  } else if (!this.localDelayFallbackSegmented) {
+                    this.localDelayFallbackSegmented = true;
+                    this.resetMSE(false);
+                    this.startLocalDelayRecorder();
+                  }
+                }
+              }, 4500);
+
+              // Standard-Modus: 1 durchlaufender MediaRecorder (start(1000)) direkt in MSE 'segments' -> keine 2s-Neustart-Hänger!
+              if (!this.localDelayFallbackSegmented) {
+                try {
+                  const rec = new MediaRecorder(recStream, {
+                    mimeType,
+                    videoBitsPerSecond: preset.delayBps || 1050000,
+                    audioBitsPerSecond: 48000
+                  });
+                  this.localDelayRecorder = rec;
+                  let lastChunkWall = Date.now();
+                  rec.onstart = () => { lastChunkWall = Date.now(); };
+                  rec.onerror = () => {
+                    if (this.localDelayGen !== gen || state.isBufferingStopped) return;
+                    if (includeAudio && !this.localDelayVideoOnly) {
+                      this.localDelayVideoOnly = true;
+                    } else {
+                      this.localDelayFallbackSegmented = true;
+                    }
+                    this.resetMSE(false);
+                    this.startLocalDelayRecorder();
+                  };
+                  rec.ondataavailable = (ev) => {
+                    if (!ev.data || ev.data.size === 0 || this.localDelayGen !== gen || state.isBufferingStopped) return;
+                    const blob = ev.data;
+                    const wallEnd = Date.now();
+                    this.localDelayChain = this.localDelayChain.then(async () => {
+                      if (this.localDelayGen !== gen || state.isBufferingStopped) return;
+                      const wallStart = lastChunkWall;
+                      const durationMs = Math.max(200, wallEnd - wallStart);
+                      lastChunkWall = wallEnd;
+                      try {
+                        const buf = await blob.arrayBuffer();
+                        if (this.localDelayGen === gen && !state.isBufferingStopped && buf.byteLength > 0) {
+                          this.pushSegment(buf, wallStart, wallEnd, durationMs, mimeType, { storeInClipRing: false, useOwnClock: true, mseMode: 'segments' });
+                        }
+                      } catch (_) {}
+                    });
+                  };
+                  rec.start(1000);
+                  return;
+                } catch (_) {
+                  if (includeAudio && !this.localDelayVideoOnly) {
+                    this.localDelayVideoOnly = true;
+                    this.startLocalDelayRecorder();
+                    return;
+                  }
+                  this.localDelayFallbackSegmented = true;
+                }
+              }
+
+              // Sicherer Segment-Fallback (2s) falls ein Browser Timeslice nicht sauber unterstützt
+              let emptyCount = 0;
               const startOneSeg = () => {
                 if (this.localDelayGen !== gen || state.isBufferingStopped || !this.liveStream) return;
                 try {
-                  const preset = getTabletPreviewPreset();
                   const rec = new MediaRecorder(recStream, {
                     mimeType,
-                    videoBitsPerSecond: preset.delayBps || 900000,
+                    videoBitsPerSecond: preset.delayBps || 1050000,
                     audioBitsPerSecond: 48000
                   });
                   this.localDelayRecorder = rec;
@@ -2767,13 +2876,12 @@
                           emptyCount = 0;
                           const buf = await blob.arrayBuffer();
                           if (this.localDelayGen === gen && !state.isBufferingStopped) {
-                            this.pushSegment(buf, wallStart, wallEnd, durationMs, mimeType, { storeInClipRing: false, useOwnClock: true });
+                            this.pushSegment(buf, wallStart, wallEnd, durationMs, mimeType, { storeInClipRing: false, useOwnClock: true, mseMode: 'sequence' });
                           }
                           return;
                         }
                       } catch (_) {}
                     }
-                    // Fallback auf Video-only erst nach 2 leeren Blobs (erstes Segment kann beim Warmup leer sein)
                     emptyCount += 1;
                     if (includeAudio && !this.localDelayVideoOnly && emptyCount >= 2 && this.localDelayGen === gen) {
                       this.localDelayVideoOnly = true;
@@ -2807,7 +2915,7 @@
             }
           }
 
-          initMSE(mimeType) {
+          initMSE(mimeType, sbMode = 'sequence') {
             if (!this.videoEl || typeof MediaSource === 'undefined') return;
             const chosen = (mimeType && MediaSource.isTypeSupported(mimeType))
               ? mimeType
@@ -2817,6 +2925,7 @@
             this.resetMSE(false);
             this.currentMime = chosen;
             this.lastMime = chosen;
+            this.sbMode = sbMode === 'segments' ? 'segments' : 'sequence';
             const ms = new MediaSource();
             this.mediaSource = ms;
             this.objectUrl = URL.createObjectURL(ms);
@@ -2826,10 +2935,11 @@
               if (this.mediaSource !== ms) return;
               try {
                 const sb = ms.addSourceBuffer(chosen);
-                sb.mode = 'sequence';
+                try { sb.mode = this.sbMode; } catch (_) { try { sb.mode = 'sequence'; } catch (_) {} }
                 this.sourceBuffer = sb;
 
                 sb.addEventListener('updateend', () => {
+                  if (this.mediaSource !== ms) return;
                   if (this.isAppending && this.pendingMeta) {
                     const bLen = sb.buffered.length;
                     const mEnd = bLen > 0 ? sb.buffered.end(bLen - 1) : (this.pendingMediaStart + this.pendingMeta.durationSec);
@@ -2852,7 +2962,14 @@
                   this.flushQueue();
                 });
 
-                sb.addEventListener('error', () => { this.isAppending = false; this.isTrimming = false; this.pendingMeta = null; });
+                sb.addEventListener('error', () => {
+                  if (this.mediaSource !== ms) return;
+                  this.isAppending = false; this.isTrimming = false; this.pendingMeta = null;
+                  // Selbstheilung: falls MSE bei Tablet-Zeitversatz auf Fehler läuft -> Video-Only & Neustart!
+                  if (state.mode === 'tablet' && !state.isBufferingStopped && this.liveStream) {
+                    this.recoverLocalDelayPipeline(!this.localDelayVideoOnly);
+                  }
+                });
                 this.flushQueue();
               } catch (err) {
                 showToast(`Kam ${this.camNum} SourceBuffer-Fehler: ${err.message}`, 'error');
@@ -2864,6 +2981,7 @@
             if (state.isBufferingStopped) return;
             const storeInClipRing = opts.storeInClipRing !== undefined ? !!opts.storeInClipRing : true;
             const useOwnClock = !!opts.useOwnClock;
+            const reqMode = opts.mseMode === 'segments' ? 'segments' : 'sequence';
             this.segmentsReceived += 1;
             this.bytesWindow += arrayBuffer.byteLength;
 
@@ -2877,8 +2995,13 @@
               this.trimClipRing();
             }
 
-            if (!this.mediaSource || (mimeType && this.currentMime && mimeType !== this.currentMime)) {
-              this.initMSE(mimeType || this.meta.mimeType);
+            const msClosed = !!(this.mediaSource && this.mediaSource.readyState === 'closed');
+            if (msClosed && state.mode === 'tablet' && this.liveStream && reqMode === 'segments') {
+              this.recoverLocalDelayPipeline(!this.localDelayVideoOnly);
+              return;
+            }
+            if (!this.mediaSource || msClosed || (mimeType && this.currentMime && mimeType !== this.currentMime) || (this.sbMode !== reqMode)) {
+              this.initMSE(mimeType || this.meta.mimeType, reqMode);
             }
             this.queue.push({ buffer: arrayBuffer, wallStart, wallEnd, durationSec });
             this.flushQueue();
@@ -4315,6 +4438,10 @@
                   if (pendingMoof) keepFrom = pendingMoof.start;
                   else if (!state.senderContinuousInit && initParts.length > 0) keepFrom = initParts[0].byteOffset;
                   state.senderContinuousPending = (keepFrom < buf.byteLength) ? buf.slice(keepFrom) : null;
+                  if (state.senderContinuousPending && state.senderContinuousPending.byteLength > 24 * 1024 * 1024) {
+                    triggerFallback();
+                    return;
+                  }
 
                   if (emitPairs.length > 0) {
                     gotValidFragment = true;
@@ -4503,7 +4630,7 @@
                 try {
                   const params = vSender.getParameters() || {};
                   if (!Array.isArray(params.encodings) || params.encodings.length === 0) params.encodings = [{}];
-                  params.degradationPreference = 'maintain-resolution';
+                  params.degradationPreference = 'balanced';
                   params.encodings[0].maxFramerate = maxFps;
                   params.encodings[0].scaleResolutionDownBy = scaleDown;
                   params.encodings[0].maxBitrate = maxBitrate;
@@ -5050,7 +5177,7 @@
             state.localStream.getVideoTracks().forEach(vt => {
               try {
                 const cloned = vt.clone();
-                if ('contentHint' in cloned) cloned.contentHint = 'detail';
+                if ('contentHint' in cloned) cloned.contentHint = 'motion';
                 state.senderLiveClonedTracks.push(cloned);
                 liveTracks.push(cloned);
               } catch (_) {
@@ -5206,25 +5333,39 @@
               const camNum = (call.metadata && call.metadata.cam) || 1;
               const cam = camNum === 2 ? state.cams.cam2 : state.cams.cam1;
               if (!cam) return;
+              if (cam.liveCall && cam.liveCall !== call) {
+                try { cam.liveCall.close(); } catch (_) {}
+              }
               call.answer();
               cam.liveCall = call;
+              applyLowLatencyWebRtcReceivers(call);
               call.on('stream', (stream) => {
+                if (cam.liveCall !== call) return;
+                const isSameStream = (cam.liveStream === stream);
                 cam.liveStream = stream;
-                cam.localDelayVideoOnly = false;
+                applyLowLatencyWebRtcReceivers(call);
+                if (!isSameStream) {
+                  cam.localDelayVideoOnly = false;
+                  cam.localDelayFallbackSegmented = false;
+                }
                 if (cam.liveVideoEl) {
-                  cam.liveVideoEl.srcObject = stream;
+                  if (cam.liveVideoEl.srcObject !== stream) cam.liveVideoEl.srcObject = stream;
                   cam.liveVideoEl.muted = true;
                   cam.liveVideoEl.classList.remove('hidden');
                   cam.liveVideoEl.classList.toggle('live-bg-keepalive', !state.livePreviewVisible);
                   cam.liveVideoEl.play().catch(() => {});
                 }
                 if (state.livePreviewVisible) {
+                  if (cam.videoEl) cam.videoEl.classList.add('hidden');
                   if ($('buffer-overlay')) $('buffer-overlay').classList.add('hidden');
                   if ($('stopped-overlay')) $('stopped-overlay').classList.add('hidden');
                   updateTabletPreviewBadge();
                 } else if (!state.isBufferingStopped) {
-                  // Zeitversatz ist bereits aktiv -> ankommenden Live-Stream sofort lokal auf dem Tablet mitpuffern!
-                  cam.startLocalDelayRecorder();
+                  if (cam.videoEl) cam.videoEl.classList.remove('hidden');
+                  // PeerJS feuert 'stream' bei Audio+Video (Cam 1) 2x -> Delay-Recorder nicht doppelt abbrechen/neustarten!
+                  if (!isSameStream || !cam.localDelayRecorder) {
+                    cam.startLocalDelayRecorder();
+                  }
                 }
               });
             });
@@ -5233,7 +5374,7 @@
               if (err.type === 'peer-unavailable') {
                 if (!state.cams.cam1 || !state.cams.cam1.connected) {
                   setDiag('diag-signal', `Raum ${code} nicht gefunden`, 'err');
-                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.75 aktiv?`);
+                  showSignalErrorBanner(`Kamera 1 für Raum ${code} nicht gefunden. Ist Kamera 1 auf v6.76 aktiv?`);
                 }
                 return;
               }
@@ -5670,8 +5811,9 @@
           const masterWall = nowMs - state.delaySeconds * 1000;
 
           if (!c1.hasStartedPlayback) {
-            const pct = Math.min(100, (r1.duration / state.delaySeconds) * 100);
-            if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `${r1.duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
+            const primaryR = (r1.duration > 0 || (c1.connected && c1.liveStream) || state.mode === 'local') ? r1 : r2;
+            const pct = Math.min(100, (primaryR.duration / state.delaySeconds) * 100);
+            if ($('buffer-subtitle')) $('buffer-subtitle').textContent = `${primaryR.duration.toFixed(1)} / ${state.delaySeconds} Sek.`;
             if ($('buffer-progress-fill')) $('buffer-progress-fill').style.width = `${pct}%`;
             if (r1.duration >= state.delaySeconds) {
               c1.hasStartedPlayback = true;
@@ -5894,6 +6036,34 @@
           }
         }
 
+        function applyLowLatencyWebRtcReceivers(call) {
+          if (!call || !call.peerConnection || typeof call.peerConnection.getReceivers !== 'function') return;
+          try {
+            call.peerConnection.getReceivers().forEach(r => {
+              if (!r) return;
+              try { if ('playoutDelayHint' in r) r.playoutDelayHint = 0; } catch (_) {}
+              try { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0; } catch (_) {}
+            });
+          } catch (_) {}
+        }
+
+        function flushLiveVideoToRealtime(cam) {
+          if (!cam || !cam.liveVideoEl) return;
+          const lv = cam.liveVideoEl;
+          const stream = cam.liveStream || lv.srcObject;
+          applyLowLatencyWebRtcReceivers(cam.liveCall);
+          if (!stream) return;
+          lv.classList.remove('hidden', 'live-bg-keepalive');
+          lv.muted = true;
+          // Erzwingt sofortiges Verwerfen alter/verzögerter WebRTC-Decoder-Frames -> 0s Echtzeit-Live!
+          try {
+            lv.pause();
+            lv.srcObject = null;
+            lv.srcObject = stream;
+          } catch (_) {}
+          lv.play().catch(() => {});
+        }
+
         function stopBufferingCompletely(forLivePreview = true, silentToast = false) {
           state.isBufferingStopped = true;
           state.livePreviewVisible = true;
@@ -5901,20 +6071,21 @@
 
           if (state.mode === 'tablet') {
             // Im einheitlichen Modus bleiben die Handys ungestört im High-FPS-Lokal-Puffer + Live-Stream!
-            // Wir stoppen nur den lokalen Tablet-Delay-Recorder und zeigen sofort das Live-Bild wieder an.
-            if (state.cams.cam1) { state.cams.cam1.stopLocalDelayRecorder(); state.cams.cam1.resetMSE(false); }
-            if (state.cams.cam2) { state.cams.cam2.stopLocalDelayRecorder(); state.cams.cam2.resetMSE(false); }
-            ['liveVideo1', 'liveVideo2'].forEach(id => {
-              const lv = $(id);
-              if (lv && lv.srcObject) {
-                lv.classList.remove('hidden', 'live-bg-keepalive');
-                lv.play().catch(() => {});
-              }
+            // Lokale Tablet-Delay-Recorder & MSE sauber stoppen, Delay-Layer ausblenden & Live-Video auf Echtzeit flushen!
+            [state.cams.cam1, state.cams.cam2].forEach(cam => {
+              if (!cam) return;
+              cam.stopLocalDelayRecorder();
+              cam.resetMSE(false);
+              if (cam.videoEl) cam.videoEl.classList.add('hidden');
+              flushLiveVideoToRealtime(cam);
             });
           } else if (state.mode === 'local') {
             state.senderStreamingPaused = true;
             stopSenderSegmentRecorder();
-            if (state.cams.cam1) state.cams.cam1.resetMSE(false);
+            if (state.cams.cam1) {
+              state.cams.cam1.resetMSE(false);
+              if (state.cams.cam1.videoEl) state.cams.cam1.videoEl.classList.add('hidden');
+            }
             if (state.localStream && $('liveVideo1')) {
               $('liveVideo1').srcObject = state.localStream;
               $('liveVideo1').classList.remove('hidden', 'live-bg-keepalive');
@@ -5970,26 +6141,26 @@
           if ($('timeline-status')) $('timeline-status').textContent = 'Zeitversatz-Puffer läuft';
 
           if (state.mode === 'tablet') {
-            // Live-Videos im Hintergrund weiterlaufen lassen (keepalive), damit MediaRecorder auf dem Tablet sauber davon aufnimmt!
-            ['liveVideo1', 'liveVideo2'].forEach(id => {
-              const lv = $(id);
-              if (lv && lv.srcObject) {
-                lv.classList.remove('hidden');
-                lv.classList.add('live-bg-keepalive');
-                lv.play().catch(() => {});
+            // Delay-Video-Layer wieder einblenden, Live-Videos mit opacity:0.02 dahinter aktiv halten (kein Chrome-Sleep!)
+            [state.cams.cam1, state.cams.cam2].forEach(cam => {
+              if (!cam) return;
+              if (cam.videoEl) cam.videoEl.classList.remove('hidden');
+              applyLowLatencyWebRtcReceivers(cam.liveCall);
+              if (cam.liveVideoEl && (cam.liveStream || cam.liveVideoEl.srcObject)) {
+                if (cam.liveStream && cam.liveVideoEl.srcObject !== cam.liveStream) cam.liveVideoEl.srcObject = cam.liveStream;
+                cam.liveVideoEl.classList.remove('hidden');
+                cam.liveVideoEl.classList.add('live-bg-keepalive');
+                cam.liveVideoEl.play().catch(() => {});
               }
+              cam.resetMSE(false);
+              if (cam.liveStream) cam.startLocalDelayRecorder();
             });
-            if (state.cams.cam1) {
-              state.cams.cam1.resetMSE(false);
-              if (state.cams.cam1.liveStream) state.cams.cam1.startLocalDelayRecorder();
-            }
-            if (state.cams.cam2) {
-              state.cams.cam2.resetMSE(false);
-              if (state.cams.cam2.liveStream) state.cams.cam2.startLocalDelayRecorder();
-            }
           } else if (state.mode === 'local') {
             if ($('liveVideo1')) { $('liveVideo1').srcObject = null; $('liveVideo1').classList.add('hidden'); }
-            if (state.cams.cam1) state.cams.cam1.resetMSE(true);
+            if (state.cams.cam1) {
+              if (state.cams.cam1.videoEl) state.cams.cam1.videoEl.classList.remove('hidden');
+              state.cams.cam1.resetMSE(true);
+            }
             state.senderStreamingPaused = false; state.senderLiveActive = false;
             startSenderSegmentLoop((buf, ws, we, durMs, mime) => { if (state.cams.cam1) state.cams.cam1.pushSegment(buf, ws, we, durMs, mime); });
           }
@@ -9754,7 +9925,7 @@
 
           const info = ebmlElem([0x15, 0x49, 0xA9, 0x66], ebmlConcat([
             ebmlUint([0x2A, 0xD7, 0xB1], 1000000), // TimestampScale = 1ms
-            ebmlStr([0x4D, 0x80], 'DelayCam v6.75'),
+            ebmlStr([0x4D, 0x80], 'DelayCam v6.76'),
             ebmlStr([0x57, 0x41], 'DelayCam WebCodecs'),
             ebmlF64([0x44, 0x89], Math.max(1, durationMs))
           ]));
@@ -11443,7 +11614,7 @@
 
 
         /* =========================================================
-           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.75)
+           CLIP-ORDNER SYNC (TABLET <-> HANDYS) (v6.76)
            ========================================================= */
         function parseJsonSafe(str, fallback) {
           if (!str || typeof str !== 'string') return fallback;
